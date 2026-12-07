@@ -20,6 +20,7 @@ from .paper import check_pdf, preview
 def parser():
     p=ArgumentParser(prog="omnicad")
     s=p.add_subparsers(dest="command",required=True)
+    s.add_parser("update",help="Check and install isolated managed releases; run update --help")
     q=s.add_parser("intake",help="Inventory an input with a local content-addressed cache")
     q.add_argument("source",type=Path)
     q.add_argument("--cache",type=Path,required=True)
@@ -37,12 +38,12 @@ def parser():
     q.add_argument("drawing",type=Path)
     q.add_argument("--pdf",type=Path)
     q.add_argument("--publication",type=Path,help="Use a matching report.json emitted by publish")
-    q.add_argument("--review",type=Path)
+    q.add_argument("--review",type=Path,help="Legacy evidence only; cannot authorize release")
     q.add_argument("--report",type=Path)
     q=s.add_parser("formal-check",help="Flag internal notes in a legacy or native readback DXF")
     q.add_argument("drawing",type=Path)
     q.add_argument("--report",type=Path)
-    q=s.add_parser("publish",help="Use installed AutoCAD to save DWG, reopen, plot and verify")
+    q=s.add_parser("publish",help="Create a DWG/PDF candidate in AutoCAD; formal authorization is separate")
     q.add_argument("job",type=Path)
     q.add_argument("drawing",type=Path)
     q.add_argument("new_directory",type=Path)
@@ -68,6 +69,8 @@ def parser():
     q=s.add_parser("doctor",help="Inspect dependencies, workspace, and COM registration without starting CAD")
     q.add_argument("--workspace",type=Path,default=Path("."))
     q.add_argument("--year",type=int)
+    q.add_argument("--font", action="append", default=[], help="Probe a system font filename")
+    q.add_argument("--plot-directory",type=Path,help="Inventory a chosen PC3 directory")
     q.add_argument("--probe-running",action="store_true",help="Read existing AutoCAD COM identity without launching")
     q=s.add_parser("verify-exchange",help="Check returned DXF/DWG/PDF without claiming native acceptance")
     q.add_argument("folder",type=Path)
@@ -125,6 +128,11 @@ def parser():
     q=s.add_parser("repair-pdf",help="Check and repair the supported AutoCAD PageMode defect to a new file")
     q.add_argument("source",type=Path)
     q.add_argument("output",type=Path)
+    q=s.add_parser("fidelity-diff",help="Compare original DXF tags and observed same-lineage attributes")
+    q.add_argument("before",type=Path)
+    q.add_argument("after",type=Path)
+    q.add_argument("--allowed-fields",type=Path)
+    q.add_argument("--report",type=Path)
     q=s.add_parser("pdf-compare",help="Compare vector paths using reviewed PDF page coordinates")
     q.add_argument("reference",type=Path)
     q.add_argument("generated",type=Path)
@@ -142,19 +150,22 @@ def json_input(path):
 
 
 def report(job,drawing,pdf=None,review=None,dwg=None):
+    files = {key: path for key,path in {"dxf": drawing,"pdf": pdf,"dwg": dwg}.items() if path}
+    paths = {key: records.digest(path) for key,path in files.items()}
     a=dxf.audit(ezdxf.readfile(drawing),job)
-    paths={k:records.digest(p) for k,p in {"dxf":drawing,"pdf":pdf,"dwg":dwg}.items() if p}
     state=records.trace(job,a,paths,json_input(review) if review else None)
     paper=check_pdf(pdf,job) if pdf else None
+    if paths != {key: records.digest(path) for key,path in files.items()}:
+        raise ValueError("Drawing or publication changed during audit")
     if paper and not paper["paper_and_crop_ok"]:
-        state["release_ready_by_manifest"]=False
+        state["candidate_ready"]=False
     return {"qa":a,"trace":state,"paper":paper}
 
 
 def run(a):
     command=a.command
     if command=="doctor":
-        result=diagnostic.inspect(a.workspace,a.year,a.probe_running)
+        result=diagnostic.inspect(a.workspace,a.year,a.probe_running,a.font,a.plot_directory)
         return result,0 if result["workspace_writable"] else 2
     if command=="capabilities":
         hosts=capabilities.installed_windows()
@@ -225,6 +236,13 @@ def run(a):
         if result["state"]=="unchanged":
             records.copy_new(a.source,a.output)
         return result|{"output":str(a.output)},0
+    if command=="fidelity-diff":
+        from . import fidelity
+        allowed=json_input(a.allowed_fields) if a.allowed_fields else None
+        result=fidelity.compare(fidelity.snapshot(a.before),fidelity.snapshot(a.after),allowed)
+        if a.report:
+            records.write_json(a.report,result)
+        return result,2
     if command=="pdf-compare":
         from . import reference_pdf
         if min(a.reference_page,a.generated_page)<1:
@@ -236,17 +254,21 @@ def run(a):
         result={"inputs_sha256":hashes,"method":a.method,"drawing_accepted":False,
                 "reference":reference["classification"],"generated":generated["classification"],
                 "review_required":True,
+                "paint_profile":{"reference":reference["paint_profile"],"generated":generated["paint_profile"]},
                 "unsupported":{"reference":reference["unsupported"],"generated":generated["unsupported"]},
                 "page_boxes":{label:{key:item[key] for key in ("page_size_pt","media_box_pt","crop_box_pt","rotation","user_unit")}
                               for label,item in (("reference",reference),("generated",generated))},
                 "page_size_delta_pt":[b-a for a,b in zip(reference["page_size_pt"],generated["page_size_pt"])]}
+        controls=json_input(a.controls)
         if reference["paths"] and generated["paths"]:
-            controls=json_input(a.controls)
             tolerance=controls["tolerance_pt"]
             mapping,residual=reference_pdf.register(controls["reference"],controls["generated"],tolerance,a.method)
             result.update(reference_pdf.differences(reference,generated,mapping,tolerance),
                           control_max_residual_pt=residual,transform=mapping,
                           axis_scales=[math.hypot(*mapping[:2]),math.hypot(*mapping[2:4])])
+        if "regions" in controls:
+            result["regions"] = reference_pdf.regional_evidence(result if "transform" in result else None,
+                                                             controls["regions"])
         if hashes!={key:records.digest(path) for key,path in
                     (("reference",a.reference),("generated",a.generated),("controls",a.controls))}:
             raise ValueError("PDF comparison inputs changed while reading")
@@ -360,7 +382,7 @@ def run(a):
         result=report(job,a.drawing,pdf,a.review,dwg=dwg)
         if a.report:
             records.write_json(a.report,result)
-        return result,0 if result["trace"]["release_ready_by_manifest"] else 2
+        return result,0 if result["trace"]["candidate_ready"] else 2
     if command=="revise":
         records.revise(job,ezdxf.readfile(a.drawing),a.drawing,json_input(a.changes),a.new_directory)
         return {"revision":str(a.new_directory)},0
@@ -403,12 +425,16 @@ def run(a):
             prior=json_input(report_path)
             if any(prior.get(k)!=result[k] for k in ("qa","trace","paper","autocad")):
                 raise ValueError("Existing publication report does not match the verified checkpoint")
-        return result,0 if result["trace"]["release_ready_by_manifest"] else 2
+        return result,0 if result["trace"]["candidate_ready"] else 2
     raise ValueError(command)
 
 
 def main(argv=None):
-    a=parser().parse_args(argv)
+    args = sys.argv[1:] if argv is None else argv
+    if args and args[0] == "update":
+        from .update import main as update_main
+        return update_main(args[1:])
+    a=parser().parse_args(args)
     try:
         result,status=run(a)
     except (ValueError,KeyError,TypeError,RuntimeError,OSError,ImportError,ezdxf.DXFError,subprocess.SubprocessError,BadZipFile,ParseError) as e:

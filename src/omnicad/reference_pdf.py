@@ -1,5 +1,5 @@
 """Review-only PDF comparison in visible page coordinates, measured in points."""
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from itertools import product
 from math import floor, hypot, isfinite
 
@@ -73,6 +73,9 @@ def extract(path, page_number=0):
     open_subpaths = []
     path_stack = []
     skipped = set()
+    operators, paint_paths = Counter(), Counter()
+    text_modes = Counter()
+    text_mode = 0
     image = False
     first = current = None
 
@@ -95,6 +98,8 @@ def extract(path, page_number=0):
     for index,(args,op) in enumerate(graphics(contents,resources.get_object() if resources else {},document,skipped)):
         if index>=500_000:
             raise ValueError("PDF graphics exceed comparison operation limit")
+        if op in (b"W", b"W*", b"INLINE IMAGE", b"form_begin", b"sh", b"gs"):
+            operators[op.decode("ascii")] += 1
         if op == b"form_begin":
             path_stack.append((first,current,pending,open_subpaths,len(stack)))
             first=current=None
@@ -104,11 +109,11 @@ def extract(path, page_number=0):
             if len(stack)!=depth:
                 raise ValueError("Invalid PDF Form graphics state")
         elif op == b"q":
-            stack.append(matrix)
+            stack.append((matrix, text_mode))
         elif op == b"Q":
             if not stack:
                 raise ValueError("Invalid PDF graphics state stack")
-            matrix = stack.pop()
+            matrix, text_mode = stack.pop()
         elif op == b"cm":
             matrix = compose(matrix, tuple(map(float, args)))
         elif op == b"m":
@@ -144,10 +149,17 @@ def extract(path, page_number=0):
                 pending.extend(open_subpaths)
             if op != b"n":
                 painted.extend(pending)
+                paint_paths[op.decode("ascii")] += len(pending)
             pending.clear()
             open_subpaths.clear()
             first = current = None
-        elif op in (b"W",b"W*",b"sh",b"INLINE IMAGE",b"BDC",b"gs",b"scn",b"SCN",b"Tr"):
+        elif op == b"Tr":
+            text_mode = int(args[0])
+            if text_mode != 0:
+                skipped.add("Tr")
+        elif op in (b"Tj", b"TJ", b"'", b'"'):
+            text_modes["nonpainting" if text_mode in (3, 7) else "paint_capable"] += 1
+        elif op in (b"W",b"W*",b"sh",b"INLINE IMAGE",b"BDC",b"gs",b"scn",b"SCN"):
             image |= op == b"INLINE IMAGE"
             skipped.add(op.decode("ascii"))
         elif op not in {b"w",b"J",b"j",b"M",b"d",b"ri",b"i",b"CS",b"cs",b"SC",b"sc",b"G",b"g",
@@ -173,7 +185,10 @@ def extract(path, page_number=0):
         size=size[::-1]
     return {"paths":painted,"text":text,"unsupported":sorted(skipped),"page_size_pt":size,
             "media_box_pt":media,"crop_box_pt":crop,"rotation":page.rotation,"user_unit":float(page.user_unit),
-            "classification":category,"coordinate_unit":"pdf_point"}
+            "classification":category,"coordinate_unit":"pdf_point",
+            "paint_profile":{"path_records_by_operator": dict(paint_paths),
+                             "text_show_by_render_mode": dict(text_modes),
+                             "graphics_operators": dict(operators)}}
 
 
 def register(source, target, tolerance, method="similarity"):
@@ -221,29 +236,75 @@ def differences(reference, generated, mapping, tolerance):
         for index,(kind,coords) in enumerate(right):
             for anchor in {cell(coords[0]),cell(coords[-1])}:
                 cells[(kind,*anchor)].append(index)
-        missing, offsets, used, matched_pairs = [], [], set(), []
-        for kind,coords in left:
+        def candidates(item):
+            kind,coords = item
             x,y = cell(coords[0])
-            found = None
+            visited = set()
             for i,j in product((-1,0,1), repeat=2):
                 entries = cells.get((kind,x+i,y+j), ())
                 for index in entries:
-                    if index in used:
+                    if index in visited:
                         continue
+                    visited.add(index)
                     compare = right[index][1]
-                    for aligned in (compare,compare[::-1]) if len(compare)>1 else (compare,):
-                        shift = max(hypot(a[0]-b[0],a[1]-b[1]) for a,b in zip(coords,aligned))
-                        if shift <= tolerance and (found is None or (shift,index)<found[:2]):
-                            found = (shift,index,aligned)
-            if found is None:
-                missing.append((kind,coords))
-            else:
-                offsets.append(found[0])
-                used.add(found[1])
-                matched_pairs.append({"reference":coords,"generated":found[2],"shift_pt":found[0]})
-        return {"missing":missing, "extra":[item for i,item in enumerate(right) if i not in used],
-                "matched":len(used),"matched_pairs":matched_pairs,
-                "max_matched_shift_pt":max(offsets,default=None)}
+                    if len(compare) != len(coords):
+                        continue
+                    # The anchor index prunes most pairs. Reject distant endpoints
+                    # before considering the interior controls of a Bézier.
+                    orientations = (compare,compare[::-1]) if len(compare)>1 else (compare,)
+                    best = None
+                    for aligned in orientations:
+                        endpoint = max(hypot(p[0]-q[0],p[1]-q[1])
+                                       for p,q in ((coords[0],aligned[0]),(coords[-1],aligned[-1])))
+                        if endpoint > tolerance:
+                            continue
+                        shift = max((hypot(p[0]-q[0],p[1]-q[1])
+                                     for p,q in zip(coords[1:-1],aligned[1:-1])),default=0.)
+                        entry = max(endpoint,shift),aligned
+                        if entry[0] <= tolerance and (best is None or entry < best):
+                            best = entry
+                    if best is not None:
+                        yield best[0],index,best[1]
+
+        assignments, owners, unmatched = {}, {}, {}
+        for i,item in enumerate(left):
+            edges = list(candidates(item))
+            best = min((c for c in edges if c[1] not in owners),default=None)
+            if best is not None:
+                assignments[i] = best
+                owners[best[1]] = i
+            elif edges:
+                unmatched[i] = edges
+        # An unmatched item can still fit by moving other assignments along
+        # an alternating path. Keep searching until this item has no such path.
+        for root,root_edges in unmatched.items():
+            queue, found, parents, queued = deque([root]),None,{}, {root}
+            while queue and found is None:
+                current = queue.popleft()
+                edges = root_edges if current == root else candidates(left[current])
+                for edge in edges:
+                    index = edge[1]
+                    if index in parents:
+                        continue
+                    parents[index] = current,edge
+                    if index not in owners:
+                        found = index
+                        break
+                    owner = owners[index]
+                    if owner not in queued:
+                        queued.add(owner)
+                        queue.append(owner)
+            while found is not None:
+                current,edge = parents[found]
+                previous = assignments.get(current)
+                assignments[current],owners[found] = edge,current
+                found = previous[1] if previous else None
+        matched_pairs = [{"reference":left[i][1],"generated":aligned,"shift_pt":shift}
+                         for i,(shift,_,aligned) in sorted(assignments.items())]
+        return {"missing":[item for i,item in enumerate(left) if i not in assignments],
+                "extra":[item for i,item in enumerate(right) if i not in owners],
+                "matched":len(owners),"matched_pairs":matched_pairs,
+                "max_matched_shift_pt":max((item["shift_pt"] for item in matched_pairs),default=None)}
     def geometry(data, matrix):
         for kind, points in data["paths"]:
             coords = tuple(transform(matrix,p) for p in points)
@@ -252,6 +313,43 @@ def differences(reference, generated, mapping, tolerance):
     return {"geometry":match(list(geometry(reference,mapping)),list(geometry(generated,ident))),
             "text":match([(s,(transform(mapping,p),)) for s,p in reference["text"]],
                          [(s,(p,)) for s,p in generated["text"]])}
+
+
+def regional_evidence(comparison, regions):
+    """Count intersecting records by reviewed paper zone without inferring equivalence."""
+    if not isinstance(regions, list) or len(regions) > 64:
+        raise ValueError("Supply a list of at most 64 reviewed sheet regions")
+    ids = set()
+    output = []
+    for item in regions:
+        name = item["id"]
+        role = item["role"]
+        bounds = item["bounds_pt"]
+        if (not isinstance(name, str) or not name.strip() or name in ids
+                or role not in {"geometry", "dimensions", "annotations", "title", "publication", "legend"}
+                or len(bounds) != 4 or any(type(v) not in (float, int) or not isfinite(v) for v in bounds)):
+            raise ValueError("Invalid reviewed sheet region")
+        x0, y0, x1, y1 = bounds
+        if x0 >= x1 or y0 >= y1:
+            raise ValueError("Reviewed sheet region must have positive area")
+        ids.add(name)
+        row = {"id": name, "role": role, "bounds_pt": bounds,
+               "state": "review_needed" if comparison else "no_vector_evidence"}
+        if comparison:
+            def overlaps(points):
+                xs, ys = zip(*points)
+                return min(xs) <= x1 and max(xs) >= x0 and min(ys) <= y1 and max(ys) >= y0
+
+            for kind in ("geometry", "text"):
+                table = comparison[kind]
+                row[kind] = {
+                    "matched_intersecting": sum(overlaps(pair["reference"]) or overlaps(pair["generated"])
+                                                for pair in table["matched_pairs"]),
+                    "missing_intersecting": sum(overlaps(points) for _, points in table["missing"]),
+                    "extra_intersecting": sum(overlaps(points) for _, points in table["extra"]),
+                }
+        output.append(row)
+    return output
 
 
 def overlay_png(reference, generated, mapping, path, region=None, comparison=None):

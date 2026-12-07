@@ -14,6 +14,10 @@
 | food-process | equipment, flow, labels, sequence | 有向线段端点，逐项标签；工序名称匹配不是完整拓扑证明，必须核实节点映射及箭头 |
 | workshop-layout | walls, openings, axes, dimensions, equipment, routes, schedule | 边界、轴线、尺寸、物料路线及设备表文本；设备实际净距/卫生分区需专业复核 |
 
+## 复刻复核
+
+使用 `audit --review` 时，复核文件为以需求 ID 为键的对象。每项使用报告中的 `intent_sha256`、交付产物 `sha256`、实际 `reviewer` 和说明 `note`。使用 `accept --review` 时，采用下方含合同指纹的整体格式。源资料为 PDF 时，将原始 PDF 与最终 PDF 运行 `pdf-compare`，交付叠图与差异记录供独立复核。连接方向、构造关系和工程含义仍需由独立合同或人工复核验证。
+
 ## 合同格式
 
 ```json
@@ -35,10 +39,10 @@ omnicad accept model.dxf --domain civil --contract contract.json --job job.json 
 omnicad accept readback.dxf --domain mechanical --contract contract.json --job job.json --publication publication/report.json --review review.json --report acceptance.json
 ```
 
-审查文件仅在其 SHA256 与实际成果一致时采用：
+独立复核人应核对源图与最终成果，使用待审报告的成果哈希和 `intent_sha256`。成果或验收合同变化后需重新复核。CLI 校验声明的来源和哈希，身份由提交渠道确认。旧版无署名或意图哈希的审查记录保持待复核。
 
 ```json
-{"sha256":{"dxf":"...","dwg":"...","pdf":"..."},"checks":{"engineering_completeness":{"state":"passed","note":"独立人员核实的具体依据"},"visual_labels":{"state":"passed","note":"..."}, "layout_and_scale":{"state":"passed","note":"..."}, "pdf_visual_layout":{"state":"passed","note":"..."}}}
+{"sha256":{"dxf":"...","dwg":"...","pdf":"..."},"intent_sha256":"...","reviewer":{"name":"实际复核人","role":"human","independent":true},"checks":{"engineering_completeness":{"state":"passed","note":"独立人员核实的具体依据"},"visual_labels":{"state":"passed","note":"..."}, "layout_and_scale":{"state":"passed","note":"..."}, "pdf_visual_layout":{"state":"passed","note":"..."}}}
 ```
 
 实际报告可包括 requirement:编号、dimension_display 等有人工需求的具名项；仅能解除被明确列为 unverified 的人工项，不能覆盖失败的几何、缺失文件/实机证据。对完整交付 `--target dwg-pdf`（默认）使用匹配原生出版记录，双次打印逐页比较。对交换包仅可报告返回文件审计，不能制造 AutoCAD 实测记录。

@@ -26,18 +26,25 @@ def _transient_read(exc):
     return "busy" if classify(exc) == "busy" else None
 
 
+READ_ATTEMPTS = 10
+
+
+def _read_delay(attempt):
+    time.sleep(min(.25*1.5**attempt, 1.25))
+
+
 def ready_identity(app):
     """Wait briefly for read-only COM startup queries. Never replay a CAD write."""
-    for attempt in range(2):
+    for attempt in range(READ_ATTEMPTS):
         try:
             host = session_identity(app)
             if host.product == "autocad":
                 _ = app.Documents.Count
             return host
         except Exception as exc:
-            if classify(exc) != "busy" or attempt == 1:
+            if classify(exc) != "busy" or attempt == READ_ATTEMPTS-1:
                 raise
-            time.sleep(.35)
+            _read_delay(attempt)
 
 
 def _connect(client, expected_year):
@@ -97,7 +104,7 @@ def active(app, expected):
 
     last = None
     previous_state = None
-    for _ in range(15):
+    for attempt in range(READ_ATTEMPTS):
         read_failure = None
         try:
             candidate = app.ActiveDocument
@@ -117,26 +124,47 @@ def active(app, expected):
                 except Exception as exc:
                     if not _transient_read(exc):
                         raise
-                    read_failure = exc
+                    if not read_failure or _transient_read(exc) == "busy":
+                        read_failure = exc
         except Exception as exc:
             if not _transient_read(exc):
                 raise
-            read_failure = exc
+            if not read_failure or _transient_read(exc) == "busy":
+                read_failure = exc
         state = _transient_read(read_failure) if read_failure else None
         if read_failure is not None:
             last = read_failure
-            if state == previous_state:
+            if state == previous_state == "stale_proxy":
                 break
         previous_state = state
-        time.sleep(.4)
+        if attempt < READ_ATTEMPTS-1:
+            _read_delay(attempt)
     raise RuntimeError(f"Could not bind exact AutoCAD document {expected.name}") from last
 
 
+def ready_for_open(app):
+    """Wait for the live host to become idle before issuing Open once."""
+    last = None
+    for attempt in range(READ_ATTEMPTS):
+        try:
+            read_state = getattr(app, "GetAcadState", None)
+            if read_state is None or read_state().IsQuiescent:
+                return
+        except Exception as exc:
+            if classify(exc) != "busy":
+                raise
+            last = exc
+        if attempt < READ_ATTEMPTS-1:
+            _read_delay(attempt)
+    raise RuntimeError("AutoCAD did not become quiescent before opening the drawing") from last
+
+
 def open_exact(app,path):
+    ready_for_open(app)
     # Closing the last drawing can invalidate the collection briefly. Retry
     # resolving the method, not invoking an open that may already have succeeded.
     previous_state = None
-    for i in range(3):
+    for i in range(READ_ATTEMPTS):
         try:
             method=app.Documents.Open
             break
@@ -144,10 +172,10 @@ def open_exact(app,path):
             state = _transient_read(exc)
             if not state:
                 raise
-            if i==2 or state==previous_state:
+            if i==READ_ATTEMPTS-1 or state==previous_state=="stale_proxy":
                 raise RuntimeError("AutoCAD Documents.Open is unavailable") from exc
             previous_state = state
-            time.sleep(.4)
+            _read_delay(i)
     method(str(path.resolve()),False)
     return active(app,path)
 
@@ -192,7 +220,7 @@ def layout_to_pdf(c,pdf,sheet):
     rotation,name=min(candidates)
     lay.CanonicalMediaName=name
     lay.PlotRotation=rotation
-    lay.PaperUnits=1
+    lay.PaperUnits=0 if sheet.get("paper_units")=="in" else 1
     lay.UseStandardScale=True
     lay.StandardScale=16
     lay.PlotType=5
@@ -238,7 +266,7 @@ EDITABLE_KINDS = {"AcDbLine", "AcDbCircle", "AcDbArc", "AcDbPolyline", "AcDbText
 def _edit_inputs(c, rebind):
     """Resolve read-only COM access before creating a selection set or editing."""
     previous_state = None
-    for attempt in range(3):
+    for attempt in range(READ_ATTEMPTS):
         try:
             selection_sets = c.SelectionSets
             model = c.ModelSpace
@@ -251,10 +279,11 @@ def _edit_inputs(c, rebind):
             return selection_sets, candidates
         except Exception as exc:
             state = _transient_read(exc)
-            if not state or rebind is None or attempt == 2 or state == previous_state:
+            if (not state or rebind is None or attempt == READ_ATTEMPTS-1
+                    or state == previous_state == "stale_proxy"):
                 raise
             previous_state = state
-            time.sleep(.35)
+            _read_delay(attempt)
             c = rebind()
 
 
@@ -321,6 +350,48 @@ def _verify_anchor_move(entity, kind, origin, offset, distance, tolerance):
         check(before,"restoration")
 
 
+def _verify_mleader_move(entity, origin, offset, distance, tolerance):
+    """Measure native leader vertices independently of cached display extents."""
+    def snapshot():
+        lines = {}
+        for cluster in range(entity.LeaderCount):
+            for index in entity.GetLeaderLineIndexes(cluster):
+                coords = tuple(entity.GetLeaderLineVertices(index))
+                if index in lines or len(coords) < 6 or len(coords) % 3:
+                    raise RuntimeError(f"Invalid multileader vertices at {entity.Handle}, line {index}")
+                lines[index] = tuple(zip(coords[::3],coords[1::3],coords[2::3]))
+        if not lines:
+            raise RuntimeError(f"No editable multileader lines at {entity.Handle}")
+        return lines,entity.TextString
+
+    before, text = snapshot()
+
+    def check(shift, stage):
+        actual, current = snapshot()
+        if (text != current or actual.keys() != before.keys()
+                or any(len(points) != len(actual[index])
+                       or any(math.dist((x+shift,y,z),p) >= tolerance
+                              for (x,y,z),p in zip(points,actual[index]))
+                       for index,points in before.items())):
+            raise RuntimeError(f"MULTILEADER {stage} mismatch at {entity.Handle}")
+
+    entity.Move(origin,offset)
+    original_error = None
+    try:
+        check(distance,"translation")
+    except Exception as exc:
+        original_error = exc
+        raise
+    finally:
+        try:
+            entity.Move(offset,origin)
+            check(0,"restoration")
+        except Exception as exc:
+            if original_error is None:
+                raise
+            logging.warning("MULTILEADER restoration also failed: %s",exc)
+
+
 def edit_samples(c, *, rebind=None, unit_mm=1.):
     from pythoncom import VT_ARRAY, VT_DISPATCH, VT_R8
     from win32com.client import VARIANT
@@ -341,6 +412,9 @@ def edit_samples(c, *, rebind=None, unit_mm=1.):
                 raise RuntimeError(f"Could not select {kind}")
             if kind in {"AcDbText","AcDbMText","AcDbBlockReference"}:
                 _verify_anchor_move(e,kind,point(0),point(distance),distance,tolerance)
+                ok = True
+            elif kind == "AcDbMLeader":
+                _verify_mleader_move(e,point(0),point(distance),distance,tolerance)
                 ok = True
             elif kind == "AcDbFcf":
                 previous = e.TextString

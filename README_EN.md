@@ -56,6 +56,9 @@ A drawing can look right while its dimensions are wrong. OmniCAD verifies measur
 
 **A hard failure cannot be offset by a high score. Missing required evidence remains pending.** Automated checks do not replace professional engineering review.
 
+On the development branch, \`publish\` produces candidate files. Formal delivery requires [operator-controlled approval](references/release-authority.md), with a pinned reviewer policy, exact artifact hashes and a single-use challenge. See the [third-round evidence and limits](references/engineering-evolution-round3.md).
+
+
 ### Designed to detect failure, not just produce output
 
 | What can go wrong | How OmniCAD checks it |
@@ -207,3 +210,4 @@ Join the group for installation questions, bug reports, compatibility testing an
 | **OmniCAD** | **[OmniSolidWorks](https://github.com/Haruhi764/OmniSolidWorks-Skill)** |
 | 2D engineering drawings · Draft / Verify / Deliver | 3D mechanical design · Model / Assemble / Verify |
 
+The V1.4 development candidate includes a [managed update center](references/update-center.md).

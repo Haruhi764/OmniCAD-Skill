@@ -4,19 +4,65 @@ from itertools import combinations
 
 from ezdxf.enums import TextEntityAlignment
 from ezdxf.lldxf.const import HATCH_STYLE_NESTED
-from ezdxf.math import Vec2, intersection_line_line_2d, is_point_in_polygon_2d, is_point_on_line_2d
+from ezdxf.math import Vec2, bulge_to_arc, intersection_line_line_2d, is_point_in_polygon_2d, is_point_on_line_2d
 from ezdxf.render import ConnectionSide, TextAlignment
 from ezdxf.tools import pattern
 
-from .manifest import InvalidJob, nonempty, number, point
+from .manifest import InvalidJob, nonempty, number, point, polyline_vertex
 
 TYPES = {"ellipse":"ELLIPSE", "spline":"SPLINE", "leader":"LEADER", "pattern_hatch":"HATCH",
-         "mleader":"MULTILEADER"}
+         "mleader":"MULTILEADER", "mtext":"MTEXT"}
+LEADER_TYPES = {"straight": 1, "spline": 2}
+MTEXT_ATTACHMENTS = {"top_left": 1, "top_center": 2, "top_right": 3,
+                     "middle_left": 4, "middle_center": 5, "middle_right": 6,
+                     "bottom_left": 7, "bottom_center": 8, "bottom_right": 9}
 ALIGN = {k: TextEntityAlignment[k] for k in ("LEFT","CENTER","RIGHT","MIDDLE_CENTER")}
 PATTERNS = set(pattern.load()) | {"SOLID"}
 
 
+def doubled_area(vertices):
+    """Shoelace area plus each signed circular segment's area."""
+    origin = Vec2(vertices[0][:2])
+    area = 0.
+    for first,second in zip(vertices,vertices[1:]+vertices[:1]):
+        a,b = Vec2(first[:2])-origin,Vec2(second[:2])-origin
+        bulge = first[2]
+        area += a.det(b)
+        if abs(bulge) < 1e-4:
+            chord = b-a
+            area += chord.dot(chord)*(2/3)*bulge
+        else:
+            angle = 4*math.atan(bulge)
+            radius = a.distance(b)*(abs(bulge)+1/abs(bulge))/4
+            area += radius**2*(angle-math.sin(angle))
+    return area
+
+
+def hatch_polygon(vertices, tolerance):
+    """Approximate topology for validation only; emitted bulges remain native."""
+    points = []
+    for first, second in zip(vertices, vertices[1:] + vertices[:1]):
+        a, b = Vec2(first[:2]), Vec2(second[:2])
+        points.append(a)
+        bulge = first[2]
+        if not bulge or abs(bulge)*a.distance(b)/2 <= tolerance/8:
+            continue
+        center, _, _, radius = bulge_to_arc(a,b,bulge)
+        sweep = 4*math.atan(bulge)
+        # Stable even when the sagitta is tiny relative to the radius.
+        angle_step = 4*math.asin(math.sqrt(min(.5,tolerance/(16*radius))))
+        if not angle_step or abs(sweep) > 2048*angle_step:
+            raise InvalidJob("Hatch boundary exceeds topology sampling budget at this tolerance")
+        count = max(2,math.ceil(abs(sweep)/angle_step))
+        angle = (a-center).angle
+        points.extend(center+Vec2.from_angle(angle+sweep*i/count,radius) for i in range(1,count))
+    return points
+
+
 def intersect(a,b,tolerance):
+    if any(min(p[k] for p in a)-tolerance > max(p[k] for p in b)
+           or min(p[k] for p in b)-tolerance > max(p[k] for p in a) for k in (0,1)):
+        return False
     return (intersection_line_line_2d(a,b,virtual=False,abs_tol=tolerance) is not None
             or any(is_point_on_line_2d(p,*b,ray=False,abs_tol=tolerance) for p in a)
             or any(is_point_on_line_2d(p,*a,ray=False,abs_tol=tolerance) for p in b))
@@ -30,6 +76,14 @@ def validate_text(spec):
         raise InvalidJob("Unsupported TEXT alignment")
 
 
+# Accept up to half of an 8-decimal serialization step above 2π.
+ELLIPSE_END_ROUNDING = 5e-9
+
+
+def ellipse_end(spec):
+    return min(spec.get("end_param",math.tau),math.tau)
+
+
 def validate(spec, tolerance):
     kind = spec["type"]
     if kind == "ellipse":
@@ -40,7 +94,7 @@ def validate(spec, tolerance):
             raise InvalidJob("Ellipse axes must be positive, with minor <= major")
         start=number(spec.get("start_param",0),"ellipse.start_param")
         end=number(spec.get("end_param",math.tau),"ellipse.end_param")
-        if not 0<=start<math.tau or not 0<end<=math.tau or start==end:
+        if not 0<=start<math.tau or not 0<end<=math.tau+ELLIPSE_END_ROUNDING or start==ellipse_end(spec):
             raise InvalidJob("Invalid ellipse parameters in radians")
     elif kind == "spline" and "control_points" in spec:
         pts=[point(p,"spline.control_points") for p in spec["control_points"]]
@@ -57,8 +111,23 @@ def validate(spec, tolerance):
         if (len(coords) < (4 if kind == "spline" else 2)
                 or any(math.dist(a,b) <= tolerance for a,b in zip(coords,coords[1:]))):
             raise InvalidJob(f"Insufficient distinct {kind} vertices")
+    elif kind == "mtext":
+        allowed = {"id", "type", "layer", "source", "insert", "text", "height", "width",
+                   "rotation", "attachment", "line_spacing_factor"}
+        if unsupported := spec.keys() - allowed:
+            raise InvalidJob(f"Unsupported MTEXT manifest fields: {', '.join(sorted(unsupported))}")
+        point(spec["insert"], "mtext.insert")
+        nonempty(spec["text"], "mtext.text (use \\P for line breaks)")
+        number(spec["height"], "mtext.height", 0)
+        number(spec["width"], "mtext.width", 0)
+        number(spec.get("rotation",0), "mtext.rotation")
+        spacing = number(spec.get("line_spacing_factor",1), "mtext.line_spacing_factor")
+        if spec.get("attachment","top_left") not in MTEXT_ATTACHMENTS or not .25 <= spacing <= 4:
+            raise InvalidJob("Invalid MTEXT attachment or line spacing")
     elif kind == "mleader":
         point(spec["insert"], "mleader.insert")
+        if spec.get("leader_type","straight") not in LEADER_TYPES:
+            raise InvalidJob("MLEADER type must be straight or spline")
         number(spec["height"], "mleader.height", 0)
         number(spec["arrow_size"], "mleader.arrow_size", 0)
         nonempty(spec["text"], "mleader.text (use \\P for line breaks)")
@@ -76,15 +145,22 @@ def validate(spec, tolerance):
         angle = number(spec.get("angle", 0), "hatch.angle")
         if spec["pattern"]=="SOLID" and (angle or "scale" in spec):
             raise InvalidJob("A solid hatch has no angle or scale")
-        rings = [[point(p, "hatch.ring") for p in ring] for ring in spec["rings"]]
+        rings = [[polyline_vertex(p, "hatch.ring") for p in ring] for ring in spec["rings"]]
         if not rings:
             raise InvalidJob("Hatch requires an exterior ring")
         for ring in rings:
             edges = list(zip(ring, ring[1:]+ring[:1]))
-            if (len(ring) < 3 or any(math.dist(a,b) <= tolerance for a,b in edges)
-                    or abs(sum(a[0]*b[1]-a[1]*b[0] for a,b in edges)) <= tolerance**2):
+            if len(ring) < 3 or any(math.dist(a[:2],b[:2]) <= tolerance for a,b in edges):
                 raise InvalidJob("Invalid hatch ring")
-        polygons = [Vec2.list(ring) for ring in rings]
+            try:
+                area = doubled_area(ring)
+            except OverflowError as exc:
+                raise InvalidJob("Hatch ring area overflows") from exc
+            if not math.isfinite(area) or abs(area) <= tolerance**2:
+                raise InvalidJob("Invalid hatch ring")
+        polygons = [hatch_polygon(ring,tolerance) for ring in rings]
+        if sum(map(len,polygons)) > 4096:
+            raise InvalidJob("Hatch boundary exceeds topology sampling budget")
         segments = [list(zip(ring,ring[1:]+ring[:1])) for ring in polygons]
         for sides in segments:
             for (i,a),(j,b) in combinations(enumerate(sides),2):
@@ -98,7 +174,7 @@ def draw(model, spec, attrs, *, unit_mm=1., text_style="Standard", paper_scale=1
     kind = spec["type"]
     if kind == "ellipse":
         return model.add_ellipse(spec["center"], spec["major_axis"], spec["ratio"],
-                                 start_param=spec.get("start_param",0),end_param=spec.get("end_param",math.tau),
+                                 start_param=spec.get("start_param",0),end_param=ellipse_end(spec),
                                  dxfattribs=attrs)
     if kind == "spline":
         if "control_points" in spec:
@@ -112,8 +188,15 @@ def draw(model, spec, attrs, *, unit_mm=1., text_style="Standard", paper_scale=1
         return model.add_leader(spec["points"], dimstyle="Standard",
                                 override={"dimasz":1.8*paper_scale,"dimtxt":2.5*paper_scale},
                                 dxfattribs=attrs)
+    if kind == "mtext":
+        return model.add_mtext(spec["text"], dxfattribs=attrs | {
+            "insert":spec["insert"], "char_height":spec["height"], "width":spec["width"], "style":text_style,
+            "rotation":spec.get("rotation",0), "attachment_point":MTEXT_ATTACHMENTS[spec.get("attachment","top_left")],
+            "line_spacing_factor":spec.get("line_spacing_factor",1)})
     if kind == "mleader":
         builder = model.add_multileader_mtext(dxfattribs=attrs)
+        if spec.get("leader_type") == "spline":
+            builder.set_leader_properties(leader_type=LEADER_TYPES["spline"])
         builder.set_content(spec["text"], char_height=spec["height"], style=text_style,
                             alignment=TextAlignment[spec.get("align","left")])
         builder.set_arrow_properties(size=spec["arrow_size"])
@@ -131,7 +214,8 @@ def draw(model, spec, attrs, *, unit_mm=1., text_style="Standard", paper_scale=1
                                definition=pattern.load()[spec["pattern"]])
     hatch.dxf.color = 256
     for i, ring in enumerate(spec["rings"]):
-        hatch.paths.add_polyline_path(ring, is_closed=True, flags=1 if i == 0 else 0)
+        hatch.paths.add_polyline_path([polyline_vertex(p,"hatch.ring") for p in ring],
+                                      is_closed=True, flags=1 if i == 0 else 0)
     return hatch
 
 
@@ -144,7 +228,7 @@ def compare(spec, entity, close, *, unit_mm=1., text_style="Standard", paper_sca
         valid = (close(entity.dxf.center, spec["center"]) and close(entity.dxf.major_axis, spec["major_axis"])
                  and math.isclose(entity.dxf.ratio, spec["ratio"], abs_tol=1e-9)
                  and math.isclose(entity.dxf.start_param, spec.get("start_param",0), abs_tol=1e-9)
-                 and math.isclose(entity.dxf.end_param, spec.get("end_param",math.tau), abs_tol=1e-9))
+                 and math.isclose(entity.dxf.end_param, ellipse_end(spec), abs_tol=1e-9))
     elif kind == "spline":
         if "control_points" in spec:
             valid=(entity.dxf.degree==spec.get("degree",3) and entity.closed==spec.get("closed",False)
@@ -157,6 +241,13 @@ def compare(spec, entity, close, *, unit_mm=1., text_style="Standard", paper_sca
     elif kind == "leader":
         valid = (entity.dxf.has_arrowhead==1 and vertices(entity.vertices,spec["points"]) and
                  math.isclose(entity.override().get("dimasz"),1.8*paper_scale,rel_tol=1e-9))
+    elif kind == "mtext":
+        valid = (entity.text == spec["text"] and entity.dxf.style == text_style
+                 and close(entity.dxf.insert,spec["insert"]) and close(entity.dxf.width,spec["width"])
+                 and close(entity.dxf.char_height,spec["height"])
+                 and abs((entity.get_rotation()-spec.get("rotation",0)+180)%360-180) <= 1e-6
+                 and entity.dxf.attachment_point == MTEXT_ATTACHMENTS[spec.get("attachment","top_left")]
+                 and math.isclose(entity.dxf.line_spacing_factor,spec.get("line_spacing_factor",1),abs_tol=1e-9))
     elif kind == "mleader":
         ctx = entity.context
         actual = [(leader.dogleg_vector.x>0,line.vertices) for leader in ctx.leaders for line in leader.lines]
@@ -173,7 +264,7 @@ def compare(spec, entity, close, *, unit_mm=1., text_style="Standard", paper_sca
                  and close(mtext.insert,spec["insert"]) and mtext.alignment==TextAlignment[spec.get("align","left")]
                  and style is not None and style.dxftype()=="STYLE" and style.dxf.name==text_style
                  and close(ctx.char_height,spec["height"]) and close(ctx.arrow_head_size,spec["arrow_size"])
-                 and close(entity.dxf.arrow_head_size,spec["arrow_size"]) and entity.dxf.leader_type==1
+                 and close(entity.dxf.arrow_head_size,spec["arrow_size"]) and entity.dxf.leader_type==LEADER_TYPES[spec.get("leader_type","straight")]
                  and entity.dxf.style_handle==entity.doc.mleader_styles.get("Standard").dxf.handle
                  and not entity.dxf.get("arrow_head_handle"))
     else:
@@ -187,7 +278,8 @@ def compare(spec, entity, close, *, unit_mm=1., text_style="Standard", paper_sca
                  and len(rings) == len(spec["rings"])
                  and all(getattr(ring, "is_closed", False)
                          and bool(ring.path_type_flags & 1) == (index == 0)
-                         and vertices(ring.vertices, pts)
-                         and all(abs(v[2]) <= 1e-9 for v in ring.vertices)
+                         and len(ring.vertices)==len(pts)
+                         and all(close(a[:2],b[:2]) and abs(a[2]-(b[2] if len(b)==3 else 0))<=1e-9
+                                 for a,b in zip(ring.vertices,pts))
                          for index,(ring,pts) in enumerate(zip(rings,spec["rings"]))))
     return [] if valid else [f"{kind} geometry or attributes"]

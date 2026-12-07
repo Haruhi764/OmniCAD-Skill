@@ -142,6 +142,8 @@ class HatchRegion:
 def segments(entity, precision):
     if entity.dxftype() == "HATCH":
         return HatchRegion(entity,precision).edges
+    if entity.dxftype() == "MULTILEADER":
+        return [edge for part in entity.virtual_entities() for edge in segments(part,precision)]
     if entity.dxftype() == "LEADER":
         points = list(map(Vec2,entity.vertices))
         return list(zip(points,points[1:]))
@@ -208,6 +210,14 @@ def obstacle_strokes(entity, parts, precision, tol):
     if entity.dxftype() == "DIMENSION" and entity.dimtype in (0,1):
         return dimension_strokes(entity,parts,tol)
     return [(a,b,None) for a,b in _line_parts(parts,precision)]
+
+
+def annotation_parts(entity):
+    if entity.dxftype() == "DIMENSION":
+        return dimension_graphics(entity)
+    if entity.dxftype() == "MULTILEADER":
+        return list(entity.virtual_entities())
+    return [entity]
 
 
 def dimension_graphics(entity):
@@ -278,7 +288,7 @@ def plan(job, doc):
     for key, entity in model_entities(model,entities):
         if key in requested | leaders:
             continue
-        parts = dimension_graphics(entity) if entity.dxftype() == "DIMENSION" else [entity]
+        parts = annotation_parts(entity)
         if entity.dxftype() == "HATCH":
             hatches.append(HatchRegion(entity,precision))
         else:

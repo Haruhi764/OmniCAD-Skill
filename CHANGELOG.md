@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+- Require an independently provisioned OpenSSH release signature for managed online installation. Preflight Windows wheel paths before starting installation.
+
+- Pin installed generations before rollback, archive dead updater locks and reject changed evidence or preapproved technical rows.
+
+- Add an explicit managed update center with side-by-side installs, SHA-256 verification, health checks and rollback.
+- Extend doctor with dependency versions and font/PC3 inventory. Split engineering acceptance evidence by provenance.
+
+- Separate candidate drafting and technical checks from operator-controlled, signed, single-use release approval.
+- Retain explicit MTEXT flow during DXF serialization and preserve rotation in R2018 embedded column data.
+- Add an independent same-lineage DXF property and raw tag diff, PDF region evidence, and bounded native oblique extension planning.
+
+- Generate editable bulged HATCH boundaries, standalone MTEXT, imperial architectural and fractional dimensions, and spline MULTILEADER entities.
+- Validate the visible dimension cache against measured geometry. Require readback of saved revisions before handing off a DXF, preserving diagnostics when serialization changes additional entities.
+- Match PDF records without greedy assignment and report paint operators and nonpainting text separately from vector matches.
+- Probe AutoCAD for quiescence before opening another drawing. Preserve the native DWG route for longitudinal testing of oblique dimensions.
+
+- Bound visual review to the reviewed intent and outcome, and require declared independent human provenance.
+- Retry transient read-only AutoCAD COM busy responses within a bounded window, and verify MLeader translation and restoration using native line vertices.
+- Add inch paper-space units, optional built-in sheet decorations and native bulged polylines.
+- Use oriented single-line text bounds for overlap checks and normalize rounded ellipse endpoints at the 2π boundary.
+
 ## 1.3.0
 
 ### 中文

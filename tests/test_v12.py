@@ -259,13 +259,16 @@ class TypedAcceptanceTests(unittest.TestCase):
                   "values":[[[0,0],[10,0]]],"tolerance":0.001}
             c={"model_units":4,"roles":{"equipment":[{"layer":"E","type":"CIRCLE","count":1}],
                       "labels":[label],"sequence":[label],"flow":[flow]}}
-            review={"sha256":{"dxf":records.digest(p)},"checks":{k:{"state":"passed","note":"simulated"}
+            review={"sha256":{"dxf":records.digest(p)},"reviewer":{"name":"Independent tester","role":"human","independent":True},
+                    "intent_sha256":records.specification_digest({"job":None,"contract":c,"domain":"food-process","target":"dxf"}),
+                    "checks":{k:{"state":"passed","note":"simulated"}
                      for k in ("engineering_completeness","visual_labels","layout_and_scale")}}
             result=acceptance.evaluate(p,"food-process",c,review=review,target="dxf")
             self.assertIn("flow",result["hard_failures"])
             self.assertEqual(result["verdict"],"failed")
             flow["values"]=[[[10,0],[0,0]]]
-            result=acceptance.evaluate(p,"food-process",c,target="dxf")
+            result=acceptance.evaluate(p,"food-process",c,review=review,target="dxf")
+            self.assertEqual(next(r for r in result["rows"] if r["check"]=="engineering_completeness")["state"],"unverified")
             self.assertEqual(result["verdict"],"pending")
             del flow["tolerance"]
             with self.assertRaisesRegex(ValueError,"explicit"):
@@ -277,9 +280,10 @@ class TypedAcceptanceTests(unittest.TestCase):
         poly=m.add_lwpolyline([(0,0),(1,0),(1,1)],close=False)
         r=oqa._role_values([poly],{"type":"LWPOLYLINE","field":"closed","values":[True]})
         self.assertFalse(r["values_ok"])
-        dim=m.add_linear_dim(base=(0,-1),p1=(0,0),p2=(10,0),angle=0,text="12").dimension
+        dim=m.add_linear_dim(base=(0,-1),p1=(0,0),p2=(10,0),angle=0,text="12")
         self.assertEqual(acceptance._check_dimensions(doc,.001)["state"],"failed")
-        dim.dxf.text="<>"
+        dim.dimension.dxf.text="<>"
+        dim.render()
         self.assertEqual(acceptance._check_dimensions(doc,.001)["state"],"passed")
 
     def test_formal_metadata_and_debug_layers_are_only_flagged(self):

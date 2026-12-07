@@ -105,14 +105,20 @@ def _paper(doc, job, findings):
         _issue(findings,"declared_paper_size","A",paper=paper, actual=sheet["size_mm"])
     if LAYOUT not in doc.layout_names():
         return
+    if not sheet.get("include_title_block",True):
+        page = doc.layouts.get(LAYOUT)
+        if any(e.dxf.layer.casefold() == "_omnicad_frame" for e in page.query("TEXT LINE")):
+            _issue(findings,"unexpected_title_block","A")
+        return
     left,bottom,right,top = plotsize(sheet)
+    mm = units.paper_mm_per_unit(sheet)
     title_cell = (Vec2(right-160,bottom),Vec2(right,bottom+38))
     frame_layer = "_omnicad_frame"
     page = doc.layouts.get(LAYOUT)
     frame = [e for e in page.query("LWPOLYLINE") if e.dxf.layer.casefold() == frame_layer]
     corners = [Vec2(right-160,bottom),Vec2(right,bottom),Vec2(right,bottom+38),Vec2(right-160,bottom+38)]
-    if (len(frame) != 2 or not frame[1].closed or len(frame[1]) != 4
-            or any(not any(Vec2(p).distance(corner) <= tol for p in frame[1].get_points("xy"))
+    if (len(frame) != 1+int(sheet.get("include_frame",True)) or not frame[-1].closed or len(frame[-1]) != 4
+            or any(not any((Vec2(p)*mm).distance(corner) <= tol for p in frame[-1].get_points("xy"))
                    for corner in corners)):
         _issue(findings,"title_block_geometry","A")
     titles = [e for e in page.query("TEXT") if e.dxf.layer.casefold() == frame_layer]
@@ -124,7 +130,7 @@ def _paper(doc, job, findings):
         box = layout.bounds([title])
         if problem:
             _issue(findings,"title_font_review","C",handle=title.dxf.handle,**problem)
-        elif not box or not layout.inside(box,title_cell,tol):
+        elif not box or not layout.inside(tuple(p*mm for p in box),title_cell,tol):
             _issue(findings,"title_block_text_outside","A",handle=title.dxf.handle)
         if title.dxf.style != FONT_STYLE:
             _issue(findings,"title_text_style","B",handle=title.dxf.handle)
@@ -155,6 +161,8 @@ def _dimension_line_conflicts(lines, tolerance, findings):
 
 
 def inspect(doc, job, entities):
+    from .dxf import outlines_overlap, text_outline
+
     config = job["drafting"]
     findings = []
     tol = units.model_tolerance(job)
@@ -164,6 +172,7 @@ def inspect(doc, job, entities):
     measured_spans = defaultdict(list)
     labels = []
     critical = []
+    text_outlines = {}
     dimension_lines = []
     region = layout.view_region(job)
     critical_layers = {name.casefold() for name in config.get("critical_layers",[])}
@@ -180,7 +189,7 @@ def inspect(doc, job, entities):
                 dimension_lines.append((key,*_dimension_line(entity)))
             parts = layout.dimension_graphics(entity)
         else:
-            parts = [entity]
+            parts = layout.annotation_parts(entity)
             if entity.dxf.layer.casefold() in critical_layers:
                 critical.extend((key, c,d) for c,d in layout.segments(entity, precision))
         if entity.dxftype() == "HATCH":
@@ -190,7 +199,7 @@ def inspect(doc, job, entities):
             obstacles.extend((key,s) for s in strokes)
             if entity.dxftype() != "DIMENSION":
                 outlines.extend((key,s) for s in strokes)
-            if entity.dxftype() in {"DIMENSION","LEADER"}:
+            if entity.dxftype() in {"DIMENSION","LEADER","MULTILEADER"}:
                 annotations.append((key,strokes))
         for part in (item for item in parts if item.dxftype() in layout.TEXT_TYPES):
             if problem := layout.font_problem(doc, part):
@@ -198,6 +207,8 @@ def inspect(doc, job, entities):
                 continue
             if box := layout.bounds([part]):
                 labels.append((key,box))
+                if part.dxftype() == "TEXT":
+                    text_outlines[id(box)] = text_outline(part)
                 if region and not layout.inside(box,region,tol):
                     _issue(findings,"annotation_outside_view","A",id=key)
     for ids in measured_spans.values():
@@ -231,7 +242,10 @@ def inspect(doc, job, entities):
             if candidate[0].x >= box[1].x-tol:
                 break
             if other != key and layout.overlaps(box,candidate,tol):
-                _issue(findings,"annotation_overlap","B",ids=[key,other])
+                first = text_outlines.get(id(box)) or box_corners(box)
+                second = text_outlines.get(id(candidate)) or box_corners(candidate)
+                if outlines_overlap(first,second,tol):
+                    _issue(findings,"annotation_overlap","B",ids=[key,other])
         for source,a,b in critical:
             if layout.segment_hits_box(a,b,box,tol):
                 _issue(findings,"annotation_over_critical_geometry","A",ids=[key,source])

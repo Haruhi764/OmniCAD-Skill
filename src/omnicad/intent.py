@@ -38,6 +38,11 @@ def analyze(request, reference=(), target=None, region=None, preserve=(), constr
 
 def _geometry(e):
     tags=TagCollector.dxftags(e)
+    if e.dxftype() == "MTEXT":
+        # The default-suppressing serializer can drop explicit horizontal flow.
+        # AutoCAD may then interpret the missing tag as "by style" at import.
+        return (("mtext_flow_direction", e.dxf.get("flow_direction", None)), *(
+            (t.code, str(t.value)) for t in tags if t.code not in {5, 105, 330}))
     return tuple((t.code,str(t.value)) for t in tags if t.code not in {5,105,330})
 
 

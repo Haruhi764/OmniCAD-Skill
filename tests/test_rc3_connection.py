@@ -9,11 +9,13 @@ from test_v121 import ComError, registered
 
 
 class Connection(TestCase):
-    def test_identical_busy_error_only_retried_once(self):
+    def test_persistent_startup_busy_is_bounded_and_stays_classified(self):
         with patch.object(backend, "session_identity", side_effect=ComError(-2147418111)) as probe, \
-                patch.object(backend.time,"sleep"), self.assertRaises(ComError):
+                patch.object(backend.time,"sleep") as delay, self.assertRaises(ComError) as error:
             backend.ready_identity(Mock())
-        self.assertEqual(probe.call_count,2)
+        self.assertEqual(probe.call_count,10)
+        self.assertLess(sum(call.args[0] for call in delay.call_args_list),10)
+        self.assertEqual(backend.classify(error.exception),"busy")
 
     def test_implicit_version_never_launches_with_multiple_installed(self):
         client=Mock()

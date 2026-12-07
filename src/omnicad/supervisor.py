@@ -60,14 +60,17 @@ def default_state():
 
 
 def classify(error):
-    if isinstance(error, VersionConflict):
-        return "version_conflict"
-    code = getattr(error, "hresult", 0) or 0
-    hexcode = code & 0xffffffff
-    if hexcode in (0x800706BA, 0x800706BE, 0x80010108):
-        return "disconnected"
-    if hexcode in (0x80010001, 0x8001010A):
-        return "busy"
+    seen = set()
+    while error is not None and id(error) not in seen:
+        seen.add(id(error))
+        if isinstance(error, VersionConflict):
+            return "version_conflict"
+        code = (getattr(error, "hresult", 0) or 0) & 0xffffffff
+        if code in (0x800706BA, 0x800706BE, 0x80010108):
+            return "disconnected"
+        if code in (0x80010001, 0x8001010A):
+            return "busy"
+        error = error.__cause__ or (None if error.__suppress_context__ else error.__context__)
     return "worker_error"
 
 
@@ -79,7 +82,7 @@ def backend_fingerprint():
     """Invalidate native reuse when code affecting native publication changes."""
     root=Path(__file__).resolve().parent
     names=("backend.py","capabilities.py","native_worker.py","supervisor.py",
-           "dxf.py","records.py","pdfquality.py","manifest.py","primitives.py","units.py",
+           "dxf.py","dxf_io.py","records.py","pdfquality.py","manifest.py","primitives.py","units.py",
            "annotations.py","dimensions.py","omnigb.py")
     return _fingerprint({name:digest(root/name) for name in names})
 

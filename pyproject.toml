@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omnicad-skill"
-version = "1.3.0"
+version = "1.4.0rc4"
 description = "Evidence-driven CAD drafting and revision tools for Codex"
 readme = "README_EN.md"
 license = {file = "LICENSE"}

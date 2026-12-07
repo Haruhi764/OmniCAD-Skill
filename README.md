@@ -113,6 +113,9 @@ OmniCAD 是我为 Codex 开发的开源 AI CAD 自动绘图 Skill，结合可编
 | 验收 | 用 `audit` 对照 manifest，用 `oqa` 或 `accept` 按[专业合同](references/acceptance-v12.md)核对几何、标注与证据 | 自动检查与人工复核清单 |
 | 交付 | Windows 完整版 AutoCAD 可用 `publish` 保存 DWG 并出 PDF，交付前复核图面 | DWG / PDF、DXF 与验收记录 |
 
+研发分支的 \`publish\` 只生成候选 DWG/PDF。正式交付由隔离审核端执行签名和一次性授权。详见[独立工程交付授权](references/release-authority.md)与[第三轮验收记录](references/engineering-evolution-round3.md)。
+
+
 例如可先让 Agent 根据已确认的轴径、段长与公差编译阶梯轴，再输出 DXF、逐项验收并准备 DWG/PDF。参考图或旧版文件应与真实修改目标分开指定。
 
 ## RC4 候选功能
@@ -225,3 +228,4 @@ py -3 -m venv .venv-v120
 | **OmniCAD** | **[OmniSolidWorks](https://github.com/Haruhi764/OmniSolidWorks-Skill)** |
 | 二维工程制图 · Draft / Verify / Deliver | 三维机械建模 · Model / Assemble / Verify |
 
+研发分支 V1.4 的并行安装和回滚见[更新中心](references/update-center.md)。

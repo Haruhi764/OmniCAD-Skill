@@ -4,7 +4,7 @@ import re
 
 import ezdxf
 
-from . import oqa, records
+from . import dimensions, oqa, records
 
 CRITICAL_FIELDS = {
     "architecture": {"walls": {"endpoints","closed"}, "axes": {"endpoints","length"}, "dimensions": {"measurement"}},
@@ -19,12 +19,19 @@ NUMERIC = {"endpoints","length","radius","measurement"}
 
 
 def _check_dimensions(doc, tolerance):
-    bad, manual = [], []
+    bad, manual, unchecked_cache = [], [], []
     for layout in doc.layouts:
         for entity in layout.query("DIMENSION"):
-            override = entity.dxf.text.strip()
-            if override in ("","<>"):
+            raw = entity.dxf.text
+            if raw in ("", "<>"):
+                if entity.dimtype in (0, 1):
+                    cache = dimensions.cache_evidence(entity, tolerance or 0., modelspace=layout.is_modelspace)
+                    if cache is None:
+                        unchecked_cache.append(entity.dxf.handle)
+                    elif not cache["matches"]:
+                        bad.append({"handle": entity.dxf.handle, **cache})
                 continue
+            override = raw.strip()
             if re.fullmatch(r"[+-]?\d+(?:\.\d+)?", override):
                 measurement=entity.get_measurement()
                 if tolerance is None or not isinstance(measurement,(float,int)):
@@ -40,8 +47,8 @@ def _check_dimensions(doc, tolerance):
             else:
                 manual.append(entity.dxf.handle)
     return oqa._row("dimension_display", "automated+manual",
-                    "failed" if bad else "unverified" if manual else "passed",
-                    {"conflicts":bad,"manual_overrides":manual})
+                    "failed" if bad else "unverified" if manual or unchecked_cache else "passed",
+                    {"conflicts": bad, "manual_overrides": manual, "unverified_cache": unchecked_cache})
 
 
 def evaluate(drawing, domain, contract, job=None, pdf=None, publication=None,
@@ -65,6 +72,13 @@ def evaluate(drawing, domain, contract, job=None, pdf=None, publication=None,
     tolerance=contract.get("dimension_display_tolerance")
     if tolerance is not None and (type(tolerance) not in (int,float) or not math.isfinite(tolerance) or tolerance<=0):
         raise ValueError("Invalid dimension display verification tolerance")
+    files = {"dxf": drawing}
+    if pdf:
+        files["pdf"] = pdf
+    if publication:
+        _, paths = oqa.validate_publication(publication, drawing, pdf)
+        files.update(paths)
+    hashes = {key: records.digest(value) for key, value in files.items()}
     base=oqa.inspect(drawing,"full" if target=="dwg-pdf" else "standard",domain,job,roles,pdf,publication)
     rows=base["rows"]
     doc=ezdxf.readfile(drawing)
@@ -84,30 +98,11 @@ def evaluate(drawing, domain, contract, job=None, pdf=None, publication=None,
                              "Role samples do not prove full drawing completeness; supply reviewed manifest"))
     elif target=="dwg-pdf" and not job.get("sheet"):
         rows.append(oqa._row("sheet_expectations","manual","unverified","No reviewed sheet and scale"))
-    hashes={"dxf":records.digest(drawing)}
-    if pdf:
-        hashes["pdf"]=records.digest(pdf)
-    if publication:
-        _,paths=oqa.validate_publication(publication,drawing,pdf)
-        hashes.update({k:records.digest(v) for k,v in paths.items()})
-    review=review or {}
-    bound=review.get("sha256")==hashes
-    # Reviews can resolve visual/semantic items, never a failed numeric check,
-    # missing contract, missing native evidence or missing files.
-    for row in rows:
-        name=row["check"]
-        if row["state"]=="unverified" and (name.startswith("requirement:") or
-                                           name in {"dimension_display","pdf_visual_layout","drafting:C"}):
-            decision=review.get("checks",{}).get(name,{}) if bound else {}
-            if decision.get("state") in {"passed","failed"} and str(decision.get("note","")).strip():
-                row.update(state=decision["state"],evidence_level="manual",
-                           evidence={"original":row["evidence"],"review":decision})
+    if hashes != {key: records.digest(value) for key, value in files.items()}:
+        raise ValueError("Drawing or publication changed during acceptance")
+    intent_sha256=records.specification_digest({"job":job,"contract":contract,"domain":domain,"target":target})
     for name in ("engineering_completeness","visual_labels","layout_and_scale"):
-        decision=review.get("checks",{}).get(name,{}) if bound else {}
-        state=decision.get("state")
-        explicit=state in {"passed","failed"} and bool(str(decision.get("note","")).strip())
-        rows.append(oqa._row(name,"manual",state if explicit else "unverified",
-                             decision if explicit else "Hash-bound independent review required"))
+        rows.append(oqa._row(name,"manual","unverified","Independent release authority required"))
     # Soft checks never compensate for a failing hard gate.
     soft={"visual_labels","layout_and_scale","pdf_visual_layout","duplicate_dimensions","drafting:B"}
     hard=[r for r in rows if r["check"] not in soft]
@@ -121,7 +116,16 @@ def evaluate(drawing, domain, contract, job=None, pdf=None, publication=None,
     points=sum(r["state"]=="passed" for r in quality)
     verdict="failed" if failures or any(r["state"]=="failed" for r in quality) else (
         "pending" if pending or any(r["state"]!="passed" for r in quality) else "passed")
+    evidence_summary = {
+        "automated": [r["check"] for r in rows if r["evidence_level"] == "automated" and r["state"] == "passed"],
+        "independent_program": {"state": "unverified", "evidence": "Attach a separate reference comparison"},
+        "native_report": [r["check"] for r in rows if r["evidence_level"] == "AutoCAD" and r["state"] == "passed"],
+        "human_visual": "pending_authority",
+        "professional_signoff": "pending_authority",
+    }
     return {"domain":domain,"target":target,"verdict":verdict,"hard_failures":sorted(set(failures)),
             "hard_pending":sorted(set(pending)), "soft_score":{"earned":points,"available":len(quality),
             "unverified":sum(r["state"]=="unverified" for r in quality)},
-            "sha256":hashes,"rows":rows,"tolerance_scope":"digital comparison only, not manufacturing/installation tolerance"}
+            "sha256":hashes,"intent_sha256":intent_sha256,"rows":rows,"evidence_summary":evidence_summary,
+            "authorization":{"state":"pending","legacy_review_ignored":review is not None},
+            "tolerance_scope":"digital comparison only, not manufacturing/installation tolerance"}

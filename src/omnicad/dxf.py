@@ -4,8 +4,10 @@ from pathlib import Path
 import math
 
 import ezdxf
-from ezdxf import bbox
+from ezdxf import bbox, disassemble
+from ezdxf.math import BoundingBox2d, Vec2
 
+from .dxf_io import write_preserving_mtext
 from .manifest import validate
 from . import annotations, dimensions, omnigb, primitives, units
 
@@ -30,8 +32,9 @@ def plotsize(sheet):
 def sheet_geometry(sheet):
     left,bottom,right,top=plotsize(sheet)
     usable=right-left,top-bottom
-    view_width,view_height=usable[0]-14,usable[1]-56
-    return (left+usable[0]/2,bottom+49+view_height/2),(view_width,view_height)
+    below = 49 if sheet.get("include_title_block",True) else 7
+    view_width,view_height=usable[0]-14,usable[1]-below-7
+    return (left+usable[0]/2,bottom+below+view_height/2),(view_width,view_height)
 
 
 def rectangle(space, corners, layer):
@@ -70,7 +73,8 @@ def build(job):
         elif kind=="arc":
             entity=m.add_arc(spec["center"],spec["radius"],spec["start_angle"],spec["end_angle"],dxfattribs=a)
         elif kind=="polyline":
-            entity=m.add_lwpolyline(spec["points"],close=spec.get("closed",False),dxfattribs=a)
+            points = [primitives.polyline_vertex(p,spec["id"]) for p in spec["points"]]
+            entity=m.add_lwpolyline(points,format="xyb",close=spec.get("closed",False),dxfattribs=a)
         elif kind=="text":
             entity=m.add_text(spec["text"],dxfattribs=a|{"height":spec["height"],"insert":spec["insert"],"style":FONT_STYLE})
             if job["version"] == 2:
@@ -82,18 +86,23 @@ def build(job):
         entity.set_xdata(APPID,[(1000,spec["id"])])
     if sheet:=job.get("sheet"):
         layout=d.layouts.new(LAYOUT)
-        layout.page_setup(size=sheet["size_mm"],margins=(0,0,0,0),units="mm",device="DWG To PDF.pc3")
+        mm = units.paper_mm_per_unit(sheet)
+        paper = lambda p: tuple(n/mm for n in p)
+        layout.page_setup(size=paper(sheet["size_mm"]),margins=(0,0,0,0),
+                          units="inch" if mm != 1 else "mm",device="DWG To PDF.pc3")
         d.layers.new("_OMNICAD_FRAME",dxfattribs={"color":7,"lineweight":35})
         d.layers.new(VIEW_LAYER,dxfattribs={"plot":0})
         d.layers.get(VIEW_LAYER).off()
         left,bottom,right,top=plotsize(sheet)
-        rectangle(layout,(left,bottom,right,top),"_OMNICAD_FRAME")
-        rectangle(layout,(right-160,bottom,right,bottom+38),"_OMNICAD_FRAME")
-        layout.add_line((right-160,bottom+15),(right,bottom+15),dxfattribs={"layer":"_OMNICAD_FRAME"})
-        for s,y,h in [(job["title"],bottom+24,4), (f'{job["drawing_id"]}   1:{sheet["scale_denominator"]:g}',bottom+6,3)]:
-            layout.add_text(s,dxfattribs={"insert":(right-155,y),"height":h,"style":FONT_STYLE,"layer":"_OMNICAD_FRAME"})
+        if sheet.get("include_frame",True):
+            rectangle(layout,paper((left,bottom,right,top)),"_OMNICAD_FRAME")
+        if sheet.get("include_title_block",True):
+            rectangle(layout,paper((right-160,bottom,right,bottom+38)),"_OMNICAD_FRAME")
+            layout.add_line(paper((right-160,bottom+15)),paper((right,bottom+15)),dxfattribs={"layer":"_OMNICAD_FRAME"})
+            for s,y,h in [(job["title"],bottom+24,4), (f'{job["drawing_id"]}   1:{sheet["scale_denominator"]:g}',bottom+6,3)]:
+                layout.add_text(s,dxfattribs={"insert":paper((right-155,y)),"height":h/mm,"style":FONT_STYLE,"layer":"_OMNICAD_FRAME"})
         center,size=sheet_geometry(sheet)
-        layout.add_viewport(center=center,size=size,view_center_point=sheet["view_center"],
+        layout.add_viewport(center=paper(center),size=paper(size),view_center_point=sheet["view_center"],
                             view_height=size[1]*units.viewport_scale(job),
                             dxfattribs={"layer":VIEW_LAYER,"flags":16384})
         d.layouts.set_active_layout(LAYOUT)
@@ -104,7 +113,7 @@ def build(job):
 def save_new(doc,path):
     # Exclusive create preserves existing DWGs, seeds and pending revisions.
     with Path(path).open("x",encoding="utf-8",newline="") as stream:
-        doc.write(stream)
+        write_preserving_mtext(doc,stream)
 
 
 def indexed(space):
@@ -141,7 +150,8 @@ def compare(spec, entity, tol, *, dimfactor=1., unit_mm=1., paper_scale=1., job=
     if kind in primitives.TYPES:
         return primitives.compare(spec, entity, close, unit_mm=unit_mm, text_style=FONT_STYLE,
                                   paper_scale=paper_scale)
-    if kind in dimensions.NEW or (kind == "linear_dimension" and job and "drafting" in job):
+    if kind in dimensions.NEW or (kind == "linear_dimension" and job and
+                                  ("drafting" in job or {"dimlunit","dimdec"} & spec.keys())):
         bad=dimensions.geometry_errors(spec,entity,tol)
         if job:
             bad.extend(dimensions.style_errors(spec,entity,job))
@@ -168,9 +178,13 @@ def compare(spec, entity, tol, *, dimfactor=1., unit_mm=1., paper_scale=1., job=
     if kind=="polyline":
         points=list(entity.get_points("xyb"))
         if entity.closed!=spec.get("closed",False) or len(points)!=len(spec["points"]) or any(
-                not close(p,expected) or abs(p[2])>1e-9 for p,expected in zip(points,spec["points"])):
+                not close(p[:2],expected[:2]) or abs(p[2]-(expected[2] if len(expected)==3 else 0))>1e-9
+                for p,expected in zip(points,spec["points"])):
             bad.append("polyline points, bulges or closure")
     if kind=="linear_dimension":
+        cache = dimensions.cache_evidence(entity, tol)
+        if cache is None or not cache["matches"]:
+            bad.append("dimension display cache")
         if not close(entity.get_measurement(),spec["expected"]) or entity.dxf.text not in ("","<>"):
             bad.append("dimension measurement or override")
         style=entity.override()
@@ -203,13 +217,38 @@ def duplicates(entities):
     return matches
 
 
+def text_outline(entity):
+    """Use ezdxf's placed text quadrilateral, including width and alignment."""
+    outline = disassemble.make_primitive(entity).path
+    if outline and len(outline) == 4:
+        polygon = tuple(map(Vec2,outline.control_vertices()[:-1]))
+        if len(polygon) == 4:
+            return polygon
+    return ()
+
+
+def outlines_overlap(first, second, tol):
+    """Separating-axis test on the projected quadrilaterals."""
+    for polygon in (first,second):
+        for a,b in zip(polygon, polygon[1:] + polygon[:1]):
+            edge = b-a
+            if edge.magnitude <= tol:
+                continue
+            axis = edge.orthogonal().normalize()
+            left = [(p-a).dot(axis) for p in first]
+            right = [(p-a).dot(axis) for p in second]
+            if min(max(left),max(right))-max(min(left),min(right)) <= tol:
+                return False
+    return True
+
+
 def text_collisions(entities,tol):
     ext = []
     for key, entity in entities.items():
         if entity.dxftype() == "TEXT":
-            box = bbox.extents([entity])
-            if box.has_data:
-                ext.append((key, box))
+            outline = text_outline(entity)
+            if outline:
+                ext.append((key, BoundingBox2d(outline), outline))
     ordered = sorted(range(len(ext)), key=lambda i: ext[i][1].extmin.x)
     overlaps = []
     for pos, left in enumerate(ordered):
@@ -221,7 +260,7 @@ def text_collisions(entities,tol):
                 break
             if min(box.extmax.x, other.extmax.x) - other.extmin.x > tol and (
                 min(box.extmax.y, other.extmax.y) - max(box.extmin.y, other.extmin.y) > tol
-            ):
+            ) and outlines_overlap(ext[left][2],ext[right][2],tol):
                 overlaps.append((min(left, right), max(left, right)))
     return [[ext[i][0], ext[j][0]] for i, j in sorted(overlaps)]
 
@@ -234,21 +273,31 @@ def check_sheet(doc, job):
         return ["missing layout"]
     p=doc.layouts.get(LAYOUT)
     frame=[e for e in p.query("LWPOLYLINE") if e.dxf.layer=="_OMNICAD_FRAME"]
-    if not frame or not frame[0].closed:
-        return ["missing closed frame"]
-    l,b,r,t=plotsize(sheet)
-    actual=set(tuple(round(v,6) for v in xy) for xy in frame[0].get_points("xy"))
-    expected={tuple(round(v,6) for v in xy) for xy in [(l,b),(r,b),(r,t),(l,t)]}
-    result=[] if actual==expected else ["frame margins"]
+    mm = units.paper_mm_per_unit(sheet)
+    tol_paper = job.get("tolerance_mm",.01)
+    result=[]
+    if (p.dxf.plot_paper_units != (0 if mm != 1 else 1)
+            or any(abs(a-b)>tol_paper for a,b in zip((p.dxf.paper_width,p.dxf.paper_height),sheet["size_mm"]))):
+        result.append("paper units or physical media size")
+    frame_enabled = sheet.get("include_frame",True)
+    if len(frame) != int(frame_enabled)+int(sheet.get("include_title_block",True)):
+        result.append("missing or unexpected sheet decoration")
+    if frame_enabled:
+        l,b,r,t=plotsize(sheet)
+        corners = [(l,b),(r,b),(r,t),(l,t)]
+        actual = [Vec2(xy)*mm for xy in frame[0].get_points("xy")] if frame else []
+        if (len(actual)!=4 or not frame[0].closed
+                or any(not any(p.distance(Vec2(corner)) <= tol_paper for p in actual) for corner in corners)):
+            result.append("frame margins")
     views=[e for e in p.query("VIEWPORT") if e.dxf.layer==VIEW_LAYER]
     if len(views)!=1:
         return result+["missing or duplicate model viewport"]
     v=views[0]
     center,size=sheet_geometry(sheet)
-    checks=(math.dist(tuple(v.dxf.center)[:2],center),
-            math.dist((v.dxf.width,v.dxf.height),size),
+    checks=(math.dist(Vec2(v.dxf.center)*mm,center),
+            math.dist((v.dxf.width*mm,v.dxf.height*mm),size),
             math.dist(tuple(v.dxf.view_center_point)[:2],sheet["view_center"]),
-            abs(v.dxf.view_height-v.dxf.height*units.viewport_scale(job)))
+            abs(v.dxf.view_height-v.dxf.height*mm*units.viewport_scale(job)))
     tol=units.model_tolerance(job)
     if max(checks[:2])>job.get("tolerance_mm",.01) or max(checks[2:])>tol or doc.layers.get(VIEW_LAYER).dxf.plot:
         result.append("model viewport position, scale, or print setting")
