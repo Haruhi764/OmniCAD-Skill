@@ -8,8 +8,8 @@ from unittest.mock import patch
 
 from ezdxf import bbox, read
 
-from omnicad import dxf, manifest, records, sheet_choice
-from omnicad.sheet_choice import propose_sheets
+from saturncad import dxf, manifest, records, sheet_choice
+from saturncad.sheet_choice import propose_sheets
 from test_v13 import FONT
 
 
@@ -87,7 +87,7 @@ class PhysicalSheet(TestCase):
                                            38.1/length/(25.4 if paper == "in" else 1))
                     full = {**original, "sheet": row["sheet"]}
                     doc = dxf.build(full)
-                    layout = doc.layouts.get("OMNICAD_SHEET")
+                    layout = doc.layouts.get("SATURNCAD_SHEET")
                     vp, = [e for e in layout.query("VIEWPORT") if e.dxf.id != 1]
                     mm = 25.4 if layout.dxf.plot_paper_units == 0 else 1
                     self.assertAlmostEqual(vp.dxf.height*mm/vp.dxf.view_height*length, 38.1)

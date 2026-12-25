@@ -6,8 +6,8 @@ import unittest
 
 import ezdxf
 
-from omnicad.openings import infer_openings
-from omnicad.semantics import impact_for
+from saturncad.openings import infer_openings
+from saturncad.semantics import impact_for
 
 
 def reopen(doc):
@@ -40,7 +40,7 @@ class Openings(unittest.TestCase):
     def inspect(self, **kwargs):
         r = infer_openings(reopen(self.doc), tolerance_mm=.01, **kwargs)
         self.assertTrue(r['requires_review'])
-        self.assertEqual(r['schema'], 'omnicad.semantics.v1')
+        self.assertEqual(r['schema'], 'saturncad.semantics.v1')
         self.assertEqual(r, json.loads(json.dumps(r, allow_nan=False)))
         self.assertEqual(len({f['id'] for f in r['features']}), len(r['features']))
         self.assertEqual(sum(r['summary']['by_kind'].values()), len(r['features']))

@@ -6,10 +6,10 @@ from pathlib import Path
 import ezdxf
 from ezdxf.math import Vec2
 from examples.engineering.imperial import inspection_panel
-from omnicad import dxf
-from omnicad.detail_views import inspect_views
-from omnicad.detail_views_dxf import model_shape
-from omnicad.detail_views_geometry import Region
+from saturncad import dxf
+from saturncad.detail_views import inspect_views
+from saturncad.detail_views_dxf import model_shape
+from saturncad.detail_views_geometry import Region
 
 
 class LeaderViews(unittest.TestCase):

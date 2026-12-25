@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 from time import perf_counter
 
-from omnicad.cli import main as cli
+from saturncad.cli import main as cli
 
 
 def measure(folder, dest):

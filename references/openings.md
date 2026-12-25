@@ -1,11 +1,11 @@
 # 从二维实画几何推断建筑开口
 
-`omnicad.openings.infer_openings` 只读分析 ezdxf 重开的模型空间。无需图层命名约定。判定只使用几何、实体类型、单位和段的来源句柄，不读取图层名、文字、业务角色或扩展数据。没有自动修复、合规检查或设计意图签认。
+`saturncad.openings.infer_openings` 只读分析 ezdxf 重开的模型空间。无需图层命名约定。判定只使用几何、实体类型、单位和段的来源句柄，不读取图层名、文字、业务角色或扩展数据。没有自动修复、合规检查或设计意图签认。
 
 ```python
 import ezdxf
-from omnicad.openings import infer_openings
-from omnicad.semantics import impact_for
+from saturncad.openings import infer_openings
+from saturncad.semantics import impact_for
 
 doc = ezdxf.readfile(path)
 r = infer_openings(doc, tolerance_mm=0.01)
@@ -23,7 +23,7 @@ limited = bool(r["summary"]["limits"])
 
 ## 读取报告
 
-`schema="omnicad.semantics.v1"`，`detector="omnicad.openings.v1"`，`scope="modelspace_xy"`，始终 `requires_review=True`。报告含 `units`、`tolerance_mm`、`features`、`summary`、`limitations`、`budgets`。`dependencies=[]`，`impact` 为空变更集的结果。可将同一报告直接交给 `semantics.impact_for` 找到同组相关句柄。尺寸依赖须由其他检查提供。
+`schema="saturncad.semantics.v1"`，`detector="saturncad.openings.v1"`，`scope="modelspace_xy"`，始终 `requires_review=True`。报告含 `units`、`tolerance_mm`、`features`、`summary`、`limitations`、`budgets`。`dependencies=[]`，`impact` 为空变更集的结果。可将同一报告直接交给 `semantics.impact_for` 找到同组相关句柄。尺寸依赖须由其他检查提供。
 
 每个特征提供报告内 `id`、`kind`、本体句柄 `members`、额外证据句柄 `support`、`confidence`、证据代码 `evidence`、实测参数 `parameters` 和不确定性 `uncertainties`。两组句柄不重叠。多个几何段可能来自同一实体，定位时应同时查看参数中的 `handle` 和 `segment`。标识用于本次报告内引用，重新分配句柄、编辑顶点或改变分段后可能变化。
 

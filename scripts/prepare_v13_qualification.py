@@ -3,8 +3,8 @@ import argparse
 from pathlib import Path
 
 from benchmark_rc2 import floor_case, load_json
-from omnicad import mechanical, records
-from omnicad.manifest import validate
+from saturncad import mechanical, records
+from saturncad.manifest import validate
 
 
 def entity(kind, name, layer, **fields):

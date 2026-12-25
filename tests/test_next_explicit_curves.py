@@ -20,7 +20,7 @@ with (patch.object(configparser.ConfigParser, "read", return_value=[]),
 from examples.engineering import SCENES, explicit_curves as ec
 from examples.engineering.imperial import inspection_panel
 from examples.engineering.landscape import waterfront
-from omnicad import dxf, manifest, records, topology
+from saturncad import dxf, manifest, records, topology
 
 EVIDENCE = Path(".local/evidence/explicit-curves")
 # Fixed stations, independent of both the variant generator and its check report.
@@ -158,7 +158,7 @@ class SavedVariants(unittest.TestCase):
         seen = Counter()
         for code in self.reports:
             for row in raw_splines(self.out / (code+".dxf")):
-                self.assertEqual(row[1001], ["OMNICAD"])
+                self.assertEqual(row[1001], ["SATURNCAD"])
                 key, = row[1000]
                 seen[key] += 1
                 n = len(STATIONS[key])

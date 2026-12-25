@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 
 from ezdxf.fonts import fonts
 
-from omnicad import acceptance, backend, cli, draft_layout, dxf, manifest, omnigb, oqa, records
+from saturncad import acceptance, backend, cli, draft_layout, dxf, manifest, omnigb, oqa, records
 
 
 FONT = next((name for name in ("Arial.ttf","LiberationSans-Regular.ttf","DejaVuSans.ttf")
@@ -140,7 +140,7 @@ class LayoutEvidence(unittest.TestCase):
 
     def test_font_not_available_is_reported_and_never_passes_as_measured(self):
         work = job([linear("one",0,20)])
-        work["font"] = "omnicad-test-absent.ttf"
+        work["font"] = "saturncad-test-absent.ttf"
         work["drafting"]["layout"] = {"dimensions":["one"]}
         drawing = dxf.build(work)
         planned,evidence = draft_layout.plan(work,drawing)
@@ -200,7 +200,7 @@ class LayoutEvidence(unittest.TestCase):
 
 
 class SaveProxyEvidence(unittest.TestCase):
-    @patch("omnicad.backend.time.sleep")
+    @patch("saturncad.backend.time.sleep")
     def test_stale_save_method_lookup_rebinds_and_writes_once(self, delay):
         class Stale:
             @property

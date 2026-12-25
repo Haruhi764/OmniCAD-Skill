@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 import ezdxf
 from PIL import Image
-from omnicad.reference_pdf import extract
+from saturncad.reference_pdf import extract
 
 
 def require(value, what):

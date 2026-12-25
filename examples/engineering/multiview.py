@@ -1,8 +1,8 @@
-"""An ezdxf-only companion. The reference OMNICAD_SHEET remains single-view."""
+"""An ezdxf-only companion. The reference SATURNCAD_SHEET remains single-view."""
 import math
 
 from ezdxf.enums import TextEntityAlignment
-from omnicad import dxf
+from saturncad import dxf
 
 from .sheet import box
 

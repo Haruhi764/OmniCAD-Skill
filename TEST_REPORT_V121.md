@@ -1,12 +1,12 @@
-# OmniCAD-Skill V1.2.1rc1 变更与测试报告
+# SaturnCAD-Skill V1.2.1rc1 变更与测试报告
 
 本地分支 `fix/v1.2.1-feedback`，以远程 `main` 的 `fa12c1c` 为基线。候选交付用于维护者评审。
 
 | Issue | 修复 | 验证范围 |
 | --- | --- | --- |
-| [#2](https://github.com/Haruhi764/OmniCAD-Skill/issues/2) | 只读解析有效 ProgID 的 CurVer、CLSID 和 LocalServer32。安装列表、注册目标、运行版本分别展示或验证。显式年份冲突在写图前拒绝，原 DXF 保持可用。 | 模拟了 2023/2024/2027 共存、注册缺失、注册变化、ROT 实例不符。真实 2023 主机上的 2024 请求被拦截，未创建输出目录或触发断路器。 |
-| [#3](https://github.com/Haruhi764/OmniCAD-Skill/issues/3) | PDF 输出和修复后重新绑定准确 DWG 路径。SelectionSets 和 ModelSpace 的只读预检可重绑重试。修改及恢复按单次调用执行，已有 DWG/PDF 留存。 | 模拟 495 实体、过期代理、COM busy、Move 异常不重放及已出文件保留。实机使用完整版 AutoCAD 2023。 |
-| [#7](https://github.com/Haruhi764/OmniCAD-Skill/issues/7) | 补充输入至交付的流程、manifest 与 mechanical 区别、`revise` 边界、跨 Agent 标准安装和回滚。 | 核对 README、安装文档与 CHANGELOG。独立 venv 安装候选 wheel，`pip check` 通过，安装后构建 bracket，卸载后稳定 1.2.0 解释器仍可用。 |
+| [#2](https://github.com/Haruhi764/SaturnCAD-Skill/issues/2) | 只读解析有效 ProgID 的 CurVer、CLSID 和 LocalServer32。安装列表、注册目标、运行版本分别展示或验证。显式年份冲突在写图前拒绝，原 DXF 保持可用。 | 模拟了 2023/2024/2027 共存、注册缺失、注册变化、ROT 实例不符。真实 2023 主机上的 2024 请求被拦截，未创建输出目录或触发断路器。 |
+| [#3](https://github.com/Haruhi764/SaturnCAD-Skill/issues/3) | PDF 输出和修复后重新绑定准确 DWG 路径。SelectionSets 和 ModelSpace 的只读预检可重绑重试。修改及恢复按单次调用执行，已有 DWG/PDF 留存。 | 模拟 495 实体、过期代理、COM busy、Move 异常不重放及已出文件保留。实机使用完整版 AutoCAD 2023。 |
+| [#7](https://github.com/Haruhi764/SaturnCAD-Skill/issues/7) | 补充输入至交付的流程、manifest 与 mechanical 区别、`revise` 边界、跨 Agent 标准安装和回滚。 | 核对 README、安装文档与 CHANGELOG。独立 venv 安装候选 wheel，`pip check` 通过，安装后构建 bracket，卸载后稳定 1.2.0 解释器仍可用。 |
 
 ## 离线验证
 

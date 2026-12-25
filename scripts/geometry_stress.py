@@ -406,7 +406,7 @@ def benchmark(run):
     path = run.directory/'input.dxf'
     run.enter('load')
     import ezdxf
-    from omnicad import datum, inspection, semantics, topology
+    from saturncad import datum, inspection, semantics, topology
     run.data['ezdxf'] = ezdxf.__version__
     run.leave('load')
     run.enter('generate')
@@ -549,6 +549,6 @@ def main(argv=None):
 
 if __name__ == '__main__':
     source = Path(__file__).resolve().parents[1]/'src'
-    if (source/'omnicad/inspection.py').is_file():
+    if (source/'saturncad/inspection.py').is_file():
         sys.path.insert(0, str(source))
     raise SystemExit(main())

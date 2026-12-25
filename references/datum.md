@@ -1,6 +1,6 @@
 # 尺寸链与基准检查
 
-`omnicad.datum.inspect_datums` 只读检查重开后的模型空间线性和对齐 DIMENSION。基准表示一组有方向的尺寸所用的具名起算点。模块不验证审批人、原生关联对象、GD&T 基准要素或制造公差，也不修改图纸。
+`saturncad.datum.inspect_datums` 只读检查重开后的模型空间线性和对齐 DIMENSION。基准表示一组有方向的尺寸所用的具名起算点。模块不验证审批人、原生关联对象、GD&T 基准要素或制造公差，也不修改图纸。
 
 ## 接入
 
@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 import ezdxf
-from omnicad.datum import inspect_datums
+from saturncad.datum import inspect_datums
 
 doc = ezdxf.readfile(path)
 requirements = json.loads(Path(reviewed_path).read_text(encoding="utf-8"))
@@ -24,7 +24,7 @@ candidates = inspect_datums(doc, tolerance_mm=0.01)
 
 ## 审核输入
 
-下例对应合成文件 `simple.dxf`。句柄仅对该文件有效，接入时应换成实际保存的句柄，或按下述规则使用 OmniCAD ID。
+下例对应合成文件 `simple.dxf`。句柄仅对该文件有效，接入时应换成实际保存的句柄，或按下述规则使用 SaturnCAD ID。
 
 ```json
 {
@@ -48,14 +48,14 @@ candidates = inspect_datums(doc, tolerance_mm=0.01)
 
 - 只有布尔值 `approved: true`、非空来源 `source` 和有效的非空 `groups` 才启用声明模式。调用者负责确认输入已经批准，禁止由图纸反推后自行标为已批准。未传、缺少批准标记或标为 false 时忽略其中的设计要求，进入推断模式。
 - 每组有唯一 `id`、从世界坐标 X 轴逆时针计的 `angle_deg`、具名的 `points_mm` 以及非空 `dimensions`。角度按 180° 等效。不同方向、视图或起算基准应分组，组间不共享站点。可省略 `datum`，此时报告 `datum_unspecified`。提供时必须是组内点名。对断开的驱动路径报告 `datum_disconnected`。
-- 每项的 `id` 在组内唯一。有 `handle` 时按十六进制字符串匹配实际模型实体，`id` 是要求标识。省略 `handle` 时按同名 OMNICAD XDATA 精确匹配，沿用 `dxf.indexed` 的唯一性检查。选择器不可重复，同一实际尺寸也不能通过两个选择器重复满足要求。不会拿附近或同值对象替代指定对象。若重新分配句柄，需先复核身份映射。
+- 每项的 `id` 在组内唯一。有 `handle` 时按十六进制字符串匹配实际模型实体，`id` 是要求标识。省略 `handle` 时按同名 SATURNCAD XDATA 精确匹配，沿用 `dxf.indexed` 的唯一性检查。选择器不可重复，同一实际尺寸也不能通过两个选择器重复满足要求。不会拿附近或同值对象替代指定对象。若重新分配句柄，需先复核身份映射。
 - `from`、`to` 为组内点名，沿组方向的投影间距必须大于容差。`value_mm` 是独立批准的正物理长度，不能由当前显示数字代填。线性尺寸允许两端的垂向位置不同。会比较完整 XY 见证点和投影长度，原生见证点顺序反转不影响匹配。
 - `role` 必须是 `driving` 或 `reference`。驱动尺寸必须存在。参考尺寸默认允许缺失，可加 `"required": true` 要求必须保存。已给出的参考值即使允许缺失，仍要检查其与批准要求是否一致。参考尺寸不会用于连接断开的驱动路径。
 - 含未知字段、非布尔标志、重复选择器、无效站点或缺少必填项的已批准输入会抛出 `ValueError`。调用端应报告输入错误，不得静默改成推断模式。数值须为有限实数，绝对值至多 1e120，正量下限 1e-120。坐标的浮点分辨率须能表达指定容差。
 
 ## 结果与验收边界
 
-`schema` 为 `omnicad.datum.v1`。顶层和 `summary` 均有 `status`，综合优先级依次如下。
+`schema` 为 `saturncad.datum.v1`。顶层和 `summary` 均有 `status`，综合优先级依次如下。
 
 | status | 含义 |
 | --- | --- |

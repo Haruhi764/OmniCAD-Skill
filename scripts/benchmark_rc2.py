@@ -6,8 +6,8 @@ from pathlib import Path
 from time import perf_counter
 
 import ezdxf
-from omnicad import dxf, mechanical, oqa, records
-from omnicad.manifest import load, validate
+from saturncad import dxf, mechanical, oqa, records
+from saturncad.manifest import load, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 

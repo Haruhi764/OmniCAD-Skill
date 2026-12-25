@@ -45,7 +45,7 @@ def digest(path):
 
 
 def fingerprint():
-    return {name: digest(ROOT / f'src/omnicad/{name}.py') for name in TARGETS}
+    return {name: digest(ROOT / f'src/saturncad/{name}.py') for name in TARGETS}
 
 
 def directory(name):
@@ -789,7 +789,7 @@ def mixed_cases(rng):
 
 
 def prepare(name, seed, suite_name):
-    # GEOS only participates during preparation. No imports of omnicad here.
+    # GEOS only participates during preparation. No imports of saturncad here.
     global LineString, Point, Polygon, box
     import shapely
     from shapely.geometry import LineString, Point, Polygon, box
@@ -907,9 +907,9 @@ def execute(run, plan, selection):
     before = fingerprint()
     import ezdxf
     from ezdxf.math import Vec2
-    from omnicad import primitives, regions
+    from saturncad import primitives, regions
     for module in (regions,primitives):
-        if not Path(module.__file__).resolve().is_relative_to((ROOT/'src/omnicad').resolve()):
+        if not Path(module.__file__).resolve().is_relative_to((ROOT/'src/saturncad').resolve()):
             raise ValueError('Local PYTHONPATH=src is required')
     save(dest/'input.json', dict(before=before,plan=plan,plan_hash=info['sha256'],selection=selection,
                                 python=platform.python_version(),ezdxf=ezdxf.__version__,

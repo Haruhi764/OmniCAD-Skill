@@ -7,7 +7,7 @@ from unittest import mock
 
 import ezdxf
 
-from omnicad import capabilities, dxf, exchange, fidelity, records
+from saturncad import capabilities, dxf, exchange, fidelity, records
 
 
 EVIDENCE = Path(".local/evidence/fidelity")

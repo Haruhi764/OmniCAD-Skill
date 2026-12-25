@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 import ezdxf
-from omnicad import dxf, manifest, records
+from saturncad import dxf, manifest, records
 
 
 class PrintContract(TestCase):
@@ -45,7 +45,7 @@ class PrintContract(TestCase):
             'object_alpha':lambda d,p,v:setattr(d.layers.get('OBJECT'),'transparency',.85),
             'dash_invert':lambda d,p,v:d.linetypes.get('CENTER').setup_pattern([30,4,-4,18,-4]),
             'continuous_dashed':lambda d,p,v:d.linetypes.get('CONTINUOUS').setup_pattern([8,4,-4]),
-            'frame_wide':lambda d,p,v:setattr(d.layers.get('_OMNICAD_FRAME').dxf,'lineweight',211),
+            'frame_wide':lambda d,p,v:setattr(d.layers.get('_SATURNCAD_FRAME').dxf,'lineweight',211),
             'text_hidden':lambda d,p,v:setattr(p.query('TEXT').first,'transparency',.9),
             'text_white':lambda d,p,v:setattr(p.query('TEXT').first,'rgb',(255,255,255)),
             'frame_dash':lambda d,p,v:setattr(p.query('LWPOLYLINE').first.dxf,'linetype','DASHED'),

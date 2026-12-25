@@ -60,7 +60,7 @@ def exclusive(path):
 
 def default_state():
     # One circuit and lock for the current user's CAD session, regardless of project.
-    return Path(os.environ.get("LOCALAPPDATA", tempfile.gettempdir())) / "OmniCAD" / "native-v12"
+    return Path(os.environ.get("LOCALAPPDATA", tempfile.gettempdir())) / "SaturnCAD" / "native-v12"
 
 
 class NativeBusy(RuntimeError):
@@ -158,7 +158,7 @@ def _run_worker(request, payload_path, result_path, log_path, timeout):
     payload["request_sha256"] = _fingerprint(payload)
     atomic_json(payload_path, payload)
     with log_path.open("xb") as log:
-        worker = subprocess.Popen([sys.executable, "-m", "omnicad.native_worker",
+        worker = subprocess.Popen([sys.executable, "-m", "saturncad.native_worker",
                                    str(payload_path), str(result_path)],
                                   stdout=log, stderr=subprocess.STDOUT)
         try:

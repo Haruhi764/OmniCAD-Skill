@@ -7,15 +7,15 @@ from unittest import TestCase, mock
 from urllib.error import URLError
 from zipfile import ZipFile
 
-from omnicad import update
+from saturncad import update
 
 
 def bundle(root, version, extra=None):
-    name = f"wheelhouse/omnicad_skill-{version}-py3-none-any.whl"
+    name = f"wheelhouse/saturncad_skill-{version}-py3-none-any.whl"
     data = BytesIO()
     with ZipFile(data, "w") as wheel:
-        wheel.writestr("omnicad/__init__.py", "")
-    items = {name: data.getvalue(), "skill/src/omnicad/__init__.py": b"",
+        wheel.writestr("saturncad/__init__.py", "")
+    items = {name: data.getvalue(), "skill/src/saturncad/__init__.py": b"",
              "skill/SKILL.md": b"skill", "skill/examples/bracket.json": b"{}",
              "skill/references/start.md": b"reference"}
     items.update(extra or {})
@@ -82,7 +82,7 @@ class ManagedUpdateTests(TestCase):
         self.assertIsNone(update.state(self.root)["active"])
 
     def test_drift_and_release_pin(self):
-        path,digest = bundle(self.root,"1.4.0rc1",{"skill/src/omnicad/__init__.py":b"mismatch"})
+        path,digest = bundle(self.root,"1.4.0rc1",{"skill/src/saturncad/__init__.py":b"mismatch"})
         with self.assertRaisesRegex(ValueError,"source differs"):
             update.install(self.root,path,digest,"v1.4.0rc1",confirmed=True)
         with self.assertRaisesRegex(ValueError,"official"):

@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from omnicad.cli import main as cli
+from saturncad.cli import main as cli
 
 
 def main():

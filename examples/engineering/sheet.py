@@ -2,7 +2,7 @@
 from collections import Counter
 from math import cos, radians, sin
 
-from omnicad import manifest
+from saturncad import manifest
 
 
 # A3, 10 mm frame and 7 mm clearance in the single reference viewport.

@@ -130,7 +130,7 @@ def leader_fields(row):
 
 
 def generated_color_errors(entity):
-    """Reject unrequested colour overrides in OmniCAD's MTEXT leader subset.
+    """Reject unrequested colour overrides in SaturnCAD's MTEXT leader subset.
 
     This guard sees parsed values only. Use leader_fields on both original
     records for presence, ownership, and changes between inheritance modes.

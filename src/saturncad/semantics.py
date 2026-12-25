@@ -263,7 +263,7 @@ def infer_features(doc, *, tolerance_mm=0.01, changed_handles=(), mm_per_unit=No
                    embedded_arcs=len(scene.embedded_arcs), embedded_lines=len(scene.embedded_lines),
                    ignored=dict(scene.ignored), excluded_geometry=scene.excluded_geometry,
                    limits=dict(scene.limits))
-    report = dict(schema="omnicad.semantics.v1", scope="modelspace_xy", requires_review=True,
+    report = dict(schema="saturncad.semantics.v1", scope="modelspace_xy", requires_review=True,
                   units=dict(insunits=code, mm_per_unit=scale, source=source), tolerance_mm=tol,
                   summary=summary, features=features, dependencies=deps)
     report["impact"] = impact_for(report, changed_handles)

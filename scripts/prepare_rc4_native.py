@@ -3,9 +3,9 @@ import argparse
 from copy import deepcopy
 from pathlib import Path
 
-from omnicad import dxf, records
-from omnicad.manifest import load
-from omnicad.units import MM
+from saturncad import dxf, records
+from saturncad.manifest import load
+from saturncad.units import MM
 
 
 def main():

@@ -4,8 +4,8 @@ import sys
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from omnicad import backend, cli, diagnostic, supervisor
-from omnicad.paper import check_pdf
+from saturncad import backend, cli, diagnostic, supervisor
+from saturncad.paper import check_pdf
 from test_v12 import temp
 
 
@@ -78,7 +78,7 @@ class PublicationTests(TestCase):
                     patch.object(backend, "layout_to_pdf", return_value="A1"), \
                     patch.object(backend, "session_identity"), \
                     patch.object(backend, "edit_samples", side_effect=samples) as edits, \
-                    patch("omnicad.pdfquality.repair_plot", return_value={"state": "unchanged"}):
+                    patch("saturncad.pdfquality.repair_plot", return_value={"state": "unchanged"}):
                 if fail_plot:
                     with self.assertRaisesRegex(RuntimeError, "valid-sized PDF"):
                         backend.AutoCAD().publish(seed, out, {"size_mm": [841, 594]}, verify_native=verify)
@@ -114,7 +114,7 @@ class PublicationTests(TestCase):
 class EnvironmentTests(TestCase):
     def test_platform_injection_keeps_real_lock(self):
         platform = sys.platform
-        with temp() as t, patch("omnicad.capabilities.platform_name", return_value="win32"):
+        with temp() as t, patch("saturncad.capabilities.platform_name", return_value="win32"):
             self.assertEqual(sys.platform, platform)
             with supervisor.exclusive(Path(t)/"lock"):
                 self.assertEqual(sys.platform, platform)

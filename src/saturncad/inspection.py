@@ -185,7 +185,7 @@ def inspect_drawing(source, *, tolerance_mm=None, job=None, mm_per_unit=None, bo
                              "entity_errors":len(audit["entity_errors"]),
                              "drafting":dict(Counter(i["check"] for i in
                                                      audit.get("drafting",{}).get("findings",[])))}
-    return {"schema":"omnicad.inspection.v1","summary":summary,
+    return {"schema":"saturncad.inspection.v1","summary":summary,
             **({"reflow":redraw} if reflow else {}),
             "job_sha256":records.specification_digest(job) if job else None,
             "requirements_sha256":records.specification_digest(requirements) if requirements is not None else None,

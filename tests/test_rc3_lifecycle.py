@@ -5,7 +5,7 @@ import sys
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from omnicad import backend
+from saturncad import backend
 from test_v12 import temp
 from test_v121 import ComError
 
@@ -163,7 +163,7 @@ class Lifecycle(TestCase):
                     patch.object(backend, "layout_to_pdf", return_value="A1"), \
                     patch.object(backend, "session_identity", return_value=SimpleNamespace(report=lambda: {})), \
                     patch.object(backend, "edit_samples", return_value={"AcDbLine": "1"}), \
-                    patch("omnicad.pdfquality.repair_plot"), \
+                    patch("saturncad.pdfquality.repair_plot"), \
                     patch.object(backend.logging, "warning") as warning:
                 adapter = backend.AutoCAD()
                 if close_state == "success":
@@ -303,7 +303,7 @@ class Lifecycle(TestCase):
                     patch.object(backend, "layout_to_pdf", side_effect=layout), \
                     patch.object(backend, "session_identity", side_effect=identity), \
                     patch.object(backend, "edit_samples", side_effect=edits), \
-                    patch("omnicad.pdfquality.repair_plot"):
+                    patch("saturncad.pdfquality.repair_plot"):
                 with self.assertRaises(RuntimeError) as raised:
                     adapter = backend.AutoCAD()
                     if operation == "publish":

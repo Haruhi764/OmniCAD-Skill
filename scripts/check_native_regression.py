@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 import ezdxf
-from omnicad.paper import check_pdf
+from saturncad.paper import check_pdf
 
 
 def main():

@@ -1,9 +1,9 @@
 # 自动选纸与选比例
 
-`omnicad.sheet_choice.propose_sheets` 为**新设计的单视口图纸**返回可复核的候选。输入为完整模型清单，允许缺少 `sheet` 或仅给出部分纸面约束。函数只在内存中构建 DXF，不写回清单，不移动几何或标注，不调用 CAD，也不发布。返回值可以直接序列化为 JSON。
+`saturncad.sheet_choice.propose_sheets` 为**新设计的单视口图纸**返回可复核的候选。输入为完整模型清单，允许缺少 `sheet` 或仅给出部分纸面约束。函数只在内存中构建 DXF，不写回清单，不移动几何或标注，不调用 CAD，也不发布。返回值可以直接序列化为 JSON。
 
 ```python
-from omnicad.sheet_choice import propose_sheets
+from saturncad.sheet_choice import propose_sheets
 
 result = propose_sheets(
     job,

@@ -1,11 +1,11 @@
 # 局部修订和恢复
 
-`revise` 用于有匹配清单、稳定 OMNICAD 实体 ID 的同源 DXF。请保留已复核的原图和原始 SHA-256。这个命令输出待复核的候选图，不提供原生 CAD 关联验证或交付签认。
+`revise` 用于有匹配清单、稳定 SATURNCAD 实体 ID 的同源 DXF。请保留已复核的原图和原始 SHA-256。这个命令输出待复核的候选图，不提供原生 CAD 关联验证或交付签认。
 
 ## 使用
 
-    omnicad revise job.json drawing.dxf changes.json revision-01
-    omnicad restore revision-01/baseline.dxf ORIGINAL_SHA256 restored.dxf
+    saturncad revise job.json drawing.dxf changes.json revision-01
+    saturncad restore revision-01/baseline.dxf ORIGINAL_SHA256 restored.dxf
 
 `revision-01` 必须是新目录，`restored.dxf` 必须是新文件。将 `ORIGINAL_SHA256` 换成修改前独立保存的摘要。保留原来的 JSON 格式，无需提交句柄、关联表或额外豁免。
 

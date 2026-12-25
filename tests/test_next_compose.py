@@ -9,7 +9,7 @@ from contextlib import redirect_stdout
 import io
 
 import ezdxf
-from omnicad import cli, composition, draft_layout, dxf, records
+from saturncad import cli, composition, draft_layout, dxf, records
 from test_next_curved_flow import through, link
 from test_next_proposal import job as holes, bundle
 from test_v13 import job, rectangle, linear
@@ -64,7 +64,7 @@ class Composition(unittest.TestCase):
 
     def test_failed_regeneration_keeps_only_internal_evidence(self):
         broken={"counts":{"differing":1},"matches":False}
-        with patch("omnicad.reflow.compare_saved",return_value=broken):
+        with patch("saturncad.reflow.compare_saved",return_value=broken):
             self.withheld(self.invoke(irregular()),"dimension_regeneration")
         self.assertEqual(cli.json_input(self.review/"regeneration.json"),broken)
 

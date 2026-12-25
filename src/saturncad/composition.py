@@ -154,7 +154,7 @@ def compose(source, output, *, balance=False, request=None, seed=None):
     internal=root/"_INTERNAL_REVIEW"
     internal.mkdir()
     stage=internal/"pending.dxf"
-    summary={"schema":"omnicad.compose.v1","inputs":hashes,
+    summary={"schema":"saturncad.compose.v1","inputs":hashes,
              "mode":"dimension_request" if request else "declared_layout",
              "approval":False,"native_execution":False,"human_review":"required"}
     final=root/"candidate.dxf"

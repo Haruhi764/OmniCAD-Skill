@@ -23,7 +23,7 @@ def call(log,args,expected):
 
 def run(output):
     from examples.engineering.alignment import ground_truth
-    from omnicad import dxf, records
+    from saturncad import dxf, records
     output=Path(output)
     output.mkdir(parents=True,exist_ok=False)
     internal=output/"_INTERNAL_REVIEW"
@@ -34,7 +34,7 @@ def run(output):
     original=chain/"original.dxf"
     original_hash=records.digest(original)
     job=chain/"original.json"
-    call(internal/"compose.log",["omnicad","compose",job,composition,"--balance-chains"],0)
+    call(internal/"compose.log",["saturncad","compose",job,composition,"--balance-chains"],0)
     code=composition/"candidate.dxf"
     digest=records.digest(code)
     meta=composition/"_INTERNAL_REVIEW"
@@ -66,7 +66,7 @@ def run(output):
     outcomes={}
     for sample,path,expected in (("saved",code,0),("fault",broken,2)):
         proof=internal/(sample+".json")
-        status=call(internal/(sample+".log"),["omnicad","inspect-engineering",path,
+        status=call(internal/(sample+".log"),["saturncad","inspect-engineering",path,
                     "--job",meta/"job.json","--views","--reflow","--report",proof],expected)
         r=json.loads(proof.read_bytes())
         summary=r["summary"]

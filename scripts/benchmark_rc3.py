@@ -9,8 +9,8 @@ import ezdxf
 from pypdf import PdfWriter
 
 from benchmark_rc2 import cases, floor_case
-from omnicad import dxf, oqa, records
-from omnicad.paper import check_pdf
+from saturncad import dxf, oqa, records
+from saturncad.paper import check_pdf
 
 
 def scale_case(count):

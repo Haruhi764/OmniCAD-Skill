@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import ezdxf
 
-from omnicad import acceptance, cli, dxf, update
+from saturncad import acceptance, cli, dxf, update
 from test_update import bundle
 from test_v13 import job, spec
 

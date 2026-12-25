@@ -3,7 +3,7 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from omnicad import backend, capabilities as cap, diagnostic
+from saturncad import backend, capabilities as cap, diagnostic
 from test_v12 import temp
 from test_v121 import ComError, registered
 

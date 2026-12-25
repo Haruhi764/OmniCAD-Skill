@@ -5,9 +5,9 @@ import unittest
 import ezdxf
 from ezdxf.math import Vec2
 
-from omnicad.primitives import doubled_area
-from omnicad.regions import HatchRegion, check_rings
-from omnicad.topology_geometry import Edge, contacts
+from saturncad.primitives import doubled_area
+from saturncad.regions import HatchRegion, check_rings
+from saturncad.topology_geometry import Edge, contacts
 from test_next_material_contact import shell
 
 

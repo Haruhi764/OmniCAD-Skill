@@ -96,7 +96,7 @@ class Record:
         active = False
         for c, v in self.tags:
             if c == 1001:
-                active = v == "OMNICAD"
+                active = v in ("SATURNCAD", "OMNICAD")
             elif active and c == 1000:
                 result.append(v)
         require(len(result) == 1 and result[0], "missing or ambiguous model XDATA @"+self.get(5))
@@ -556,7 +556,9 @@ def project(point, page):
 
 
 def layout(doc, sheet):
-    layout_rec = doc.layouts["OMNICAD_SHEET"]
+    names = [n for n in ("SATURNCAD_SHEET", "OMNICAD_SHEET") if n in doc.layouts]
+    require(len(names) == 1, "missing or ambiguous layout")
+    layout_rec = doc.layouts[names[0]]
     info = layout_rec.sub("AcDbLayout")
     owner = doc.owners[info.get(330)]
     require(owner.get(340) == layout_rec.get(5), "broken layout owner")
@@ -888,7 +890,7 @@ def plot_data(blob):
                 triangles.append((layer, path[1]))
             path = []
     require(len(texts)==source.count(" Tj") and not stack and clips, "incomplete plot parse")
-    frame = [p for name,_,a,b in strokes if name=="_OMNICAD_FRAME" for p in (a,b)]
+    frame = [p for name,_,a,b in strokes if name in ("_SATURNCAD_FRAME","_OMNICAD_FRAME") for p in (a,b)]
     pen_set = defaultdict(set)
     for name, width, _, _ in strokes:
         if name and width is not None:

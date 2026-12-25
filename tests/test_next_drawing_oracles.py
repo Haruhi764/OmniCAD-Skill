@@ -11,8 +11,8 @@ import unittest
 
 import ezdxf
 
-from omnicad import dxf
-from omnicad.openings import infer_openings
+from saturncad import dxf
+from saturncad.openings import infer_openings
 from examples.engineering.architecture import offices
 from examples.engineering.imperial import inspection_panel
 

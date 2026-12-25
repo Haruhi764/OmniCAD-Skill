@@ -9,9 +9,9 @@ from itertools import combinations
 
 import ezdxf
 
-from omnicad.topology import inspect_topology
-from omnicad.topology_entities import Budget, paths
-from omnicad.topology_geometry import box_pairs
+from saturncad.topology import inspect_topology
+from saturncad.topology_entities import Budget, paths
+from saturncad.topology_geometry import box_pairs
 
 
 def inspect(doc, **opts):

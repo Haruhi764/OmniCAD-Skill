@@ -16,12 +16,12 @@ def main():
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     sources = check_output(["git", "ls-tree", "-r", "--name-only", "HEAD"], text=True).splitlines()
-    paths = [p for p in sources if p.startswith(("references/", "examples/", "src/omnicad/", "scripts/")) or
+    paths = [p for p in sources if p.startswith(("references/", "examples/", "src/saturncad/", "scripts/")) or
              p in {"SKILL.md","README.md","README_EN.md","CHANGELOG.md","LICENSE","pyproject.toml"}]
     files = {f"skill/{path}": check_output(["git", "show", "HEAD:"+path]) for path in paths}
     for path in args.wheelhouse.glob("*.whl"):
         files[f"wheelhouse/{path.name}"] = path.read_bytes()
-    target = f"wheelhouse/omnicad_skill-{args.version}-py3-none-any.whl"
+    target = f"wheelhouse/saturncad_skill-{args.version}-py3-none-any.whl"
     if target not in files:
         raise ValueError("Missing primary wheel")
     runtime = {"platform":sys.platform,"machine":platform.machine().casefold(),

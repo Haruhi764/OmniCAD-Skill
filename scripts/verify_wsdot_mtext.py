@@ -5,7 +5,7 @@ import json
 
 import ezdxf
 
-from omnicad import fidelity, records
+from saturncad import fidelity, records
 
 CASES = {
     "f10.12-04_e": {

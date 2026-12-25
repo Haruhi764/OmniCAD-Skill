@@ -9,8 +9,8 @@ import unittest
 import ezdxf
 from ezdxf.math import Vec2
 
-from omnicad import dxf, intent, mechanical, records
-from omnicad.semantics import impact_for, infer_features
+from saturncad import dxf, intent, mechanical, records
+from saturncad.semantics import impact_for, infer_features
 
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -16,7 +16,7 @@
 
 ## 复刻复核
 
-禁止由绘图 Agent 自行编写或签发 `visual_review.json` 解除 `visual: true` 阻断。即便审核表中含有姓名和文件摘要，`--review` 也仅作历史证据。`release_ready_by_manifest` 固定为 false。有本地源 PDF 时优先用 `omnicad pdf-compare` 生成红蓝叠图，分开使用配准控制点和独立核查点。逐项检查未匹配对象、方向、连接关系及打印效果，交由独立复核人判断。
+禁止由绘图 Agent 自行编写或签发 `visual_review.json` 解除 `visual: true` 阻断。即便审核表中含有姓名和文件摘要，`--review` 也仅作历史证据。`release_ready_by_manifest` 固定为 false。有本地源 PDF 时优先用 `saturncad pdf-compare` 生成红蓝叠图，分开使用配准控制点和独立核查点。逐项检查未匹配对象、方向、连接关系及打印效果，交由独立复核人判断。
 
 ## 合同格式
 
@@ -35,8 +35,8 @@
 这是 civil 的不完整示例，缺少 sections/components 会进入 pending；数值仅为合成示例。每个 numeric role 必须显式提供正的有限容差，单位与模型/字段一致。容差为数字比较阈值，**不代表加工或施工公差**，不可套用到所有工程。支持 length、radius、measurement、text、closed 和有序 endpoints；endpoints 是 `[[[startX,startY],[endX,endY]],...]`，反向不能通过，位置匹配允许指定的数字容差。
 
 ```
-omnicad accept model.dxf --domain civil --contract contract.json --job job.json --target dxf --report acceptance.json
-omnicad accept readback.dxf --domain mechanical --contract contract.json --job job.json --publication publication/report.json --report acceptance.json
+saturncad accept model.dxf --domain civil --contract contract.json --job job.json --target dxf --report acceptance.json
+saturncad accept readback.dxf --domain mechanical --contract contract.json --job job.json --publication publication/report.json --report acceptance.json
 ```
 
 候选图纸的技术检查不能代替工程签认。保留原始输入、修订记录、交付文件摘要及未验证项目。按[独立授权流程](release-authority.md)在分离的审核环境中处理真实复核意见。未解决的硬性条件不能通过加分、修改 JSON 或重复运行解除。

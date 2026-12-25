@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 
 import ezdxf
 
-from omnicad import backend, dxf, records, supervisor
+from saturncad import backend, dxf, records, supervisor
 from test_v13 import job, spec
 
 
@@ -16,7 +16,7 @@ class Busy(Exception):
 
 
 class EvolutionTests(TestCase):
-    @patch("omnicad.backend.time.sleep")
+    @patch("saturncad.backend.time.sleep")
     def test_readiness_can_survive_multiple_busy_reads_without_reopening(self, sleep):
         path = Path("sample.dxf")
         target = SimpleNamespace(FullName=str(path.resolve()), ModelSpace=SimpleNamespace(Count=2))

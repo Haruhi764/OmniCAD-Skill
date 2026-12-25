@@ -4,7 +4,7 @@ import unittest
 
 import ezdxf
 
-from omnicad.topology import inspect_topology
+from saturncad.topology import inspect_topology
 
 
 def labelled_pairs():

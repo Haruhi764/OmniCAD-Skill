@@ -30,7 +30,7 @@ AutoCAD's tested driver produced a PDF that pypdf read with a nonfatal duplicate
 - A changed drawing can invalidate prior visual review without invalidating every other observation. Publication and review records bind their artifact digests. Use a single whole-sheet and one focused render where sufficient. Local source caches avoid repeated extraction and compact output avoids sending document content on every run. No token savings percentage was measured.
 - The original CAD documents contained incomplete data and cross-document conflicts. Example and tests are fully synthetic so the release can be reviewed without reproducing private drawings. Unit-check rules should be updated only after a failure is reproduced or a new invariant is independently demonstrated.
 
-Run local tests with `python -m unittest discover -s tests -v`. If the system temp directory is restricted, point `OMNICAD_TEST_TMP` at an existing writable test directory. Native smoke testing is opt-in with `python scripts/autocad_smoke.py NEW_OUTPUT_DIRECTORY`. Update the changelog and keep a prior tree or tag before changing rules.
+Run local tests with `python -m unittest discover -s tests -v`. If the system temp directory is restricted, point `SATURNCAD_TEST_TMP` at an existing writable test directory. Native smoke testing is opt-in with `python scripts/autocad_smoke.py NEW_OUTPUT_DIRECTORY`. Update the changelog and keep a prior tree or tag before changing rules.
 ## V1.2.0 release checks
 
 - Windows Python 3.12 ran 43 offline tests. Coverage included mechanical examples A/B/C, architectural and civil drafting contracts, dimensions, scoped revisions, regression of user-facing PDF metadata, and native job routing and recovery.

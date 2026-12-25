@@ -29,17 +29,17 @@ M-02 管板上有 294 个 Φ25 圆。数圆可查图元，核对孔位需已审�
 
 ## 可复现命令
 
-在源码根目录用已装依赖的 Python 运行，`PYTHONPATH` 指向 `src`。正文中的子命令省略了 `python -m omnicad`。使用新目录和新报告名，失败后保留现场。
+在源码根目录用已装依赖的 Python 运行，`PYTHONPATH` 指向 `src`。正文中的子命令省略了 `python -m saturncad`。使用新目录和新报告名，失败后保留现场。
 
 ```sh
 python -B -X utf8 -m examples.engineering --out sheets
 python -B -X utf8 -m examples.engineering.imperial inches
-python -B -X utf8 -m omnicad inspect-engineering sheets/A-01.dxf --job sheets/A-01.json --openings --report openings.json
-python -B -X utf8 -m omnicad inspect-engineering sheets/M-01V.dxf --job sheets/M-01.json --views --reflow --ink M-01V --report details.json
-python -B -X utf8 -m omnicad inspect-engineering inches/I-01.dxf --job inches/I-01.json --reflow --ink Model --report panel.json
+python -B -X utf8 -m saturncad inspect-engineering sheets/A-01.dxf --job sheets/A-01.json --openings --report openings.json
+python -B -X utf8 -m saturncad inspect-engineering sheets/M-01V.dxf --job sheets/M-01.json --views --reflow --ink M-01V --report details.json
+python -B -X utf8 -m saturncad inspect-engineering inches/I-01.dxf --job inches/I-01.json --reflow --ink Model --report panel.json
 ```
 
-主导出生成 12 对 JSON/DXF 和一份 `M-01V.dxf`。配套图复用 `M-01.json`，保留 `OMNICAD_SHEET` 并新增 `M-01V` 布局。I-01 由[英制入口](../examples/engineering/imperial.py)另行输出。
+主导出生成 12 对 JSON/DXF 和一份 `M-01V.dxf`。配套图复用 `M-01.json`，保留 `SATURNCAD_SHEET` 并新增 `M-01V` 布局。I-01 由[英制入口](../examples/engineering/imperial.py)另行输出。
 
 - **视口**　`--views` 查二维正交视口的物理比例、扭转、锁定、图层冻结和支持的剪裁。三个分图的纸面∶模型为 1∶1、3∶2、2∶1，合同 `expected_scales` 按视口句柄填分母 1、0.6666666667、0.5。`require_locked` 要求视口已锁定，`witnesses[].required_in` 指定必现视口。自动关联比例文字只作提示，未知遮挡待验。
 - **尺寸**　`--reflow` 需 `--job`，在内存副本重建线性与对齐尺寸显示块，比较文字、锚点、线和箭头，不验证原生 CAD 编辑。
@@ -51,10 +51,10 @@ python -B -X utf8 -m omnicad inspect-engineering inches/I-01.dxf --job inches/I-
 
 ```sh
 python -B -X utf8 -m examples.engineering.alignment rails
-python -B -X utf8 -m omnicad compose rails/original.json arranged --balance-chains
-python -B -X utf8 -m omnicad compose examples/spacing/job.json spacing --request examples/spacing/requests.json
-python -B -X utf8 -m omnicad audit sheets/M-03.json sheets/M-03.dxf --brief --report audit.json
-python -B -X utf8 -m omnicad oqa sheets/M-03.dxf --job sheets/M-03.json --mode auto --domain mechanical --brief --report quality.json
+python -B -X utf8 -m saturncad compose rails/original.json arranged --balance-chains
+python -B -X utf8 -m saturncad compose examples/spacing/job.json spacing --request examples/spacing/requests.json
+python -B -X utf8 -m saturncad audit sheets/M-03.json sheets/M-03.dxf --brief --report audit.json
+python -B -X utf8 -m saturncad oqa sheets/M-03.dxf --job sheets/M-03.json --mode auto --domain mechanical --brief --report quality.json
 ```
 
 [排布样例](../examples/engineering/alignment.py)用 `drafting.layout.dimensions` 授权移动 16 个分尺寸和总尺寸的 `base`。32 个分段见证点和总宽 652 保持不变，相邻分尺寸线的高度跳变由 15 次降至 0 次。普通 M-03 没有这份移动授权。

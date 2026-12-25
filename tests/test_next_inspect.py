@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 import ezdxf
 
-from omnicad import cli, inspection, records, dxf
+from saturncad import cli, inspection, records, dxf
 from test_v13 import job, linear
 
 

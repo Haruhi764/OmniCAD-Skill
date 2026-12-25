@@ -10,14 +10,14 @@ from unittest.mock import patch
 
 import ezdxf
 
-from omnicad import acceptance, capabilities as cap, cli, dxf, exchange, formal, oqa, records, supervisor
-from omnicad.manifest import load
-from omnicad.backend import active, ready_identity
+from saturncad import acceptance, capabilities as cap, cli, dxf, exchange, formal, oqa, records, supervisor
+from saturncad.manifest import load
+from saturncad.backend import active, ready_identity
 
 ROOT=Path(__file__).resolve().parents[1]
 
 def temp():
-    return TemporaryDirectory(dir=os.environ.get("OMNICAD_TEST_TMP"))
+    return TemporaryDirectory(dir=os.environ.get("SATURNCAD_TEST_TMP"))
 
 
 class CapabilityTests(unittest.TestCase):
@@ -44,11 +44,11 @@ class CapabilityTests(unittest.TestCase):
                 Count = 0
 
         host = cap.Host("autocad", 2023, "win32")
-        with patch("omnicad.backend.session_identity", side_effect=[ComError(-2147418111), host]) as probe, \
-                patch("omnicad.backend.time.sleep"):
+        with patch("saturncad.backend.session_identity", side_effect=[ComError(-2147418111), host]) as probe, \
+                patch("saturncad.backend.time.sleep"):
             self.assertEqual(ready_identity(App()), host)
             self.assertEqual(probe.call_count, 2)
-        with patch("omnicad.backend.session_identity", side_effect=ComError(-2147023174)) as probe:
+        with patch("saturncad.backend.session_identity", side_effect=ComError(-2147023174)) as probe:
             with self.assertRaises(ComError):
                 ready_identity(App())
             self.assertEqual(probe.call_count, 1)
@@ -112,9 +112,9 @@ class CapabilityTests(unittest.TestCase):
             args=cli.parser().parse_args(["publish",str(job),str(seed),str(out),
                                           "--product","lt","--year","2027","--backend","exchange","--experimental-lt"])
             # Explicitly model a requested Windows LT host on every CI runner.
-            with patch("omnicad.capabilities.installed_windows", return_value=[]), \
-                    patch("omnicad.capabilities.platform_name", return_value="win32"), \
-                    patch("omnicad.supervisor.execute",side_effect=AssertionError("No COM for LT")):
+            with patch("saturncad.capabilities.installed_windows", return_value=[]), \
+                    patch("saturncad.capabilities.platform_name", return_value="win32"), \
+                    patch("saturncad.supervisor.execute",side_effect=AssertionError("No COM for LT")):
                 result,status=cli.run(args)
             self.assertEqual(status,2)
             self.assertEqual(result["status"],"awaiting_native")
@@ -143,9 +143,9 @@ class CapabilityTests(unittest.TestCase):
                     "publish", str(job), str(seed), str(out),
                     "--product", "lt", "--year", "2027", "--backend",
                     "exchange", "--experimental-lt"])
-                with patch("omnicad.capabilities.installed_windows", return_value=[]), \
-                        patch("omnicad.capabilities.platform_name", return_value=platform), \
-                        patch("omnicad.supervisor.execute", side_effect=AssertionError("No COM for LT")):
+                with patch("saturncad.capabilities.installed_windows", return_value=[]), \
+                        patch("saturncad.capabilities.platform_name", return_value=platform), \
+                        patch("saturncad.supervisor.execute", side_effect=AssertionError("No COM for LT")):
                     result, status = cli.run(args)
                 self.assertEqual(status, 2)
                 self.assertEqual(result["status"], "awaiting_native")
@@ -204,7 +204,7 @@ class SupervisionTests(unittest.TestCase):
 
     def test_backend_change_invalidates_reuse(self):
         self.run_job()
-        with patch("omnicad.supervisor.backend_fingerprint",return_value="other code"):
+        with patch("saturncad.supervisor.backend_fingerprint",return_value="other code"):
             with self.assertRaises(FileExistsError):
                 self.run_job()
         self.assertEqual(self.calls,1)

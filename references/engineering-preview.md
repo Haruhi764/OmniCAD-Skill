@@ -1,6 +1,6 @@
-# OmniCAD-Skill 1.5.0 安装、验证与回滚
+# SaturnCAD-Skill 1.5.0 安装、验证与回滚
 
-从 [1.5.0 发布页](https://github.com/Haruhi764/OmniCAD-Skill/releases/tag/v1.5.0) 下载安装 ZIP 和 `SHA256SUMS.txt`。保留原来的 Skill 目录与 Python 环境。本版的 `publish` 生成供复核的图纸，工程放行仍需独立审批。
+从 [SaturnCAD 源码 ZIP](https://github.com/Haruhi764/SaturnCAD-Skill/archive/refs/heads/main.zip) 解压到新目录，进入含 `SKILL.md` 的项目根目录。保留原来的 Skill 与 Python 环境。本版的 `publish` 生成供复核的图纸，工程放行仍需独立审批。
 
 ## 在独立环境中安装
 
@@ -10,21 +10,14 @@
 py -3.12 -m venv .venv-research
 .venv-research/Scripts/python.exe -m pip install ".[intake,autocad]"
 .venv-research/Scripts/python.exe -m pip check
-.venv-research/Scripts/python.exe -m omnicad doctor --workspace .
+.venv-research/Scripts/python.exe -m saturncad doctor --workspace .
 ```
 
 Linux 或 macOS 使用 `python3 -m venv .venv-research`、`.venv-research/bin/python` 和 `.[intake]`。Python 最低版本来自包声明，实际测试环境见[兼容性说明](engineering-compatibility.md)。只有原生作业需要本机 CAD。给 Agent 的 Skill 目录应指向含 `SKILL.md` 的完整项目，Python 和 Skill 必须来自同一代。先在独立工作区运行，未确认前请勿切换默认登记。
 
-**轻量安装 ZIP** 内含完整 Skill 和项目自身的 wheel。依赖由可用的 Python 包源提供。隔离安装不修改现有的全局登记。解压到新目录，在根目录操作。给 Agent 的 Skill 路径为解压后的 `skill` 子目录。
+**历史发行包 / Archived binaries**　[1.5.0 发布页](https://github.com/Haruhi764/SaturnCAD-Skill/releases/tag/v1.5.0) 保留更名前的安装 ZIP 和 SHA256SUMS.txt。请校验后使用包内说明和[原版指令](https://github.com/Haruhi764/SaturnCAD-Skill/blob/v1.5.0/references/engineering-preview.md)。不要混用两个版本的模块名或解释器。
 
-```powershell
-py -3.12 -m venv .trial
-.trial/Scripts/python.exe -m pip install "wheelhouse/omnicad_skill-1.5.0-py3-none-any.whl[intake,autocad]"
-.trial/Scripts/python.exe -m pip check
-.trial/Scripts/python.exe -m omnicad doctor --workspace .
-```
-
-如单位已有可信的本地依赖目录，可使用 `--no-index --find-links 目录`。应用自身的 wheel 不能替代第三方依赖。运行下列示例时进入 `skill` 目录，使用试验环境的解释器。安装 ZIP 未携带 AutoCAD、绘图仪、字体或第三方 wheel。
+For the current source, use the fresh environment above. For archived downloads, verify the checksum and use the commands bundled with that release.
 
 如需撤回，停止使用试验解释器，重新指向原环境。上述步骤不会切换 Codex 全局登记，不会改写旧的解释器或原有图纸。已存在的目录、失败现场和原生断路记录不能当成可覆盖的输出目录。托管更新另见[更新中心](update-center.md)，本版安装 ZIP 不适用于托管在线安装，生产签名验证保持启用。
 
@@ -36,22 +29,22 @@ py -3.12 -m venv .trial
 
 ```text
 python -m examples.engineering.alignment chain
-python -m omnicad inspect-engineering chain/balanced.dxf --job chain/balanced.json --reflow --views --report chain-check.json
+python -m saturncad inspect-engineering chain/balanced.dxf --job chain/balanced.json --reflow --views --report chain-check.json
 ```
 
 **从已有图纸确定修改影响**。生成样本后，先读回已有图形。第一份报告核对建筑开口候选、文字轮廓和视口。第二份检查同一零件的三处视口。`--tolerance-mm` 是本次分析的数字分辨率，不会替用户指定制造公差。`--changed-handle` 只接受原件中的句柄，按帮助信息指定。
 
 ```text
 python -m examples.engineering --out sheets
-python -m omnicad inspect-engineering sheets/A-01.dxf --job sheets/A-01.json --openings --ink Model --views --reflow --report office.json
-python -m omnicad inspect-engineering sheets/M-01V.dxf --tolerance-mm 0.01 --views --report views.json
+python -m saturncad inspect-engineering sheets/A-01.dxf --job sheets/A-01.json --openings --ink Model --views --reflow --report office.json
+python -m saturncad inspect-engineering sheets/M-01V.dxf --tolerance-mm 0.01 --views --report views.json
 ```
 
 **试一次受控的局部排布**。`compose` 的输入是复核过的清单。它把最初方案、候选结果和检查记录留在 `_INTERNAL_REVIEW`，在源文件哈希、回读及标注重建均一致后才写出候选图。对任意第三方原始 DWG 使用源文件副本，不能用清单重建替代局部修改。见[修改边界](revision.md)和[新增尺寸的见证点约束](proposals.md)。
 
 ```text
-python -m omnicad compose chain/original.json arranged --balance-chains
-python -m omnicad audit chain/balanced.json chain/balanced.dxf --brief --report audit-full.json
+python -m saturncad compose chain/original.json arranged --balance-chains
+python -m saturncad audit chain/balanced.json chain/balanced.dxf --brief --report audit-full.json
 ```
 
 提示里只出现摘要时，完整 JSON 必须真实存在且摘要一致。状态 2 可能表示有待核条件、覆盖不足或存在错误，请先查看具体报告。成功生成文件、退出码为 0 或有复核记录都不能代替交付授权。

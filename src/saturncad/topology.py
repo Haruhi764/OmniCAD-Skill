@@ -163,7 +163,7 @@ class _Inspection:
                            numeric_joins=0, candidate_pairs=0, findings_dropped=0)
         self.resolution = dict(max_ulp_model=0., max_epsilon_mm=0., max_chord_error_mm=0.)
         self.report = dict(
-            schema='omnicad.topology.v1', units=units, tolerance_mm=tolerance_mm,
+            schema='saturncad.topology.v1', units=units, tolerance_mm=tolerance_mm,
             tolerance_model=self.tol, resolution=self.resolution, limits=limits,
             scope=dict(layout='Model', layers=None if layers is None else sorted(layers),
                        handles=None if handles is None else sorted(handles),

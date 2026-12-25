@@ -6,7 +6,7 @@ import unittest
 
 import ezdxf
 
-from omnicad import cli, dxf, records
+from saturncad import cli, dxf, records
 from test_v13 import job, linear, rectangle
 
 

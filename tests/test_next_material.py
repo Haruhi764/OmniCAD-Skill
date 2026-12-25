@@ -5,7 +5,7 @@ import unittest
 
 import ezdxf
 from ezdxf.math import Vec2
-from omnicad import draft_layout, dxf, manifest
+from saturncad import draft_layout, dxf, manifest
 from test_v13 import job, spec, linear
 
 

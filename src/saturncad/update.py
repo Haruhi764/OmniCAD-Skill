@@ -20,14 +20,14 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 import venv
 from zipfile import BadZipFile, ZipFile
 
-REPOSITORY = "Haruhi764/OmniCAD-Skill"
+REPOSITORY = "Haruhi764/SaturnCAD-Skill"
 API = f"https://api.github.com/repos/{REPOSITORY}"
 DOWNLOAD = f"https://github.com/{REPOSITORY}/releases/download/"
 HOSTS = {"api.github.com", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
 CHANNELS = {"stable": 2, "beta": 0, "rc": 1}
 CAP = 180 << 20
-RELEASE_PRINCIPAL = "omnicad-release"
-RELEASE_NAMESPACE = "release@omnicad-skill"
+RELEASE_PRINCIPAL = "saturncad-release"
+RELEASE_NAMESPACE = "release@saturncad-skill"
 
 
 def release_statement(tag, digest):
@@ -60,7 +60,7 @@ def release_version(value):
 
 
 def asset_name(tag):
-    return f"OmniCAD-{tag.removeprefix('v')}-managed.zip"
+    return f"SaturnCAD-{tag.removeprefix('v')}-managed.zip"
 
 
 def _validate_url(url):
@@ -77,7 +77,7 @@ class OfficialRedirect(HTTPRedirectHandler):
 
 def transfer(url, target, limit):
     _validate_url(url)
-    request = Request(url, headers={"User-Agent": "OmniCAD-Update", "Accept": "application/vnd.github+json" if url.startswith(API + "/") else "*/*"})
+    request = Request(url, headers={"User-Agent": "SaturnCAD-Update", "Accept": "application/vnd.github+json" if url.startswith(API + "/") else "*/*"})
     total = 0
     with build_opener(OfficialRedirect()).open(request, timeout=12) as response:
         while block := response.read(1 << 17):
@@ -189,11 +189,11 @@ def unpack(bundle, destination, expected_hash):
     version_tag = meta["version"]
     release_version(version_tag)
     wheel = meta["wheel"]
-    if wheel != f"wheelhouse/omnicad_skill-{version_tag}-py3-none-any.whl" or wheel not in existing:
+    if wheel != f"wheelhouse/saturncad_skill-{version_tag}-py3-none-any.whl" or wheel not in existing:
         raise ValueError("Installer wheel/version mismatch")
     with ZipFile(destination/wheel) as installed:
-        payload = {name for name in installed.namelist() if name.startswith("omnicad/")}
-        source = {name.removeprefix("skill/src/") for name in existing if name.startswith("skill/src/omnicad/")}
+        payload = {name for name in installed.namelist() if name.startswith("saturncad/")}
+        source = {name.removeprefix("skill/src/") for name in existing if name.startswith("skill/src/saturncad/")}
         if not payload or payload != source or any(
                 installed.read(name).replace(b"\r\n", b"\n") !=
                 (destination/"skill/src"/name).read_bytes().replace(b"\r\n", b"\n") for name in payload):
@@ -229,7 +229,7 @@ def state(root):
     if path.exists():
         return json.loads(path.read_bytes())
     try:
-        local = version("omnicad-skill")
+        local = version("saturncad-skill")
     except PackageNotFoundError:
         local = None
     return {"active": None, "previous": None, "baseline": local, "history": []}
@@ -342,7 +342,7 @@ def health(candidate, expected):
     python = python_at(candidate)
     env = _environment()
     commands = [
-        ["-c", "from importlib.metadata import version; print(version('omnicad-skill'))"],
+        ["-c", "from importlib.metadata import version; print(version('saturncad-skill'))"],
         ["-m", "pip", "check"],
         ["-c", "import PIL, pypdf; import sys; "
          "exec('import win32com.client') if sys.platform == 'win32' else None"],
@@ -354,11 +354,11 @@ def health(candidate, expected):
     with TemporaryDirectory(dir=candidate) as temp:
         sample = candidate/"skill/examples/bracket.json"
         drawing = Path(temp)/"health.dxf"
-        subprocess.run([str(python), "-I", "-m", "omnicad", "build", str(sample), str(drawing)],
+        subprocess.run([str(python), "-I", "-m", "saturncad", "build", str(sample), str(drawing)],
                        timeout=45, check=True, env=env, capture_output=True)
         if not drawing.is_file():
             raise ValueError("DXF health check did not produce a drawing")
-        outcome = subprocess.run([str(python), "-I", "-m", "omnicad", "audit", str(sample), str(drawing)],
+        outcome = subprocess.run([str(python), "-I", "-m", "saturncad", "audit", str(sample), str(drawing)],
                                  timeout=45, env=env, capture_output=True)
         proof = json.loads(outcome.stdout)
         if not proof["trace"]["checks_clear"]:

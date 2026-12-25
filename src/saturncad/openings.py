@@ -258,7 +258,7 @@ def infer_openings(doc, *, tolerance_mm, mm_per_unit=None):
                    'bounded_physical_size_search', 'wall_material_and_glazing_unverified']
     if work.limits:
         limitations.append('partial_search')
-    report = dict(schema='omnicad.semantics.v1', detector='omnicad.openings.v1',
+    report = dict(schema='saturncad.semantics.v1', detector='saturncad.openings.v1',
                   scope='modelspace_xy', requires_review=True, tolerance_mm=tol,
                   units=dict(insunits=code, mm_per_unit=scale, source=source),
                   summary=summary, features=rows, dependencies=[],

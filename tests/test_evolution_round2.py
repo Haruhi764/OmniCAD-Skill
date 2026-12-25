@@ -6,7 +6,7 @@ from unittest import TestCase, mock
 
 import ezdxf
 
-from omnicad import acceptance, dxf, manifest, records, reference_pdf
+from saturncad import acceptance, dxf, manifest, records, reference_pdf
 from test_v13 import job, linear, spec
 
 

@@ -1,4 +1,4 @@
-# Contributing to OmniCAD-Skill
+# Contributing to SaturnCAD-Skill
 
 Welcome! Contributions to CAD recipes, documentation and verification are appreciated.
 

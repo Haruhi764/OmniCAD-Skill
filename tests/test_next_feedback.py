@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 import ezdxf
-from omnicad import dimensions, dxf, manifest, records
+from saturncad import dimensions, dxf, manifest, records
 from test_v13 import job, linear, spec
 
 

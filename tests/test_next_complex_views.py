@@ -9,9 +9,9 @@ import ezdxf
 from ezdxf.lldxf import const
 from ezdxf.math import Vec2
 
-from omnicad.detail_views import inspect_views
-from omnicad.detail_views_dxf import model_shape
-from omnicad.detail_views_geometry import Region
+from saturncad.detail_views import inspect_views
+from saturncad.detail_views_dxf import model_shape
+from saturncad.detail_views_geometry import Region
 
 
 def drawing(units=4):

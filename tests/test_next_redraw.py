@@ -5,8 +5,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 import ezdxf
-from omnicad import cli, dimensions, dxf, records, manifest
-from omnicad.inspection import inspect_drawing
+from saturncad import cli, dimensions, dxf, records, manifest
+from saturncad.inspection import inspect_drawing
 from test_next_feedback import inch
 from test_next_dim_reflow import work
 
@@ -89,7 +89,7 @@ class Redraw(unittest.TestCase):
         dxf.save_new(dxf.build(w),p)
         with self.assertRaises(ValueError):
             inspect_drawing(p,tolerance_mm=.01,reflow=True)
-        from omnicad.reflow import compare_saved
+        from saturncad.reflow import compare_saved
         with self.assertRaises(ValueError):
             compare_saved(p,w,"0"*64)
 
@@ -147,7 +147,7 @@ class Redraw(unittest.TestCase):
         dxf.save_new(doc,path)
         sha=records.digest(path)
         args=['publish',str(spec),str(path),str(self.root/'out'),'--verify-native']
-        with patch("omnicad.capabilities.installed_windows",side_effect=AssertionError("host reached")):
+        with patch("saturncad.capabilities.installed_windows",side_effect=AssertionError("host reached")):
             r,code=cli.run(cli.parser().parse_args(args))
         self.assertEqual(code,2)
         self.assertEqual(r["status"],"dimension_regeneration")

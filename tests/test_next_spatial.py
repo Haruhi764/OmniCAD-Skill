@@ -7,8 +7,8 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from omnicad import primitives, spatial
-from omnicad.manifest import InvalidJob
+from saturncad import primitives, spatial
+from saturncad.manifest import InvalidJob
 
 
 class CandidateTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class CandidateTests(unittest.TestCase):
                                       if i<j},expected)
 
     def test_sparse_closed_paths_avoid_all_pairs(self):
-        from omnicad import regions
+        from saturncad import regions
         n=2000
         vertices=[[100*math.cos(math.tau*i/n),100*math.sin(math.tau*i/n)] for i in range(n)]
         candidate_pairs=regions.candidate_pairs
@@ -50,7 +50,7 @@ class CandidateTests(unittest.TestCase):
         self.assertLess(len(visited),4*n)
 
     def test_legacy_geometry_entrypoints(self):
-        from omnicad import draft_audit
+        from saturncad import draft_audit
         from ezdxf.math import Vec2
         ring=primitives.hatch_polygon([(0,0,1),(2,0,0),(1,2,0)],.005)
         self.assertGreater(len(ring),3)
@@ -68,7 +68,7 @@ class CandidateTests(unittest.TestCase):
                 primitives.validate(dict(id="H",type="pattern_hatch",pattern="SOLID",rings=rings),.001)
 
     def test_help_and_intent_do_not_load_cad(self):
-        code = """from omnicad import cli, intent
+        code = """from saturncad import cli, intent
 import sys
 cli.parser().format_help()
 intent.analyze("revise drawing")

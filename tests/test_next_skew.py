@@ -4,9 +4,9 @@ from unittest import TestCase
 from unittest.mock import patch
 
 import ezdxf
-from omnicad.topology import inspect_topology, _Inspection
-from omnicad.topology_entities import Budget, ellipse, spline
-from omnicad.topology_geometry import Edge, signature
+from saturncad.topology import inspect_topology, _Inspection
+from saturncad.topology_entities import Budget, ellipse, spline
+from saturncad.topology_geometry import Edge, signature
 
 
 def strip(n):

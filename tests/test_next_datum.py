@@ -9,8 +9,8 @@ from unittest.mock import patch
 import ezdxf
 from ezdxf.math import Vec2
 
-from omnicad import dimensions, dxf, intent, mechanical, omnigb
-from omnicad.datum import inspect_datums
+from saturncad import dimensions, dxf, intent, mechanical, omnigb
+from saturncad.datum import inspect_datums
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -190,7 +190,7 @@ class ApprovedDimensions(Readback):
         del g["datum"]
         self.assertIn("datum_unspecified", codes(self.check(doc, g)))
 
-    def test_wrong_entity_duplicate_claim_and_omnicad_id_on_inherited_fixture(self):
+    def test_wrong_entity_duplicate_claim_and_saturncad_id_on_inherited_fixture(self):
         recipe = json.loads((ROOT / "examples" / "flange-b.json").read_text(encoding="utf8"))
         doc = dxf.build(mechanical.compile_recipe(recipe))
         tagged = dxf.indexed(doc.modelspace())
@@ -452,6 +452,6 @@ class NetworksAndLimits(Readback):
             dim.set_xdata(dxf.APPID, [(1000, "AB")])
         g["dimensions"][0].pop("handle")
         r = self.check(doc, g)
-        self.assertIn("ambiguous_omnicad_ids", codes(r))
+        self.assertIn("ambiguous_saturncad_ids", codes(r))
         self.assertNotIn("missing_required_dimension", codes(r))
         self.assertEqual(r["status"], "incomplete")

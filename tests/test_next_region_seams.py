@@ -12,7 +12,7 @@ import unittest
 import ezdxf
 from ezdxf.math import Vec2
 
-from omnicad.regions import HatchRegion
+from saturncad.regions import HatchRegion
 
 
 TOL = .01

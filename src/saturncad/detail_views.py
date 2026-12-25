@@ -51,7 +51,7 @@ class _Review:
                        findings=sum(self.codes.values()), findings_omitted=sum(self.codes.values())-len(findings),
                        links_omitted=self.counts["links"] - len(self.links),
                        witnesses_omitted=self.counts["witnesses"] - len(self.witnesses))
-        return dict(schema="omnicad.detail_views.v1", scope="modelspace_xy_to_layout",
+        return dict(schema="saturncad.detail_views.v1", scope="modelspace_xy_to_layout",
                     plot_verified=False, requires_review=True, status=state, units=units,
                     tolerance_mm=self.tol, summary=summary, layouts=self.layouts, viewports=views,
                     links=self.links, witnesses=self.witnesses, findings=findings)

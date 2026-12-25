@@ -1,10 +1,10 @@
 # DXF 文字墨迹复核
 
-`omnicad.ink_bounds.inspect_ink` 在内存里读取一张布局的顶层 TEXT 和简单 MTEXT，给出放置后的 TrueType 轮廓外接框、成对筛选依据与共同填充点。输入是已加载的 ezdxf Drawing。调用过程不保存、不修复图形，不启动 CAD，不输出字体。调用方自行决定如何展示证据。
+`saturncad.ink_bounds.inspect_ink` 在内存里读取一张布局的顶层 TEXT 和简单 MTEXT，给出放置后的 TrueType 轮廓外接框、成对筛选依据与共同填充点。输入是已加载的 ezdxf Drawing。调用过程不保存、不修复图形，不启动 CAD，不输出字体。调用方自行决定如何展示证据。
 
 ```python
 import json
-from omnicad.ink_bounds import inspect_ink
+from saturncad.ink_bounds import inspect_ink
 
 report = inspect_ink(doc, layout="Model", tolerance=0.0)
 for pair in report["pairs"]:

@@ -238,7 +238,7 @@ def _execute(job, requests, drawing, path, folder):
         _check_rebuild(built, (saved, wire), "candidate")
     after = _audit(saved, candidate, "candidate")
     evidence = {
-        "schema": "omnicad.dimension_proposal.v1", "drawing_id": job["drawing_id"],
+        "schema": "saturncad.dimension_proposal.v1", "drawing_id": job["drawing_id"],
         "source": req["source"], "manifest_sha256": req["manifest_sha256"],
         "requests_sha256": records.specification_digest(req),
         "source_dxf_sha256": req.get("input_sha256"), "original_model_sha256": digest,

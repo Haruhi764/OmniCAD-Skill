@@ -1,10 +1,10 @@
 # 二维几何拓扑预检
 
-`omnicad.topology.inspect_topology` 只读检查用 ezdxf 重开的 DXF 模型空间。返回普通 Python 字典，可用 `json.dumps(result, allow_nan=False)` 序列化。它不调用审计修复，不展开块，不改图，也不做专业签认。
+`saturncad.topology.inspect_topology` 只读检查用 ezdxf 重开的 DXF 模型空间。返回普通 Python 字典，可用 `json.dumps(result, allow_nan=False)` 序列化。它不调用审计修复，不展开块，不改图，也不做专业签认。
 
 ```python
 import ezdxf
-from omnicad.topology import inspect_topology
+from saturncad.topology import inspect_topology
 
 doc = ezdxf.readfile("sample.dxf")
 result = inspect_topology(
@@ -47,7 +47,7 @@ pending = (not result["complete"]) or bool(result["by_severity"].get("review"))
 
 ## 结果约定
 
-`schema` 固定为 `omnicad.topology.v1`。`status` 按下列顺序取值。
+`schema` 固定为 `saturncad.topology.v1`。`status` 按下列顺序取值。
 
 | 值 | 意义 |
 | --- | --- |

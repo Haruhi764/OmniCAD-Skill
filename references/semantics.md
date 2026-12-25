@@ -1,12 +1,12 @@
 # 从重开的 DXF 恢复工程语义候选
 
-`omnicad.semantics` 只读分析模型空间。结论是几何假设，供复核孔系、轴网、墙线、镜像、重复和尺寸见证点。不会签认设计意图、尺寸关联、编辑范围或制图合规性。函数接收 ezdxf 文档，调用者负责实际重开文件，接口不证明文件来源。
+`saturncad.semantics` 只读分析模型空间。结论是几何假设，供复核孔系、轴网、墙线、镜像、重复和尺寸见证点。不会签认设计意图、尺寸关联、编辑范围或制图合规性。函数接收 ezdxf 文档，调用者负责实际重开文件，接口不证明文件来源。
 
 ## 使用
 
 ```python
 import ezdxf
-from omnicad.semantics import infer_features, impact_for
+from saturncad.semantics import infer_features, impact_for
 
 doc = ezdxf.readfile(path)
 report = infer_features(doc, tolerance_mm=0.01, changed_handles=handles)
@@ -16,13 +16,13 @@ review = report["impact"]
 other_review = impact_for(report, other_handles)
 ```
 
-`changed_handles` 可用一个 DXF 句柄字符串或多个句柄，默认空。优先使用**变更前**同一图纸中的 `entity.dxf.handle`。已知 OmniCAD 实体 ID 时可从 `dxf.indexed(doc.modelspace())` 取实体。分析本身不要求 XDATA、生成清单、文字内容或 CAD 应用。跨图复制、重新分配句柄、已删除对象均可能使事后查询失效。
+`changed_handles` 可用一个 DXF 句柄字符串或多个句柄，默认空。优先使用**变更前**同一图纸中的 `entity.dxf.handle`。已知 SaturnCAD 实体 ID 时可从 `dxf.indexed(doc.modelspace())` 取实体。分析本身不要求 XDATA、生成清单、文字内容或 CAD 应用。跨图复制、重新分配句柄、已删除对象均可能使事后查询失效。
 
 `tolerance_mm` 与可选的 `mm_per_unit` 必须为有限正数。按项目已有的 `$INSUNITS` 映射支持英寸、英尺、毫米、厘米和米。无单位或其他单位需显式提供每模型单位的毫米数，否则抛出 `ValueError`。显式比例优先，`units.source` 会标明 `override`。坐标、长度和误差统一为毫米，角度为度，图纸空间比例与标注显示倍率均不参与。
 
 ## 读结果
 
-字典版本为 `omnicad.semantics.v1`，固定 `requires_review=True`。只需统计时使用 `summary`。其中 `by_kind`、`by_confidence` 统计特征，`circles` 统计可读取的平面整圆，`pattern_circles` 仅统计孔系候选的不同成员，`witnesses` 按状态计数。`ignored` 列出未纳入的实体类型或原因，`limits` 列出检索截断或只做了部分分析的次数。缺少候选不能证明图上没有该设计。
+字典版本为 `saturncad.semantics.v1`，固定 `requires_review=True`。只需统计时使用 `summary`。其中 `by_kind`、`by_confidence` 统计特征，`circles` 统计可读取的平面整圆，`pattern_circles` 仅统计孔系候选的不同成员，`witnesses` 按状态计数。`ignored` 列出未纳入的实体类型或原因，`limits` 列出检索截断或只做了部分分析的次数。缺少候选不能证明图上没有该设计。
 
 每条 `features` 含报告内标识 `id`、`kind`、成员句柄 `members`、额外证据句柄 `support`、`confidence`、证据代码 `evidence`、实测参数 `parameters` 及不确定性 `uncertainties`。参数中的方向按无向直线理解，阵列的两轴相互垂直。以下阈值是筛选启发式，不是工程规范。
 

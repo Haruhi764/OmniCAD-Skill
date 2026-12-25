@@ -9,7 +9,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 import ezdxf
-from omnicad import cli, dxf, records
+from saturncad import cli, dxf, records
 from test_v13 import job, spec
 
 

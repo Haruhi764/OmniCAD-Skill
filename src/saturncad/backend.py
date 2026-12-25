@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import NamedTuple, Protocol
 from uuid import uuid4
 
-from .dxf import LAYOUT
+from .dxf import LAYOUT, LEGACY_APPID
 from .records import copy_new, digest
 from .capabilities import (AUTOCAD_PROGID, VersionConflict, platform_name, require_registered_year,
                            session_identity)
@@ -307,6 +307,15 @@ def layout_to_pdf(c,pdf,sheet):
     check = _read(lambda: _document_guard(c))
     identity = _read(lambda: _document_id(c))
 
+    layout_name = LAYOUT
+    if identity is not None and _read(lambda: getattr(c.Layouts, "Count", 0)):
+        names = _read(lambda: {item.Name for item in c.Layouts})
+        previous = LEGACY_APPID + "_SHEET"
+        if previous in names:
+            if LAYOUT in names:
+                raise RuntimeError("Ambiguous paper layout")
+            layout_name = previous
+
     def verify_layout(layout):
         if identity is not None:
             check(layout.Document)
@@ -315,7 +324,7 @@ def layout_to_pdf(c,pdf,sheet):
 
     def current_layout():
         layout = c.ActiveLayout
-        if layout.Name != LAYOUT:
+        if layout.Name != layout_name:
             raise RuntimeError("AutoCAD did not activate the requested paper layout")
         return verify_layout(layout)
 
@@ -325,7 +334,7 @@ def layout_to_pdf(c,pdf,sheet):
     def media_names(layout):
         return layout, tuple(layout.GetCanonicalMediaNames())
 
-    selected = _read(lambda: verify_layout(c.Layouts.Item(LAYOUT)))
+    selected = _read(lambda: verify_layout(c.Layouts.Item(layout_name)))
     c.ActiveLayout = selected
     c.MSpace = False
     lay = _read(current_layout)
@@ -770,7 +779,7 @@ def edit_samples(c, *, rebind=None, unit_mm=1., resolve_inputs=None, seed_labels
         return add
 
     add = _read(prepare)
-    pick = add("OmniCADVerification_" + uuid4().hex)
+    pick = add("SaturnCADVerification_" + uuid4().hex)
     primary_error = None
     try:
         for kind, (index,e) in candidates.items():

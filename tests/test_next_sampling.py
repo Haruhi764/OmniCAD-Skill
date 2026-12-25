@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 
 import ezdxf
 
-from omnicad import backend, dxf, native_sampling as sampling, records
+from saturncad import backend, dxf, native_sampling as sampling, records
 
 
 EVIDENCE = Path(".local/evidence/sampling")

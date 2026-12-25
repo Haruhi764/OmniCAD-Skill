@@ -9,7 +9,7 @@ from statistics import median
 from time import perf_counter
 from unittest import TestCase
 
-from omnicad import reference_pdf as ref
+from saturncad import reference_pdf as ref
 
 
 IDENT = (1, 0, 0, 1, 0, 0)
@@ -17,7 +17,7 @@ IDENT = (1, 0, 0, 1, 0, 0)
 
 def rc4():
     """Optional timing control from the local, unmodified 17278c7 export."""
-    source = Path(".local/base-src/src/omnicad/reference_pdf.py")
+    source = Path(".local/base-src/src/saturncad/reference_pdf.py")
     if not source.is_file():
         return None
     if sha256(source.read_bytes()).hexdigest() != "9adcaa8c23c53ded731c3741f5c2f2275ffb5a3c676fd90c29e36779adbda986":

@@ -6,7 +6,7 @@ import unittest
 
 import ezdxf
 
-from omnicad.openings import infer_openings
+from saturncad.openings import infer_openings
 
 
 def fixture(seed, unit=4, factor=1., offset=0j, mirror=1, theta=0., negative_ocs=False):

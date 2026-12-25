@@ -6,7 +6,7 @@ from unittest import TestCase
 
 import ezdxf
 
-from omnicad import dxf, fidelity, native_oblique, reference_pdf
+from saturncad import dxf, fidelity, native_oblique, reference_pdf
 
 
 class FidelityTests(TestCase):
@@ -107,7 +107,7 @@ class PDFZones(TestCase):
         self.assertEqual(reference_pdf.regional_evidence(None, zones)[0]["state"], "no_vector_evidence")
 
     def test_unsupported_column_request_is_not_silently_discarded(self):
-        from omnicad.manifest import InvalidJob
+        from saturncad.manifest import InvalidJob
         from test_v13 import job, spec
 
         work = job([spec("mtext", "label", insert=[0, 10], text="Indented", height=2, width=18,

@@ -43,7 +43,7 @@ jobs:
       - name: Run regression tests
         shell: bash
         run: |
-          log="$RUNNER_TEMP/omnicad-unittest.log"
+          log="$RUNNER_TEMP/saturncad-unittest.log"
           if python -m unittest discover -s tests -v > "$log" 2>&1; then
             cat "$log"
           else
@@ -64,4 +64,4 @@ jobs:
           EZDXF_DISABLE_C_EXT: '1'
         run: python -m unittest discover -s tests -p 'test_v13*.py' -v
       - run: python -m compileall -q src prototypes
-      - run: python -m omnicad --help
+      - run: python -m saturncad --help

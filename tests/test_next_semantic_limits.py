@@ -9,9 +9,9 @@ import unittest
 import ezdxf
 from ezdxf.math import Vec2
 
-from omnicad import dxf, records
-from omnicad.inspection import inspect_drawing
-from omnicad.semantics import impact_for, infer_features
+from saturncad import dxf, records
+from saturncad.inspection import inspect_drawing
+from saturncad.semantics import impact_for, infer_features
 
 
 ROOT = Path(__file__).resolve().parents[1] / ".local/evidence/semantic-limits"

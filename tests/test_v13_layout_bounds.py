@@ -7,7 +7,7 @@ import unittest
 
 import ezdxf
 
-from omnicad import cli, draft_layout, dxf, omnigb, records, units
+from saturncad import cli, draft_layout, dxf, omnigb, records, units
 from test_v13 import job, linear, rectangle, spec
 
 

@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 from unittest import TestCase, mock
 
-from omnicad import authorization as auth, records
+from saturncad import authorization as auth, records
 
 
 class ReleaseAuthorityTests(TestCase):
@@ -151,7 +151,7 @@ class ReleaseAuthorityTests(TestCase):
 
 
     def test_drawing_cli_never_treats_plain_json_as_authorized(self):
-        from omnicad import cli, dxf
+        from saturncad import cli, dxf
         from test_v13 import job, spec
 
         work = job([spec("line", "edge", start=[0, 0], end=[10, 0])])

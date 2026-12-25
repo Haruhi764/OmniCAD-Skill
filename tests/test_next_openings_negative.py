@@ -6,8 +6,8 @@ from unittest.mock import patch
 
 import ezdxf
 
-from omnicad.openings import infer_openings
-from omnicad.openings_geometry import LIMITS
+from saturncad.openings import infer_openings
+from saturncad.openings_geometry import LIMITS
 
 
 def load(doc):

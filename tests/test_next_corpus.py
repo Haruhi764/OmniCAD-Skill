@@ -11,7 +11,7 @@ from ezdxf.math import Vec2
 
 from examples.engineering import SCENES, multiview
 from examples.engineering.__main__ import check, export
-from omnicad import dxf, manifest
+from saturncad import dxf, manifest
 
 IDS = set("A-01 A-02 A-03 C-01 C-02 S-01 P-01 M-01 M-02 M-03 L-01 W-01".split())
 EVIDENCE = Path(__file__).resolve().parents[1] / ".local" / "evidence" / "corpus"

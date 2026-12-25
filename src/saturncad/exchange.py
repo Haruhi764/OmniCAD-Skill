@@ -51,7 +51,7 @@ def prepare(job, seed, destination, host: Host):
     if not clean(report):
         raise ValueError("DXF preflight failed")
     destination.mkdir()
-    marker = "omnicad-" + uuid4().hex + ".guard"
+    marker = "saturncad-" + uuid4().hex + ".guard"
     prepared = destination / "seed.dxf"
     copy_new(seed, prepared)
     if digest(prepared) != fingerprint:
@@ -80,7 +80,7 @@ def prepare(job, seed, destination, host: Host):
         "3. Close and reopen drawing.dwg. Check selection and perform a reversible edit on a separate "
         "work copy. Plot the intended existing layout to sheet.pdf when requested. "
         "Export the reopened DWG to a distinct readback.dxf using the DXF Save As command.\n"
-        "4. Run omnicad verify-exchange <folder>. This checks the returned files and manifest. "
+        "4. Run saturncad verify-exchange <folder>. This checks the returned files and manifest. "
         "Record the actual version, reopen/edit and print review independently. "
         "A completed transfer is not a native acceptance result.\n",
         encoding="utf-8")

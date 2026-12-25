@@ -6,7 +6,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from unittest import TestCase, mock
 
-from omnicad import update
+from saturncad import update
 
 
 class SignedOnlineInstall(TestCase):
@@ -57,7 +57,7 @@ class SignedOnlineInstall(TestCase):
             self.assertEqual(self.invoke(*self.trust_args()), 0)
             self.assertEqual([call[0] for call in trace.mock_calls], ["transfer", "verify", "transfer", "install"])
             self.assertEqual(verify.call_args.kwargs["input"],
-                             f"Haruhi764/OmniCAD-Skill\n{self.tag}\nOmniCAD-1.4.0rc4-managed.zip\n{self.digest}\n".encode())
+                             f"Haruhi764/SaturnCAD-Skill\n{self.tag}\nSaturnCAD-1.4.0rc4-managed.zip\n{self.digest}\n".encode())
             self.assertIn(update.RELEASE_NAMESPACE, verify.call_args.args[0])
 
     def test_wheel_site_packages_paths_are_checked_before_install(self):

@@ -10,7 +10,7 @@ import ezdxf
 from ezdxf.fonts import fonts
 from fontTools.ttLib import TTFont
 
-from omnicad.ink_bounds import inspect_ink
+from saturncad.ink_bounds import inspect_ink
 from test_next_ink_bounds import drawing, fixture_face, label, multiline, review
 
 
@@ -43,7 +43,7 @@ class Coverage(TestCase):
         label(self.m, style="NoSuchStyle")
         self.font_label("")
         with patch.object(fonts.font_manager, "has_font", return_value=False), \
-                patch("omnicad.ink_bounds_fonts.TTFont.__init__", side_effect=AssertionError):
+                patch("saturncad.ink_bounds_fonts.TTFont.__init__", side_effect=AssertionError):
             result = self.inspect()
         self.assertEqual(result["counts"]["measured"], 0)
         self.assertEqual(result["counts"]["unverified"], 7)
@@ -89,7 +89,7 @@ class Coverage(TestCase):
             self.assertEqual(self.reasons(), ["substitution_blocked", "font_origin_not_allowed"])
 
     def test_system_file_budget_rejects_before_open(self):
-        from omnicad.ink_bounds_fonts import Fonts, Unverified
+        from saturncad.ink_bounds_fonts import Fonts, Unverified
         f = Fonts(None, {}, lambda cost: None)
         f.charge_system_bytes(30 << 20)
         with self.assertRaises(Unverified) as ctx:

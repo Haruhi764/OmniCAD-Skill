@@ -2,7 +2,7 @@
 import unittest
 from copy import deepcopy
 
-from omnicad import draft_layout, dxf
+from saturncad import draft_layout, dxf
 from test_v13 import job, linear, spec
 
 def ring(lo, hi):

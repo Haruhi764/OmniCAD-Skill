@@ -5,7 +5,7 @@ import unittest
 
 from ezdxf.math import Vec2
 
-from omnicad.planning import Option, solve
+from saturncad.planning import Option, solve
 
 
 def square(slot):

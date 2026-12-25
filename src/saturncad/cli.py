@@ -7,7 +7,7 @@ from . import profiles
 
 
 def parser():
-    p=ArgumentParser(prog="omnicad")
+    p=ArgumentParser(prog="saturncad")
     s=p.add_subparsers(dest="command",required=True)
     s.add_parser("update",help="Check and install isolated managed releases; run update --help")
     q=s.add_parser("intake",help="Inventory an input with a local content-addressed cache")
@@ -576,7 +576,7 @@ def main(argv=None):
             from .brief import summarize
             result=summarize(a.command,result,status,a.report)
     except (ValueError,KeyError,TypeError,RuntimeError,OSError,ImportError,subprocess.SubprocessError,BadZipFile,ParseError) as e:
-        print(f"omnicad: {e}",file=sys.stderr)
+        print(f"saturncad: {e}",file=sys.stderr)
         return 1
     # ASCII survives legacy Windows consoles. Saved UTF-8 reports retain all original text.
     print(json.dumps(result,ensure_ascii=True,indent=2))

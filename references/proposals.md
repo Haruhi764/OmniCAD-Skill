@@ -1,6 +1,6 @@
 # 从指定见证点提出原生尺寸
 
-`omnicad.dimension_proposal` 处理可重建的 OmniCAD v2 清单。工程师先确定哪些特征需要标注、方向、标称值和比较分辨率。程序只测量指定特征，整批排版，保存并重读 DXF。成功返回待审清单和证据。不会推断缺少哪些设计参数，也不会自动签认。
+`saturncad.dimension_proposal` 处理可重建的 SaturnCAD v2 清单。工程师先确定哪些特征需要标注、方向、标称值和比较分辨率。程序只测量指定特征，整批排版，保存并重读 DXF。成功返回待审清单和证据。不会推断缺少哪些设计参数，也不会自动签认。
 
 ## 两个已确认孔的横距
 
@@ -27,14 +27,14 @@
 ```
 
 ~~~text
-python -m omnicad compose examples/spacing/job.json spacing-review --request examples/spacing/requests.json
+python -m saturncad compose examples/spacing/job.json spacing-review --request examples/spacing/requests.json
 ~~~
 
 ```python
 from pathlib import Path
 import json
-from omnicad import records
-from omnicad.dimension_proposal import propose, verify_readback
+from saturncad import records
+from saturncad.dimension_proposal import propose, verify_readback
 
 root = Path("examples/spacing")
 job = json.loads((root / "job.json").read_text(encoding="utf-8"))
@@ -64,7 +64,7 @@ assert records.specification_digest(candidate) == verified["output_manifest_sha2
 ## 提案如何形成
 
 1. 校验清单、图纸、比例和制图配置。源 DXF 必须通过 `dxf.audit`、`records.clean` 及尺寸检查。任一 A 级问题、涉及尺寸的 B 级问题（包括旧尺寸与已声明图层冲突）、尺寸检查错误或覆盖不足都会中止。未声明工程基准时保留 `datum` 推断结果的复核状态。
-2. 在实际读回的模型中按 OMNICAD ID 绑定见证点。比较既有尺寸和本批请求的测量轴、无序端点与投影位置。反向、横平竖直的等效对齐尺寸也会被识别。投影位置相同但见证点不同会报 `ambiguous_stations`，交工程师判断。不同位置的同长度尺寸可以共存。仅在显式复用相同特征且测量轴一致时检查标称闭环与路径累积偏差。
+2. 在实际读回的模型中按 SATURNCAD ID 绑定见证点。比较既有尺寸和本批请求的测量轴、无序端点与投影位置。反向、横平竖直的等效对齐尺寸也会被识别。投影位置相同但见证点不同会报 `ambiguous_stations`，交工程师判断。不同位置的同长度尺寸可以共存。仅在显式复用相同特征且测量轴一致时检查标称闭环与路径累积偏差。
 3. 清单 `expected` 保存实际模型测量值。按显示单位换算并提升新尺寸的小数位数，最多 8 位。检查匿名尺寸块中的实际文字，换算为 mm 后与标称值相差不得超过半格。数值精度不足、零投影、无效显示、替代文字或舍入越界都会中止。
 4. 沿测量轴的法向计算两个目标实体的支撑范围。用图纸比例把制图配置的纸面间距换算为模型长度，在两侧选取视口容纳且引出较短的初始基线。优先使用现有界线起点偏移。仅在原图无尺寸、未显式指定 `dimexo`、默认值不能避开圆周时，才在新清单将该全局偏移设为最大目标半径折算的纸面长度加原偏移。此设置会影响以后按该清单生成的尺寸，须人工复核。既有尺寸或显式样式限制了偏移且净距不足时，报 `fixed_extension_gap`。
 5. 一次调用 `draft_layout.plan(..., balance_chains=True)`，仅允许移动本批新增尺寸的 `base`。既有几何、尺寸、引线及文字作为障碍保留。不自动认定工程尺寸链。无适用链时 `balance.accepted=false` 可以表示无需调整。检查求解是否完整、预算是否超限、输出是否只改变获准基线。

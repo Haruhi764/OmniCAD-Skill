@@ -10,8 +10,8 @@ from unittest.mock import patch
 import ezdxf
 from ezdxf.fonts import fonts
 
-from omnicad import dimensions, draft_layout, dxf, records, units
-from omnicad.dimension_proposal import ProposalError, propose, verify_readback
+from saturncad import dimensions, draft_layout, dxf, records, units
+from saturncad.dimension_proposal import ProposalError, propose, verify_readback
 
 
 ROOT = Path(__file__).resolve().parents[1] / ".local/evidence/proposal"
@@ -165,7 +165,7 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(proof["dimensions"][0]["initial_base"], [0., 11.])
         self.assertNotEqual(proof["dimensions"][0]["base"], [0., 11.])
         self.assertEqual(proof["dimensions"][0]["witnesses"][1]["feature"], "start")
-        src["font"] = "OmniCAD-unavailable-font-for-proposal.ttf"
+        src["font"] = "SaturnCAD-unavailable-font-for-proposal.ttf"
         details = self.reject("layout_infeasible", src, bundle(src, row))
         self.assertIn("annotation_font_unverified", details["reasons"])
 
@@ -430,7 +430,7 @@ class ProposalTests(unittest.TestCase):
             if field == "tiny":
                 dxf.indexed(doc.modelspace())["left"].dxf.center = (.00001, 0)
             elif field == "paper":
-                doc.layouts.get("OMNICAD_SHEET").add_line((0, 0), (1, 1))
+                doc.layouts.get("SATURNCAD_SHEET").add_line((0, 0), (1, 1))
             else:
                 doc.modelspace().add_circle((10, 0), 1)
             dxf.save_new(doc, path)
@@ -475,7 +475,7 @@ class ProposalTests(unittest.TestCase):
                 elif kind == "layer":
                     doc.layers.get("PART").dxf.color = 1
                 else:
-                    doc.layouts.get("OMNICAD_SHEET").query("VIEWPORT").first.dxf.height += .0001
+                    doc.layouts.get("SATURNCAD_SHEET").query("VIEWPORT").first.dxf.height += .0001
                 path = self.root / (kind + ".dxf")
                 dxf.save_new(doc, path)
                 with self.assertRaises(ProposalError) as caught:

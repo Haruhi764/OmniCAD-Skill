@@ -10,7 +10,7 @@ import math
 
 import ezdxf
 from ezdxf.fonts import fonts
-from omnicad import dxf, draft_layout, records
+from saturncad import dxf, draft_layout, records
 
 from .mechanical import clamp_rail
 from .__main__ import empty_directory

@@ -72,7 +72,7 @@ def inspection_panel():
 
 
 if __name__=="__main__":
-    from omnicad import dxf, records
+    from saturncad import dxf, records
     parser=argparse.ArgumentParser()
     parser.add_argument("folder",type=Path)
     folder=parser.parse_args().folder

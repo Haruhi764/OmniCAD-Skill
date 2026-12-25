@@ -8,18 +8,18 @@ from zipfile import ZipFile
 
 import ezdxf
 
-from omnicad import dxf, intake, records
-from omnicad.cli import main
-from omnicad.formal import internal_notes
-from omnicad.manifest import InvalidJob,load,validate
-from omnicad.paper import check_pdf
+from saturncad import dxf, intake, records
+from saturncad.cli import main
+from saturncad.formal import internal_notes
+from saturncad.manifest import InvalidJob,load,validate
+from saturncad.paper import check_pdf
 
 EXAMPLE=Path(__file__).parents[1]/"examples"/"bracket.json"
 
 
 class Fixture(unittest.TestCase):
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory(dir=os.environ.get("OMNICAD_TEST_TMP"))
+        self.tmp=tempfile.TemporaryDirectory(dir=os.environ.get("SATURNCAD_TEST_TMP"))
         self.addCleanup(self.tmp.cleanup)
         self.root=Path(self.tmp.name)
         self.job=load(EXAMPLE)

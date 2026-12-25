@@ -15,12 +15,12 @@ RUNNER=Path(__file__).absolute().with_name("engineering_bench.py")
 
 
 def snapshot(checkout):
-    root=checkout/"src"/"omnicad"
+    root=checkout/"src"/"saturncad"
     items={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
            for p in sorted(root.rglob("*"))
            if p.is_file() and p.suffix in (".py",".json",".txt") and "__pycache__" not in p.parts}
     if not {"__init__.py","dxf.py","cli.py","omni_gb_standards.json"} <= items.keys():
-        raise ValueError("Expected a complete OmniCAD source checkout")
+        raise ValueError("Expected a complete SaturnCAD source checkout")
     return {"source":hashlib.sha256(json.dumps(items,sort_keys=True).encode()).hexdigest(),
             "files":items}
 

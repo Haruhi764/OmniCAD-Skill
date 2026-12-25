@@ -7,9 +7,9 @@ import ezdxf
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject, RectangleObject, NumberObject
 
-from omnicad import backend, capabilities, dxf, records, reference_pdf
-from omnicad.manifest import load
-from omnicad.native_worker import validate_output
+from saturncad import backend, capabilities, dxf, records, reference_pdf
+from saturncad.manifest import load
+from saturncad.native_worker import validate_output
 from test_v12 import ROOT, temp
 from test_v121 import CLS
 

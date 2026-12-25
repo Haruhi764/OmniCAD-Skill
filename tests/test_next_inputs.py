@@ -4,7 +4,7 @@ import json
 from tempfile import TemporaryDirectory
 import unittest
 
-from omnicad import manifest, cli
+from saturncad import manifest, cli
 from test_v13 import job, rectangle
 
 

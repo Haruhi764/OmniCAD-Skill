@@ -1,13 +1,13 @@
-# OmniCAD 1.5.0 更新中心
+# SaturnCAD 1.5.0 更新中心
 
-本版提供版本查询和[独立安装包](engineering-preview.md)。手动安装 ZIP 与托管更新包格式不同。1.5.0 没有附带生产签名的托管包，自动安装会安全停止。下方 `install` 行仅演示历史 1.4.0rc4 的本地托管包用法，不能用于 1.5.0 的安装 ZIP。不要将旧包或普通 ZIP 改名代用。
+本版提供版本查询和[独立安装包](engineering-preview.md)。手动安装 ZIP 与托管更新包格式不同。1.5.0 没有附带生产签名的托管包，自动安装会安全停止。下方 `install` 为参数示例，仅限与当前名称及签名规则匹配的托管包。历史版本请使用相应发行包中的更新程序。不要将旧包或普通 ZIP 改名代用。
 
 ## 使用
 
-首次使用可从已核对哈希的安装包找到 skill/src/omnicad/update.py，用现有 Python 直接运行该文件作为引导器。已安装环境可用 python -m omnicad update。新建一个专用空目录作为 ROOT。
+首次使用可从已核对哈希的安装包找到 skill/src/saturncad/update.py，用现有 Python 直接运行该文件作为引导器。已安装环境可用 python -m saturncad update。新建一个专用空目录作为 ROOT。
 
     python update.py --root ROOT check --channel stable
-    python update.py --root ROOT install v1.4.0rc4 SHA256 --bundle OmniCAD-1.4.0rc4-managed.zip --confirm
+    python update.py --root ROOT install TAG SHA256 --bundle MANAGED_ZIP --confirm
     python update.py --root ROOT active
     python update.py --root ROOT history
     python update.py --root ROOT rollback --confirm
@@ -27,6 +27,6 @@ RC3 的指纹、旧候选迁移与中断恢复见 [RC3 资格说明](qualificati
 
 ## 软件发布签名
 
-发布方以独立密钥对 `release_statement(tag, digest)` 返回的原始字节签名，使用 `ssh-keygen -Y sign -n release@omnicad-skill`。声明按 LF 分隔仓库名、精确标签、约定的 managed ZIP 文件名和小写 SHA-256，末尾有 LF。将分离签名作为 ZIP 同名加 `.sig` 的附件提供。维护方从发布源之外配置 OpenSSH allowed-signers 表，主体为 `omnicad-release`，命名空间限定为 `release@omnicad-skill`。公钥表及验签程序由安装管理方保护。更新器在下载 ZIP 前验签，在解包和执行前重新计算 ZIP 摘要。本地 `--bundle` 用于用户通过独立渠道核验过的文件，需要显式提供 SHA-256 并确认。生产密钥保管、撤销与轮换必须由维护者部署验证。
+发布方以独立密钥对 `release_statement(tag, digest)` 返回的原始字节签名，使用 `ssh-keygen -Y sign -n release@saturncad-skill`。声明按 LF 分隔仓库名、精确标签、约定的 managed ZIP 文件名和小写 SHA-256，末尾有 LF。将分离签名作为 ZIP 同名加 `.sig` 的附件提供。维护方从发布源之外配置 OpenSSH allowed-signers 表，主体为 `saturncad-release`，命名空间限定为 `release@saturncad-skill`。公钥表及验签程序由安装管理方保护。更新器在下载 ZIP 前验签，在解包和执行前重新计算 ZIP 摘要。本地 `--bundle` 用于用户通过独立渠道核验过的文件，需要显式提供 SHA-256 并确认。生产密钥保管、撤销与轮换必须由维护者部署验证。
 
 Windows 候选使用较短的安装根目录。安装器在创建虚拟环境前检查 Wheel 文件的目标路径长度。触发 Win32 路径限制时，改用短目录并保留旧版本状态。

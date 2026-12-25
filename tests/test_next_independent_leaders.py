@@ -24,7 +24,7 @@ def record(groups, context=BYBLOCK, text="example"):
             tags.append((305, "}"))
         tags.append((303, "}"))
     tags += [(301, "}"), (90, "2147483647"), (91, str(BYBLOCK)), (171, "-2"),
-             (92, str(BYBLOCK)), (93, str(BYBLOCK)), (1001, "OMNICAD"), (1000, "id")]
+             (92, str(BYBLOCK)), (93, str(BYBLOCK)), (1001, "SATURNCAD"), (1000, "id")]
     return ir.Record(tags)
 
 
@@ -254,10 +254,10 @@ class RecordedLeaders(unittest.TestCase):
         left = two_lines(self.a.model[key], [], [])
         del left.tags[next(i for i, (c, _) in enumerate(left.tags) if c == 92)]
         self.assertEqual(len(left.all(92)), 1)
-        for destination in ((305, "}"), (100, "AcDbMLeader"), (301, "}"), (1001, "OMNICAD")):
+        for destination in ((305, "}"), (100, "AcDbMLeader"), (301, "}"), (1001, "SATURNCAD")):
             tags = left.tags.copy()
             value = tags.pop(next(i for i, (c, _) in enumerate(tags) if c == 92))
-            i = tags.index(destination) + int(destination == (1001, "OMNICAD"))
+            i = tags.index(destination) + int(destination == (1001, "SATURNCAD"))
             tags.insert(i, value)
             right = ir.Record(tags)
             self.assertEqual(ir.raw_delta(left, right), {})

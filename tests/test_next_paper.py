@@ -11,7 +11,7 @@ from pypdf import PdfWriter
 from pypdf.generic import (ArrayObject, DecodedStreamObject, DictionaryObject,
                            FloatObject, NameObject as N, NumberObject, RectangleObject)
 
-from omnicad import paper, pdfquality, reference_pdf as ref
+from saturncad import paper, pdfquality, reference_pdf as ref
 
 
 IDENT = (1, 0, 0, 1, 0, 0)
@@ -200,7 +200,7 @@ class SheetTests(TestCase):
             ref.overlay_png([curve], [], IDENT, path)
 
     def test_existing_pdf_compare_selects_visible_pages_and_stays_review_only(self):
-        from omnicad import cli
+        from saturncad import cli
         first = self.pdf({}, {"crop": (10, 10, 160, 140), "ops": b"5 15 m 50 15 l S"}, name="before")
         second = self.pdf({"ops": b"0 5 m 40 5 l S 20 20 m 40 40 l S"}, {}, name="after")
         pts = [[0, 0], [100, 0], [0, 100]]
@@ -312,7 +312,7 @@ class SheetTests(TestCase):
 
     @skipUnless(POPPLER, "Poppler optional")
     def test_identical_raw_commands_different_units_are_different_prints(self):
-        from omnicad import oqa
+        from saturncad import oqa
         first = self.pdf({}, {"unit": 1}, name="a")
         second = self.pdf({}, {"unit": 2}, name="b")
         self.assertFalse(oqa.verify_print(first, second))
@@ -336,7 +336,7 @@ class SheetTests(TestCase):
 
     @skipUnless(POPPLER, "Poppler optional")
     def test_reprint_scans_every_page_including_crop_and_media(self):
-        from omnicad import oqa
+        from saturncad import oqa
         crop = {"crop": (50, 20, 160, 120)}
         first = self.pdf({}, crop, {}, name="first")
         second = self.pdf({}, {**crop, "ops": b"5 40 m 35 75 l S"}, {"ops": b"68 50 m 117 70 l S"},
@@ -369,7 +369,7 @@ class SheetTests(TestCase):
     @skipUnless(POPPLER, "Poppler optional")
     def test_bounded_preview_rejects_unsafe_sizes_before_invoking_renderer(self):
         pdf = self.pdf({"media": (0, 0, 20000, 20000)})
-        with patch("omnicad.paper.subprocess.run") as run:
+        with patch("saturncad.paper.subprocess.run") as run:
             for region in (None, (0, 0, 6000, 5000), (0, 0, 1.5, 2), (50000, 1, 2, 2), (1, 1, 2)):
                 with self.subTest(region=region), self.assertRaises(ValueError):
                     paper.preview(pdf, self.root / "no.png", region=region)

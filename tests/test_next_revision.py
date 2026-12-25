@@ -1,4 +1,4 @@
-"""Revision boundaries using independent, on-disk OmniCAD drawings."""
+"""Revision boundaries using independent, on-disk SaturnCAD drawings."""
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -8,7 +8,7 @@ from unittest import mock
 
 import ezdxf
 
-from omnicad import dxf, records, semantics
+from saturncad import dxf, records, semantics
 
 
 EVIDENCE = Path(".local/evidence/revision")

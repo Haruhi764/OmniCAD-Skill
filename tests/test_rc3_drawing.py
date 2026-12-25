@@ -9,9 +9,9 @@ import ezdxf
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, NameObject
 
-from omnicad import cli, dxf, intake, oqa, records, reference_pdf
-from omnicad.manifest import InvalidJob, load
-from omnicad.paper import check_pdf
+from saturncad import cli, dxf, intake, oqa, records, reference_pdf
+from saturncad.manifest import InvalidJob, load
+from saturncad.paper import check_pdf
 from test_v12 import ROOT, temp
 
 

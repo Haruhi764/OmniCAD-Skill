@@ -6,7 +6,7 @@ from types import SimpleNamespace as NS
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from omnicad import backend, capabilities, supervisor
+from saturncad import backend, capabilities, supervisor
 
 
 class Busy(Exception):
@@ -637,7 +637,7 @@ class NativeCase(TestCase):
 
     def test_handle_lookup_is_shared_by_evidence_and_return_value(self):
         variants, doc, line = self.edit_fixture()
-        with variants, self.assertLogs("omnicad.backend", level="INFO") as evidence:
+        with variants, self.assertLogs("saturncad.backend", level="INFO") as evidence:
             self.assertEqual(backend.edit_samples(doc), {"AcDbLine": "AE"})
         self.assertIn("handle=AE", str(evidence.output))
         self.assertEqual(line.reads, 1)
@@ -657,7 +657,7 @@ class NativeCase(TestCase):
         from ezdxf.math import Vec2
         from ezdxf.render import ConnectionSide
         from pypdf import PdfWriter
-        from omnicad import native_worker
+        from saturncad import native_worker
 
         seed = self.root / "fixture.dxf"
         drawing = ezdxf.new("R2018")

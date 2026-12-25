@@ -4,7 +4,7 @@ about: Report a reproducible CAD or Skill issue
 ---
 
 **Environment / 环境**
-Python, OS, AutoCAD version (if applicable), OmniCAD version:
+Python, OS, AutoCAD version (if applicable), SaturnCAD version:
 
 **Steps / 复现步骤**
 Commands and synthetic input:

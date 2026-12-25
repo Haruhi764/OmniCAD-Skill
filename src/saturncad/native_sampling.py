@@ -1,4 +1,4 @@
-"""Read-only native sample discovery for trusted, generated OmniCAD drawings.
+"""Read-only native sample discovery for trusted, generated SaturnCAD drawings.
 
 Only use a plan built from the current job's preflighted DXF. Discovery is
 provisional: call verify_readback after export and before recording success.
@@ -168,8 +168,8 @@ def _inventory(path, expected_sha256=None):
         # AutoCAD Windows emits CRLF, while our writer uses LF.
         text = data.decode("utf-8-sig").replace("\r\n", "\n")
         drawing = ezdxf.read(StringIO(text))
-        if drawing.dxfversion != DXF2018 or dxf.APPID not in drawing.appids:
-            raise SamplingError("Expected an OmniCAD R2018 drawing")
+        if drawing.dxfversion != DXF2018 or dxf.drawing_app(drawing) not in drawing.appids:
+            raise SamplingError("Expected a SaturnCAD R2018 drawing")
         model = drawing.modelspace()
         owner = _handle(model.block_record_handle)
         indexed = dxf.indexed(model)

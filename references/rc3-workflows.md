@@ -19,7 +19,7 @@ No package command invokes an LLM. Pass compact facts and the unresolved checks 
 
 ## Vector PDF comparison
 
-Use `python -m omnicad pdf-compare reference.pdf generated.pdf controls.json review-output` with `[intake]`. In the JSON control file, set `reference`, `generated` and `tolerance_pt`. Use at least three independent point pairs in page coordinates, including a noncollinear verification point. `--method affine` requires a fourth independent point. Give `--crop LEFT BOTTOM RIGHT TOP` for a local overlay in generated-page coordinates.
+Use `python -m saturncad pdf-compare reference.pdf generated.pdf controls.json review-output` with `[intake]`. In the JSON control file, set `reference`, `generated` and `tolerance_pt`. Use at least three independent point pairs in page coordinates, including a noncollinear verification point. `--method affine` requires a fourth independent point. Give `--crop LEFT BOTTOM RIGHT TOP` for a local overlay in generated-page coordinates.
 
 Coordinates are physical points from the lower-left of the rotated CropBox, after applying UserUnit. The comparison reports page boxes, dimensions, anchor residual and scales, missing and extra vector or text coordinates, and matched offsets. The PNG uses source red, generated blue, green match markers, amber offset markers and small squares for text anchors. Reported unsupported content remains a separate review item and may still be visible in the raster preview. The parser follows nested Form transforms and reports unverified clipping, visibility, and text origin ambiguities. A raster-only page can be previewed with Poppler. The command returns a review hold (2).
 

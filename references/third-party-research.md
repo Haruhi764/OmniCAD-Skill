@@ -1,6 +1,6 @@
 # 第三方依赖与转发说明
 
-本页按 [项目依赖声明](../pyproject.toml) 与本地可见的发行元数据写成，供准备源码、安装包和离线包时核对。清点基准为 OmniCAD-Skill 1.5.0b1、Windows x64、CPython 3.12。下列版本是一次可复查的安装组合，项目没有将它们全部锁定。本页没有认证某个待发布 ZIP，也不提供法律保证。
+本页按 [项目依赖声明](../pyproject.toml) 与本地可见的发行元数据写成，供准备源码、安装包和离线包时核对。清点基准为 SaturnCAD-Skill 1.5.0b1、Windows x64、CPython 3.12。下列版本是一次可复查的安装组合，项目没有将它们全部锁定。本页没有认证某个待发布 ZIP，也不提供法律保证。
 
 **建议优先提供源码和只含自有 wheel 的联网安装包。当前不建议把第三方 wheel 一起转发。** 接收者需要可用的包源，安装说明应明确联网条件。确需离线部署时，先按目标平台复核实际 wheel 和其中的二进制组件。
 
@@ -8,12 +8,12 @@
 
 | 交付物 | 实际带出的内容 | 随包保留与核验 |
 |---|---|---|
-| 项目源码或源码 ZIP | 自有代码、OmniGB 派生数据及所选文档和示例 | 保留根 [LICENSE](../LICENSE)、[OmniGB 许可](../src/omnicad/OMNIGB_LICENSE.txt) 和来源注释。检查实际清单，排除虚拟环境、下载缓存、私有证据及无关二进制 |
-| 自有 wheel | 预期为 `omnicad/` 与本项目的 `.dist-info/`，通过 `Requires-Dist` 声明安装依赖 | 解开核对自有许可正文、包内 `OMNIGB_LICENSE.txt`、`omni_gb_standards.json`、包名、版本、依赖和全部额外成员。构建时选择 `--no-deps` 不能替代查包 |
+| 项目源码或源码 ZIP | 自有代码、OmniGB 派生数据及所选文档和示例 | 保留根 [LICENSE](../LICENSE)、[OmniGB 许可](../src/saturncad/OMNIGB_LICENSE.txt) 和来源注释。检查实际清单，排除虚拟环境、下载缓存、私有证据及无关二进制 |
+| 自有 wheel | 预期为 `saturncad/` 与本项目的 `.dist-info/`，通过 `Requires-Dist` 声明安装依赖 | 解开核对自有许可正文、包内 `OMNIGB_LICENSE.txt`、`omni_gb_standards.json`、包名、版本、依赖和全部额外成员。构建时选择 `--no-deps` 不能替代查包 |
 | 只放一枚自有 wheel 的联网安装 ZIP | 自有 wheel、安装说明及可选的自有源码和文件清单 | 核对外层 ZIP 和内层 wheel。安装时由 pip 从配置的包源解析依赖。不要承诺在没有网络、缓存或预装依赖的干净环境里可以离线安装 |
 | 受管离线 ZIP | `skill/`、`wheelhouse/*.whl` 和 `bundle.json` | 每枚实际装入的 wheel 都要清点，包含误放的工具。逐包保存许可正文、版权、免责声明、适用的 NOTICE 和组件归属，另查对应源码、运行库转发条件和平台兼容性 |
 
-项目自有部分采用 MIT，版权所有者为 2026 年 OmniCAD-Skill contributors。[纸幅数据来源注释](../src/omnicad/omnigb.py) 标明对 OmniSolidWorks-Skill 的 OmniGB Core 有改编，另保留 2026 年 Haruhi764 的 MIT 声明。两份声明分别随相关内容保存。标准目录信息、外部规范正文、厂商软件和字体各有权利边界。参见[既有来源记录](provenance.md)。
+项目自有部分采用 MIT，版权所有者为 2026 年 SaturnCAD-Skill contributors。[纸幅数据来源注释](../src/saturncad/omnigb.py) 标明对 OmniSolidWorks-Skill 的 OmniGB Core 有改编，另保留 2026 年 Haruhi764 的 MIT 声明。两份声明分别随相关内容保存。标准目录信息、外部规范正文、厂商软件和字体各有权利边界。参见[既有来源记录](provenance.md)。
 
 ## 运行依赖和离线清单
 
@@ -30,7 +30,7 @@
 | 图像 | Pillow 13.0.0 | MIT-CMU，Secret Labs AB、Fredrik Lundh、Jeffrey “Alex” Clark 及贡献者。保留完整组合许可，将版权和许可声明纳入支持文档，注意宣传用名限制 |
 | Windows COM | pywin32 312 | 顶层元数据标注 PSF。保留 Mark Hammond、Greg Stein 等人的分组件声明及附加许可，不能只转录 PSF 标签 |
 
-[受管打包器](../scripts/build_managed_bundle.py) 收集给定目录内所有 `*.whl`。[更新程序](../src/omnicad/update.py) 逐枚安装，使用 `--no-index` 和 `--no-deps`。健康检查导入 PIL 与 pypdf，在 Windows 还导入 win32com.client。因此本次 Windows 组合需要**一枚自有 wheel 加八枚第三方 wheel**。非 Windows 的同一功能组合按标记少一枚 pywin32，仍须重新选取目标平台的 wheel。当前组合的 NumPy 要求 Python 3.12 及以上，fontTools 与 Pillow 要求 3.11 及以上。项目支持 Python 3.10 不代表这组具体二进制可直接复用。
+[受管打包器](../scripts/build_managed_bundle.py) 收集给定目录内所有 `*.whl`。[更新程序](../src/saturncad/update.py) 逐枚安装，使用 `--no-index` 和 `--no-deps`。健康检查导入 PIL 与 pypdf，在 Windows 还导入 win32com.client。因此本次 Windows 组合需要**一枚自有 wheel 加八枚第三方 wheel**。非 Windows 的同一功能组合按标记少一枚 pywin32，仍须重新选取目标平台的 wheel。当前组合的 NumPy 要求 Python 3.12 及以上，fontTools 与 Pillow 要求 3.11 及以上。项目支持 Python 3.10 不代表这组具体二进制可直接复用。
 
 ## 离线转发前尚需处理
 

@@ -3,8 +3,8 @@ from math import pi
 import unittest
 import ezdxf
 from ezdxf.math import Vec2
-from omnicad.regions import HatchRegion
-from omnicad.topology_geometry import Edge
+from saturncad.regions import HatchRegion
+from saturncad.topology_geometry import Edge
 
 
 def shell(points, *holes):

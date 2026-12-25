@@ -15,7 +15,7 @@ with (patch.object(configparser.ConfigParser, "read", return_value=[]),
     import ezdxf
     from ezdxf.colors import BY_BLOCK_RAW_VALUE as BLOCK, BY_LAYER_RAW_VALUE as LAYER
     from ezdxf.colors import encode_raw_color
-    from omnicad import dxf, fidelity, fidelity_tags, leader_tokens, records
+    from saturncad import dxf, fidelity, fidelity_tags, leader_tokens, records
 
 
 ROOT = Path(".local/evidence/leader-tokens")
@@ -50,7 +50,7 @@ def row(first=BLOCK, second=None):
             tags.append((92, color))
         tags.append((305, "}"))
     return tags + [(303, "}"), (301, "}"), (90, 2147483647), (91, BLOCK), (92, BLOCK),
-                   (93, RED), (302, "LEADER{"), (1001, "OMNICAD"), (1000, "LEADER_LINE{")]
+                   (93, RED), (302, "LEADER{"), (1001, "SATURNCAD"), (1000, "LEADER_LINE{")]
 
 
 def tokens(data):
@@ -146,7 +146,7 @@ class NestedTokens(unittest.TestCase):
     def test_nonleader_authorization_still_protects_extended_data(self):
         base = [(0, "MTEXT"), (100, "AcDbEntity"), (8, "PART"), (100, "AcDbMText")]
         def mask(text, note):
-            payload = json.dumps(base+[(1, text), (1001, "OMNICAD"), (1000, note)])
+            payload = json.dumps(base+[(1, text), (1001, "SATURNCAD"), (1000, note)])
             return fidelity_tags._masked(payload, "MTEXT", ["mtext.content"])
         self.assertEqual(mask("A", "key"), mask("B", "key"))
         self.assertNotEqual(mask("A", "key"), mask("B", "other"))

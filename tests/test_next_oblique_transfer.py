@@ -6,7 +6,7 @@ import unittest
 
 import ezdxf
 
-from omnicad import oblique_transfer as tx, records
+from saturncad import oblique_transfer as tx, records
 
 
 class TransferTests(unittest.TestCase):

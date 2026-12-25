@@ -14,25 +14,25 @@ class VerifyDistribution(unittest.TestCase):
         tmp=TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root=Path(tmp.name)
-        package=self.root/"src"/"omnicad"
+        package=self.root/"src"/"saturncad"
         package.mkdir(parents=True)
-        project=('[project]\nname = "omnicad-skill"\nversion = "1.5.0b1"\nrequires-python = ">=3.10"\n'
+        project=('[project]\nname = "saturncad-skill"\nversion = "1.5.0b1"\nrequires-python = ">=3.10"\n'
                  'dependencies = ["ezdxf>=1.4,<2"]\n[project.optional-dependencies]\n'
                  'autocad = ["pywin32>=306; platform_system == \'Windows\'"]\n'
-                 '[project.scripts]\nomnicad = "omnicad.cli:main"\n')
+                 '[project.scripts]\nsaturncad = "saturncad.cli:main"\n')
         (self.root/'pyproject.toml').write_text(project, encoding='utf8')
         (self.root/'LICENSE').write_bytes(b"license\n")
         (package/'__init__.py').write_bytes(b"# offline fixture\r\n")
-        self.prefix='omnicad_skill-1.5.0b1.dist-info/'
+        self.prefix='saturncad_skill-1.5.0b1.dist-info/'
         self.entries={
-            "omnicad/__init__.py":b"# offline fixture\n",
-            self.prefix+'METADATA':b'Metadata-Version: 2.4\nName: omnicad-skill\nVersion: 1.5.0b1\n'
+            "saturncad/__init__.py":b"# offline fixture\n",
+            self.prefix+'METADATA':b'Metadata-Version: 2.4\nName: saturncad-skill\nVersion: 1.5.0b1\n'
                 b'Requires-Python: >=3.10\nProvides-Extra: autocad\nRequires-Dist: ezdxf<2,>=1.4\n'
                 b'Requires-Dist: pywin32>=306; platform_system == "Windows" and extra == "autocad"\n',
             self.prefix+'licenses/LICENSE':b"license\n",
             self.prefix+'WHEEL':b"Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n",
-            self.prefix+'entry_points.txt':b"[console_scripts]\nomnicad = omnicad.cli:main\n",
-            self.prefix+'top_level.txt':b"omnicad\n"}
+            self.prefix+'entry_points.txt':b"[console_scripts]\nsaturncad = saturncad.cli:main\n",
+            self.prefix+'top_level.txt':b"saturncad\n"}
 
     def archive(self, edits=None, damage=False):
         entries=dict(self.entries)
@@ -59,16 +59,16 @@ class VerifyDistribution(unittest.TestCase):
         m=self.entries[k]
         for change in [m.replace(b'Requires-Dist:',b'Omitted:'),
                        m.replace(b'Windows',b'Linux'),m.replace(b'3.10',b'3.7'),
-                       m.replace(b'omnicad-skill',b'other-name'),m+b'Version: 2.0.0\n']:
+                       m.replace(b'saturncad-skill',b'other-name'),m+b'Version: 2.0.0\n']:
             with self.subTest(change=change[-50:]),self.assertRaises(ValueError):
                 verify(self.archive({k:change}),self.root)
 
     def test_package_scope_license_and_launch_target(self):
         for k,v in [(self.prefix+'licenses/LICENSE',None),(self.prefix+'licenses/LICENSE',b'other'),
                     ('extra.txt',b'unreviewed'), (self.prefix+'extra.txt',b'test'),
-                    (self.prefix+'entry_points.txt',b'[console_scripts]\nomnicad = different:run\n'),
+                    (self.prefix+'entry_points.txt',b'[console_scripts]\nsaturncad = different:run\n'),
                     (self.prefix+'top_level.txt',b'other\n'),(self.prefix+'WHEEL',None),
-                    ('omnicad/__init__.py',b'other')]:
+                    ('saturncad/__init__.py',b'other')]:
             with self.subTest(member=k), self.assertRaises(ValueError):
                 verify(self.archive({k:v}),self.root)
 

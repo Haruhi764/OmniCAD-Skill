@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 
-from omnicad import draft_layout, dxf, records
+from saturncad import draft_layout, dxf, records
 from test_v13 import job,linear,spec
 
 

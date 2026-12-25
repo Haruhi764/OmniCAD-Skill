@@ -1,5 +1,10 @@
 # Changelog
 
+## SaturnCAD · 仓库更名 / Repository rename
+
+- 当前源码使用 `saturncad-skill` 和 `python -m saturncad`。历史发行包、标签、原始署名及校验值保留。
+- Install the renamed Skill in a separate environment. Existing DXF identifiers remain readable. Archived packages use their bundled instructions.
+
 ## 1.5.0 · 2026-12-25
 
 - 支持追踪局部修改的关联对象，检查视口、字形轮廓、几何约束和尺寸链，并复读已保存的 DXF 核对线性标注。

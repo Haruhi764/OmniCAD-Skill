@@ -5,7 +5,7 @@ from pathlib import Path
 import stat
 
 import ezdxf
-from omnicad import dxf, manifest
+from saturncad import dxf, manifest
 
 from . import SCENES, multiview
 

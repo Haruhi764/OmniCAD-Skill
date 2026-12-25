@@ -7,7 +7,7 @@ from types import SimpleNamespace as NS
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from omnicad import backend, cli, native_sampling as sampling, records, supervisor
+from saturncad import backend, cli, native_sampling as sampling, records, supervisor
 from test_next_sampling import Document, fixture
 
 

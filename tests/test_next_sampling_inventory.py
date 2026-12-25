@@ -9,7 +9,7 @@ import ezdxf
 from ezdxf.math import Vec2
 from ezdxf.render import ConnectionSide
 
-from omnicad import backend, dxf, native_sampling as sampling, records
+from saturncad import backend, dxf, native_sampling as sampling, records
 
 
 def tag(entity, value):

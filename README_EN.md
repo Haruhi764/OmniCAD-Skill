@@ -1,20 +1,20 @@
-<p align="center"><img src="assets/omnicad-precision-hero.svg" alt="OmniCAD — editable 2D CAD and evidence-led verification" width="100%"></p>
+<p align="center"><img src="assets/saturncad-precision-hero.svg" alt="SaturnCAD — editable 2D CAD and evidence-led verification" width="100%"></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1683b8?style=flat-square" alt="MIT"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-1683b8?style=flat-square" alt="Python 3.10+"></a>
   <a href="SKILL.md"><img src="https://img.shields.io/badge/Agent-Codex-1683b8?style=flat-square" alt="Codex"></a>
-  <a href="https://github.com/Haruhi764/OmniCAD-Skill/stargazers"><img src="https://img.shields.io/github/stars/Haruhi764/OmniCAD-Skill?style=flat-square" alt="Stars"></a>
-  <a href="https://github.com/Haruhi764/OmniCAD-Skill/forks"><img src="https://img.shields.io/github/forks/Haruhi764/OmniCAD-Skill?style=flat-square" alt="Forks"></a>
+  <a href="https://github.com/Haruhi764/SaturnCAD-Skill/stargazers"><img src="https://img.shields.io/github/stars/Haruhi764/SaturnCAD-Skill?style=flat-square" alt="Stars"></a>
+  <a href="https://github.com/Haruhi764/SaturnCAD-Skill/forks"><img src="https://img.shields.io/github/forks/Haruhi764/SaturnCAD-Skill?style=flat-square" alt="Forks"></a>
 </p>
 
-<h1 align="center">OmniCAD-Skill — AI CAD Automation &amp; Automatic CAD Drawing</h1>
+<h1 align="center">SaturnCAD-Skill — AI CAD Automation &amp; Automatic CAD Drawing</h1>
 
 <p align="center"><strong>Don't just draw. Verify with evidence.</strong></p>
 
 <p align="center"><a href="README.md">中文</a> · <a href="SKILL.md">Agent Skill</a> · <a href="references/v11.md">Workflow</a> · <a href="references/validation.md">Validation</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
-OmniCAD is an open-source CAD automation skill for Codex, combining editable 2D DXF drafting, scoped drawing revisions and evidence-driven engineering QA (OQA). It can publish native DWG and PDF through supported full AutoCAD on Windows. Its Python DXF workflow does not require AutoCAD.
+SaturnCAD is an open-source CAD automation skill for Codex, combining editable 2D DXF drafting, scoped drawing revisions and evidence-driven engineering QA (OQA). It can publish native DWG and PDF through supported full AutoCAD on Windows. Its Python DXF workflow does not require AutoCAD.
 
 [Quick start](#quick-start) · [Drawing portfolio](#drawing-portfolio) · [Evidence-driven engineering](#evidence-driven-engineering) · [Scope and limitations](#-scope-and-limitations) · [Evidence index](references/evidence-index.md)
 
@@ -28,7 +28,7 @@ Both detail crops come from reopened DXF layouts. The same 16 spans retain all 3
 
 [Install 1.5.0](references/engineering-preview.md) · [Original fixtures](examples/engineering/README.md) · [Engineering scope](references/engineering-matrix.md) · [Architecture](references/engineering-architecture.md) · [A/B measurements](references/performance.md) · [Validation boundaries](references/engineering-compatibility.md)
 
-OmniCAD can reload a DXF to check whether linear dimensions regenerate in place with the intended readings. It also traces edit dependencies and checks multiple viewports and glyph outlines. Engineering approval remains independent.
+SaturnCAD can reload a DXF to check whether linear dimensions regenerate in place with the intended readings. It also traces edit dependencies and checks multiple viewports and glyph outlines. Engineering approval remains independent.
 
 **V1.2.0** adds bounded native jobs, hash-verified checkpoints, acceptance profiles for five drawing disciplines, and page-by-page print comparison. See [installation and compatibility](references/install-v12.md).
 
@@ -38,9 +38,9 @@ See the [OmniGB audit and compatibility matrix](references/omnigb-rc1-audit.md) 
 
 ## Drawing showcase
 
-<p align="center"><img src="assets/OmniCAD-light(1).gif" alt="OmniCAD automated flange drafting showcase" width="100%"></p>
+<p align="center"><img src="assets/SaturnCAD-light(1).gif" alt="SaturnCAD automated flange drafting showcase" width="100%"></p>
 
-<p align="center"><sub>Actual OmniCAD-generated DXF geometry, animated replay with OQA evidence; not a live AutoCAD recording.</sub></p>
+<p align="center"><sub>Actual SaturnCAD-generated DXF geometry, animated replay with OQA evidence; not a live AutoCAD recording.</sub></p>
 
 ## Drawing portfolio
 
@@ -56,9 +56,9 @@ Other practical work includes industrial layouts, process diagrams and roof drai
 
 ## Evidence-driven engineering
 
-<p align="center"><img src="assets/omnicad-evidence-crystal.svg" alt="Evidence-driven CAD: geometric measurement, acceptance gates and traceable delivery" width="100%"></p>
+<p align="center"><img src="assets/saturncad-evidence-crystal.svg" alt="Evidence-driven CAD: geometric measurement, acceptance gates and traceable delivery" width="100%"></p>
 
-A drawing can look right while its dimensions are wrong. OmniCAD verifies measured geometry against reviewed requirements, rather than trusting the drawing's appearance or the agent's own assessment.
+A drawing can look right while its dimensions are wrong. SaturnCAD verifies measured geometry against reviewed requirements, rather than trusting the drawing's appearance or the agent's own assessment.
 
 | Evidence layer | Verification |
 | :--- | :--- |
@@ -73,7 +73,7 @@ A drawing can look right while its dimensions are wrong. OmniCAD verifies measur
 
 ### Designed to detect failure, not just produce output
 
-| What can go wrong | How OmniCAD checks it |
+| What can go wrong | How SaturnCAD checks it |
 | --- | --- |
 | A dimension label is correct but its geometry is not | Compare measured native geometry with the reviewed contract. |
 | A requested edit changes unrelated entities | Compare same-lineage drawings against the allowed revision scope. |
@@ -88,7 +88,7 @@ These are implemented regression scenarios, not new performance claims. See the 
 | :---: | :---: | :---: |
 | Release record · Windows / Python 3.12 | Native bracket smoke test | Mechanical · Civil · Architecture · Food process · Workshop layout |
 
-[Validation records](references/validation.md) · [Acceptance rules](references/acceptance-v12.md) · [Live CI status](https://github.com/Haruhi764/OmniCAD-Skill/actions)
+[Validation records](references/validation.md) · [Acceptance rules](references/acceptance-v12.md) · [Live CI status](https://github.com/Haruhi764/SaturnCAD-Skill/actions)
 
 ## Features
 
@@ -101,7 +101,7 @@ These are implemented regression scenarios, not new performance claims. See the 
 
 > **Important | Read before use**
 >
-> OmniCAD is a 2D CAD drafting assistant for AI agents, not an autonomous engineering design system. It is best suited to tasks with a defined drawing target, dimensions and output format. Open-ended engineering design requires a reviewed design scheme and professional input.
+> SaturnCAD is a 2D CAD drafting assistant for AI agents, not an autonomous engineering design system. It is best suited to tasks with a defined drawing target, dimensions and output format. Open-ended engineering design requires a reviewed design scheme and professional input.
 
 | Level | Typical task (illustrative quantities only) | Current scope |
 | :--- | :--- | :--- |
@@ -120,17 +120,19 @@ The quantities illustrate task scale; **they are not benchmarked capacity limits
 
 ## Quick start
 
-Use a dedicated Python 3.10+ environment. Install the base package for DXF, add `intake` for PDF checks, and add `autocad` when using a licensed full Windows AutoCAD for native DWG and plotting. Run `python -m omnicad doctor --workspace .` before the first native job. See the [installation and diagnostics guide](references/install-v12.md).
+Use a dedicated Python 3.10+ environment. Install the base package for DXF, add `intake` for PDF checks, and add `autocad` when using a licensed full Windows AutoCAD for native DWG and plotting. Run `python -m saturncad doctor --workspace .` before the first native job. See the [installation and diagnostics guide](references/install-v12.md).
 
 See the [1.5.0 installation and rollback guide](references/engineering-preview.md).
 
 **Using Codex? Start here.**
 
-1. Download the [V1.5.0 installation ZIP](https://github.com/Haruhi764/OmniCAD-Skill/releases/tag/v1.5.0) and verify it against the release's `SHA256SUMS.txt`.
-2. Extract to a fresh directory. Follow the English section of `安装说明.md` to install the included wheel in a dedicated Python 3.10+ environment and run `doctor`.
-3. After checking the results, enable the `skill` folder containing [SKILL.md](SKILL.md) and its matching interpreter together. Keep the prior pair for rollback.
+1. Extract the [current SaturnCAD source ZIP](https://github.com/Haruhi764/SaturnCAD-Skill/archive/refs/heads/main.zip) into a new directory. Open the folder containing `SKILL.md` and `pyproject.toml`.
+2. Install in a fresh Python 3.10+ environment with the [installation guide](references/engineering-preview.md). Run `python -m saturncad doctor --workspace .`.
+3. Enable this Skill folder and its interpreter together. Keep the previous pair for rollback.
 
-[Download release](https://github.com/Haruhi764/OmniCAD-Skill/releases/tag/v1.5.0) · [Install / upgrade / rollback](references/engineering-preview.md) · [LT experimental guide](references/lt-compatibility.md)
+**Naming change.** Historical releases retain their original archive names, module names and checksums. Follow the bundled instructions for those releases. The `saturncad` commands below apply to the current source tree.
+
+[Download release](https://github.com/Haruhi764/SaturnCAD-Skill/releases/tag/v1.5.0) · [Install / upgrade / rollback](references/engineering-preview.md) · [LT experimental guide](references/lt-compatibility.md)
 
 <details>
 <summary><strong>Developer walkthrough — build, check and publish a reproducible drawing</strong></summary>
@@ -138,12 +140,12 @@ See the [1.5.0 installation and rollback guide](references/engineering-preview.m
 From the extracted 1.5.0 source on Windows, use a separate Python 3.10+ environment. The final step requires a licensed, available native host and permission to run the job.
 
 ```bash
-py -3 -m venv .venv-omnicad
-.venv-omnicad/Scripts/python.exe -m pip install ".[intake,autocad]"
-.venv-omnicad/Scripts/python.exe -m omnicad mechanical examples/shaft-c.json job.json
-.venv-omnicad/Scripts/python.exe -m omnicad build job.json drawing.dxf
-.venv-omnicad/Scripts/python.exe -m omnicad oqa drawing.dxf --job job.json --domain mechanical --mode standard
-.venv-omnicad/Scripts/python.exe -m omnicad publish job.json drawing.dxf publication --verify-native
+py -3 -m venv .venv-saturncad
+.venv-saturncad/Scripts/python.exe -m pip install ".[intake,autocad]"
+.venv-saturncad/Scripts/python.exe -m saturncad mechanical examples/shaft-c.json job.json
+.venv-saturncad/Scripts/python.exe -m saturncad build job.json drawing.dxf
+.venv-saturncad/Scripts/python.exe -m saturncad oqa drawing.dxf --job job.json --domain mechanical --mode standard
+.venv-saturncad/Scripts/python.exe -m saturncad publish job.json drawing.dxf publication --verify-native
 ```
 
 </details>
@@ -165,7 +167,7 @@ See the [compatibility matrix](references/engineering-compatibility.md) for evid
 ## Frequently asked questions
 
 <details>
-<summary><strong>Can I use OmniCAD without AutoCAD?</strong></summary>
+<summary><strong>Can I use SaturnCAD without AutoCAD?</strong></summary>
 
 Yes, for the Python-based editable DXF workflow. Native DWG/PDF publication is a separate workflow requiring a supported Windows AutoCAD installation.
 
@@ -181,7 +183,7 @@ Scoped revisions of supported DXF entities and same-lineage drawing comparisons 
 <details>
 <summary><strong>Does it support simulation, 3D assembly, BIM or CNC?</strong></summary>
 
-These are not established capabilities of the current release. OmniCAD focuses on editable 2D drawings and their verification.
+These are not established capabilities of the current release. SaturnCAD focuses on editable 2D drawings and their verification.
 
 </details>
 
@@ -196,30 +198,30 @@ Planned integrations are not part of the current release. See [validation](refer
 
 ## Feedback and contributions
 
-Open an [issue](https://github.com/Haruhi764/OmniCAD-Skill/issues) with your software version and a sanitized reproduction. See the [existing workflow](references/v11.md), [V1.2 acceptance guide](references/acceptance-v12.md) and [contribution guide](CONTRIBUTING.md). AutoCAD LT users are invited to try the [Experimental kit](references/lt-compatibility.md). Engineering judgment requires human review.
+Open an [issue](https://github.com/Haruhi764/SaturnCAD-Skill/issues) with your software version and a sanitized reproduction. See the [existing workflow](references/v11.md), [V1.2 acceptance guide](references/acceptance-v12.md) and [contribution guide](CONTRIBUTING.md). AutoCAD LT users are invited to try the [Experimental kit](references/lt-compatibility.md). Engineering judgment requires human review.
 
 [MIT license](LICENSE) · [Third-party provenance](references/provenance.md). Star the project if you find it useful.
 
 
 ## Community & Support
 
-<p align="center"><img src="assets/omnicad-community-card.svg" width="560" alt="OmniCAD official QQ community — 313181842"></p>
+<p align="center"><img src="assets/saturncad-community-card.svg" width="560" alt="SaturnCAD official QQ community — 313181842"></p>
 
-**OmniCAD official QQ technical community — `313181842`**
+**SaturnCAD official QQ technical community — `313181842`**
 
-Join the group for installation questions, bug reports, compatibility testing and feature suggestions. For reproducible issues, please also use [GitHub Issues](https://github.com/Haruhi764/OmniCAD-Skill/issues), including your CAD version, operating system and sanitized examples. Do not share confidential drawings or license information.
+Join the group for installation questions, bug reports, compatibility testing and feature suggestions. For reproducible issues, please also use [GitHub Issues](https://github.com/Haruhi764/SaturnCAD-Skill/issues), including your CAD version, operating system and sanitized examples. Do not share confidential drawings or license information.
 
 ---
 
-<p align="center"><img src="assets/omnicad-precision-crystal.svg" width="96" alt="OmniCAD logo"></p>
-<p align="center"><strong>OmniCAD · Draft / Verify / Deliver</strong></p>
-<p align="center"><a href="CONTRIBUTING.md">Contribute</a> · <a href="https://github.com/Haruhi764/OmniCAD-Skill/issues">Report an issue</a> · <a href="https://github.com/Haruhi764/OmniCAD-Skill/releases">Releases</a></p>
+<p align="center"><img src="assets/saturncad-precision-crystal.svg" width="96" alt="SaturnCAD logo"></p>
+<p align="center"><strong>SaturnCAD · Draft / Verify / Deliver</strong></p>
+<p align="center"><a href="CONTRIBUTING.md">Contribute</a> · <a href="https://github.com/Haruhi764/SaturnCAD-Skill/issues">Report an issue</a> · <a href="https://github.com/Haruhi764/SaturnCAD-Skill/releases">Releases</a></p>
 
-## Omni family · Two dimensions, one philosophy
+## Related projects · 2D drafting and 3D modeling
 
-| <img src="assets/omnicad-precision-crystal.svg" width="88" alt="OmniCAD"> | <a href="https://github.com/Haruhi764/OmniSolidWorks-Skill"><img src="https://raw.githubusercontent.com/Haruhi764/OmniSolidWorks-Skill/main/assets/brand/omnisw-logo.svg" width="88" alt="OmniSolidWorks"></a> |
+| <img src="assets/saturncad-precision-crystal.svg" width="88" alt="SaturnCAD"> | <a href="https://github.com/Haruhi764/OmniSolidWorks-Skill"><img src="https://raw.githubusercontent.com/Haruhi764/OmniSolidWorks-Skill/main/assets/brand/omnisw-logo.svg" width="88" alt="OmniSolidWorks"></a> |
 | :---: | :---: |
-| **OmniCAD** | **[OmniSolidWorks](https://github.com/Haruhi764/OmniSolidWorks-Skill)** |
+| **SaturnCAD** | **[OmniSolidWorks](https://github.com/Haruhi764/OmniSolidWorks-Skill)** |
 | 2D engineering drawings · Draft / Verify / Deliver | 3D mechanical design · Model / Assemble / Verify |
 
 The [update center](references/update-center.md) checks for releases. Use the installation ZIP or wheel for this version. Production-signed managed installation is unavailable.

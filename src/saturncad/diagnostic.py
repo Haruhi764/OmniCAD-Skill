@@ -62,7 +62,7 @@ def inspect(workspace, year=None, probe_running=False, fonts=(), plot_directory=
     registered = capabilities.com_registration()
     dependencies = {name: find_spec(name) is not None for name in ("ezdxf", "pypdf", "PIL", "win32com")}
     try:
-        with NamedTemporaryFile(dir=workspace, prefix=".omnicad-doctor-") as f:
+        with NamedTemporaryFile(dir=workspace, prefix=".saturncad-doctor-") as f:
             f.write(b"write test")
             f.flush()
         writable = True
@@ -78,7 +78,7 @@ def inspect(workspace, year=None, probe_running=False, fonts=(), plot_directory=
         conflict = str(exc)
     state = supervisor.default_state()
     try:
-        skill_version = version("omnicad-skill")
+        skill_version = version("saturncad-skill")
     except PackageNotFoundError:
         skill_version = "source_checkout"
     running = {"status": "not_probed"}
@@ -89,7 +89,7 @@ def inspect(workspace, year=None, probe_running=False, fonts=(), plot_directory=
     if not writable:
         actions.append("Choose an existing writable directory. Close a program holding the output and retry in a new directory.")
     if not dependencies["pypdf"] or not dependencies["PIL"]:
-        actions.append("Install the [intake] extra in the interpreter running OmniCAD for PDF support.")
+        actions.append("Install the [intake] extra in the interpreter running SaturnCAD for PDF support.")
     if capabilities.platform_name() == "win32" and not dependencies["win32com"]:
         actions.append("Install the [autocad] extra for full AutoCAD COM, or use DXF mode.")
     if conflict:

@@ -67,7 +67,7 @@ def fixture(size, count=0):
 
 def evaluate(kind, n, reps, profile):
     import ezdxf
-    from omnicad import dxf, manifest, draft_layout, draft_audit, records
+    from saturncad import dxf, manifest, draft_layout, draft_audit, records
     from ezdxf.fonts import fonts
     font = next((f for f in ("Arial.ttf","DejaVuSans.ttf","LiberationSans-Regular.ttf")
                  if fonts.font_manager.has_font(f)), "Arial.ttf")
@@ -139,8 +139,8 @@ def main():
     p.add_argument("--child", action="store_true")
     a = p.parse_args()
     src = a.source.resolve()/"src"
-    if not (src/"omnicad"/"cli.py").is_file():
-        p.error("source must be an OmniCAD checkout")
+    if not (src/"saturncad"/"cli.py").is_file():
+        p.error("source must be an SaturnCAD checkout")
     if a.child:
         sys.path.insert(0,str(src))
         k,n,r = a.cases[0].split(":")
@@ -155,7 +155,7 @@ def main():
             times=[]
             for _ in range(int(r)):
                 start = time.perf_counter()
-                subprocess.run([sys.executable,"-B","-m","omnicad","--help"], env=env,
+                subprocess.run([sys.executable,"-B","-m","saturncad","--help"], env=env,
                                check=True,cwd=a.dest,stdout=subprocess.DEVNULL,timeout=30)
                 times.append(time.perf_counter()-start)
             row = {"times_s":times,"errors":[]}

@@ -8,9 +8,9 @@ import unittest
 
 import ezdxf
 
-from omnicad import dxf, intent, mechanical, oqa, records
-from omnicad.annotations import runout_content
-from omnicad.manifest import InvalidJob
+from saturncad import dxf, intent, mechanical, oqa, records
+from saturncad.annotations import runout_content
+from saturncad.manifest import InvalidJob
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -126,7 +126,7 @@ class Workflow(unittest.TestCase):
         m.add_line((-60,50),(120,50),dxfattribs={"layer":"SECTION"})
         m.add_text("+0.000",dxfattribs={"layer":"LEVEL"})
         spec=lambda layer, typ="LINE": [{"type":typ,"count":1,"layer":layer}]
-        with TemporaryDirectory(dir=os.environ.get("OMNICAD_TEST_TMP")) as temp:
+        with TemporaryDirectory(dir=os.environ.get("SATURNCAD_TEST_TMP")) as temp:
             path=Path(temp)/"test.dxf"
             dxf.save_new(d,path)
             a=oqa.inspect(path,"standard","architecture",contract={"walls":spec("WALL"),"openings":spec("DOOR"),"axes":spec("GRID")})
@@ -138,7 +138,7 @@ class Workflow(unittest.TestCase):
             self.assertEqual(checks["components"]["evidence_level"],"manual")
 
     def test_stale_publication(self):
-        with TemporaryDirectory(dir=os.environ.get("OMNICAD_TEST_TMP")) as temp:
+        with TemporaryDirectory(dir=os.environ.get("SATURNCAD_TEST_TMP")) as temp:
             root=Path(temp)
             for n in ("readback.dxf","drawing.dwg"):
                 (root/n).write_bytes(b"data")
@@ -172,10 +172,10 @@ def make_pdf(mode_key=b"/PageMode", second=b"/UseOutlines"):
 class PdfRegression(unittest.TestCase):
     def test_repairs_only_duplicate_catalog_entry_preserving_offsets(self):
         from pypdf.errors import PdfReadError
-        from omnicad.pdfquality import repair_plot, strict_reader
+        from saturncad.pdfquality import repair_plot, strict_reader
 
         duplicate=make_pdf()
-        with TemporaryDirectory(dir=os.environ.get("OMNICAD_TEST_TMP")) as temp:
+        with TemporaryDirectory(dir=os.environ.get("SATURNCAD_TEST_TMP")) as temp:
             original, fixed=(Path(temp)/name for name in ("old.pdf","new.pdf"))
             original.write_bytes(duplicate)
             with self.assertRaises(PdfReadError):
@@ -189,9 +189,9 @@ class PdfRegression(unittest.TestCase):
             self.assertEqual(repair_plot(fixed,Path(temp)/"other.pdf"),{"state":"unchanged"})
 
     def test_unsupported_duplicates_are_not_written(self):
-        from omnicad.pdfquality import repair_plot
+        from saturncad.pdfquality import repair_plot
 
-        with TemporaryDirectory(dir=os.environ.get("OMNICAD_TEST_TMP")) as temp:
+        with TemporaryDirectory(dir=os.environ.get("SATURNCAD_TEST_TMP")) as temp:
             first,second=(Path(temp)/n for n in ("old.pdf","new.pdf"))
             first.write_bytes(make_pdf(second=b"/UnexpectedMode"))
             with self.assertRaisesRegex(ValueError,"Unsupported PageMode"):

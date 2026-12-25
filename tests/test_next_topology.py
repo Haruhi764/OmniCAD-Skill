@@ -6,7 +6,7 @@ import unittest
 
 import ezdxf
 
-from omnicad.topology import inspect_topology
+from saturncad.topology import inspect_topology
 
 
 def reopened(doc):
@@ -43,7 +43,7 @@ class TopologyTests(unittest.TestCase):
         result = inspect_topology(doc)
         self.assertEqual(result, inspect_topology(doc))
         self.assertEqual(before, [e.dxfattribs() for e in doc.modelspace()])
-        self.assertEqual(result['schema'], 'omnicad.topology.v1')
+        self.assertEqual(result['schema'], 'saturncad.topology.v1')
         self.assertEqual(result['status'], 'no_findings')
         self.assertEqual(result['counts']['open_paths'], 2)
         self.assertEqual(result['coverage']['ignored_types'], {'TEXT': 1})

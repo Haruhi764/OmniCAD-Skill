@@ -1,20 +1,20 @@
-<p align="center"><img src="assets/omnicad-precision-hero.svg" alt="OmniCAD — editable 2D CAD and evidence-led verification" width="100%"></p>
+<p align="center"><img src="assets/saturncad-precision-hero.svg" alt="SaturnCAD — editable 2D CAD and evidence-led verification" width="100%"></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1683b8?style=flat-square" alt="MIT"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-1683b8?style=flat-square" alt="Python 3.10+"></a>
   <a href="SKILL.md"><img src="https://img.shields.io/badge/Agent-Codex-1683b8?style=flat-square" alt="Codex"></a>
-  <a href="https://github.com/Haruhi764/OmniCAD-Skill/stargazers"><img src="https://img.shields.io/github/stars/Haruhi764/OmniCAD-Skill?style=flat-square" alt="Stars"></a>
-  <a href="https://github.com/Haruhi764/OmniCAD-Skill/forks"><img src="https://img.shields.io/github/forks/Haruhi764/OmniCAD-Skill?style=flat-square" alt="Forks"></a>
+  <a href="https://github.com/Haruhi764/SaturnCAD-Skill/stargazers"><img src="https://img.shields.io/github/stars/Haruhi764/SaturnCAD-Skill?style=flat-square" alt="Stars"></a>
+  <a href="https://github.com/Haruhi764/SaturnCAD-Skill/forks"><img src="https://img.shields.io/github/forks/Haruhi764/SaturnCAD-Skill?style=flat-square" alt="Forks"></a>
 </p>
 
-<h1 align="center">OmniCAD-Skill — AI CAD 自动绘图与 AutoCAD 自动化</h1>
+<h1 align="center">SaturnCAD-Skill — AI CAD 自动绘图与 AutoCAD 自动化</h1>
 
 <p align="center"><strong>不止于绘图，更让每一次交付有据可查。</strong></p>
 
 <p align="center"><a href="README_EN.md">English</a> · <a href="SKILL.md">Agent Skill</a> · <a href="references/v11.md">工作流</a> · <a href="references/validation.md">验收记录</a> · <a href="CHANGELOG.md">更新日志</a></p>
 
-OmniCAD 是我为 Codex 开发的开源 AI CAD 自动绘图 Skill，结合可编辑二维 DXF 制图、限定范围的图纸修改和证据驱动工程验收（OQA）。纯 Python DXF 工作流不依赖 AutoCAD；Windows 完整版 AutoCAD 可用于原生 DWG、PDF 出图。
+SaturnCAD 是我为 Codex 开发的开源 AI CAD 自动绘图 Skill，结合可编辑二维 DXF 制图、限定范围的图纸修改和证据驱动工程验收（OQA）。纯 Python DXF 工作流不依赖 AutoCAD；Windows 完整版 AutoCAD 可用于原生 DWG、PDF 出图。
 
 [快速安装](#安装与快速开始) · [工程案例](#工程案例--drawing-portfolio) · [证据驱动](#证据驱动--evidence-driven) · [适用范围](#-适用范围与能力边界) · [技术证据索引](references/evidence-index.md)
 
@@ -39,9 +39,9 @@ OmniCAD 是我为 Codex 开发的开源 AI CAD 自动绘图 Skill，结合可编
 
 ## 自动绘图演示
 
-<p align="center"><img src="assets/OmniCAD-light(1).gif" alt="OmniCAD 自动绘制法兰工程图演示" width="100%"></p>
+<p align="center"><img src="assets/SaturnCAD-light(1).gif" alt="SaturnCAD 自动绘制法兰工程图演示" width="100%"></p>
 
-<p align="center"><sub>真实 OmniCAD 生成的 DXF 几何动画回放与 OQA 验收展示，非 AutoCAD 实时录屏。</sub></p>
+<p align="center"><sub>真实 SaturnCAD 生成的 DXF 几何动画回放与 OQA 验收展示，非 AutoCAD 实时录屏。</sub></p>
 
 ## 工程案例 · Drawing Portfolio
 
@@ -57,9 +57,9 @@ OmniCAD 是我为 Codex 开发的开源 AI CAD 自动绘图 Skill，结合可编
 
 ## 证据驱动 · Evidence-Driven
 
-<p align="center"><img src="assets/omnicad-evidence-crystal.svg" alt="证据驱动：几何实测、验收门槛与可追溯交付" width="100%"></p>
+<p align="center"><img src="assets/saturncad-evidence-crystal.svg" alt="证据驱动：几何实测、验收门槛与可追溯交付" width="100%"></p>
 
-图纸看起来正确，尺寸却可能存在错误。OmniCAD 将经过确认的工程要求与实际测量结果进行比对，而不是依赖图纸的外观或 AI 的自我评价。
+图纸看起来正确，尺寸却可能存在错误。SaturnCAD 将经过确认的工程要求与实际测量结果进行比对，而不是依赖图纸的外观或 AI 的自我评价。
 
 | 证据层 | 验证内容 |
 | :--- | :--- |
@@ -71,7 +71,7 @@ OmniCAD 是我为 Codex 开发的开源 AI CAD 自动绘图 Skill，结合可编
 
 ### 不只验证成功，更要能识别失败
 
-| 常见失效场景 | OmniCAD 如何检查 |
+| 常见失效场景 | SaturnCAD 如何检查 |
 | --- | --- |
 | 标注数字正确，实际几何却不一致 | 将原生尺寸实测值与已确认的约束比对。 |
 | 局部修改误伤其他图元 | 对同源图纸执行差异检查，核对允许修改的范围。 |
@@ -86,7 +86,7 @@ OmniCAD 是我为 Codex 开发的开源 AI CAD 自动绘图 Skill，结合可编
 | :---: | :---: | :---: |
 | 正式版历史记录 · Windows / Python 3.12 | 原生支架样例实测 | 机械 · 土木 · 建筑 · 食品工艺 · 车间布置 |
 
-[实际验证记录](references/validation.md) · [验收规则与复现命令](references/acceptance-v12.md) · [当前 CI 状态](https://github.com/Haruhi764/OmniCAD-Skill/actions)
+[实际验证记录](references/validation.md) · [验收规则与复现命令](references/acceptance-v12.md) · [当前 CI 状态](https://github.com/Haruhi764/SaturnCAD-Skill/actions)
 
 ## 目前支持
 
@@ -99,7 +99,7 @@ OmniCAD 是我为 Codex 开发的开源 AI CAD 自动绘图 Skill，结合可编
 
 > **重要 | 使用前请阅读**
 >
-> OmniCAD 是 AI Agent 的二维 CAD 绘图辅助技能包，不是独立的全自动工程设计系统。已知要画什么、尺寸是多少、交付什么格式时，通常更适合使用；只有模糊想法、需要 AI 自行完成专业设计时，应先补充设计方案及专业参数。
+> SaturnCAD 是 AI Agent 的二维 CAD 绘图辅助技能包，不是独立的全自动工程设计系统。已知要画什么、尺寸是多少、交付什么格式时，通常更适合使用；只有模糊想法、需要 AI 自行完成专业设计时，应先补充设计方案及专业参数。
 
 | 难度 | 典型任务（数量仅为示例） | 当前定位 |
 | :--- | :--- | :--- |
@@ -121,7 +121,7 @@ OmniCAD 是我为 Codex 开发的开源 AI CAD 自动绘图 Skill，结合可编
 | 阶段 | 输入与操作 | 输出 |
 | --- | --- | --- |
 | 输入 | 提供参考图、确认尺寸、单位、修改范围和交付要求 | 待确认事项与目标清单 |
-| 识别 | 用 `python -m omnicad intake` 建立来源记录。一般二维图写 [manifest](references/manifest.md)，阶梯轴与法兰可用 `mechanical` 把参数表编译成 manifest | 可查证几何来源的 manifest |
+| 识别 | 用 `python -m saturncad intake` 建立来源记录。一般二维图写 [manifest](references/manifest.md)，阶梯轴与法兰可用 `mechanical` 把参数表编译成 manifest | 可查证几何来源的 manifest |
 | 生成 | 用 `build` 生成可编辑 DXF。已有 DXF 使用 `revise` 时只支持 `move` 和 `set_text`，带原生标注的几何移动需另走经过核对的 CAD 流程 | 原生二维图元或局部改图副本 |
 | 验收 | 用 `audit` 对照 manifest，用 `oqa` 或 `accept` 按[专业合同](references/acceptance-v12.md)核对几何、标注与证据 | 自动检查与人工复核清单 |
 | 交付 | Windows 完整版 AutoCAD 可用 `publish` 保存 DWG 并出 PDF，交付前复核图面 | DWG / PDF、DXF 与验收记录 |
@@ -137,19 +137,21 @@ Manifest V2 支持五种模型单位，审计分别检查 `INSUNITS` 和 `MEASUR
 
 ## 安装与快速开始
 
-先在独立 Python 3.10+ 环境安装。仅做 DXF 时可用基础包，PDF 核验加 `intake`，原生 DWG / PDF 另需 Windows 完整版 AutoCAD 与 `autocad`。安装后运行 `python -m omnicad doctor --workspace .`，检查解释器、依赖、输出目录、COM 注册与中断标记。见[排查步骤](references/install-v12.md#diagnostics--诊断)。
+先在独立 Python 3.10+ 环境安装。仅做 DXF 时可用基础包，PDF 核验加 `intake`，原生 DWG / PDF 另需 Windows 完整版 AutoCAD 与 `autocad`。安装后运行 `python -m saturncad doctor --workspace .`，检查解释器、依赖、输出目录、COM 注册与中断标记。见[排查步骤](references/install-v12.md#diagnostics--诊断)。
 
 查看 [1.5.0 安装、升级与回滚说明](references/engineering-preview.md)。
 
 **Codex 用户从这里开始。**
 
-1. 下载 [V1.5.0 安装包](https://github.com/Haruhi764/OmniCAD-Skill/releases/tag/v1.5.0)，使用 Release 的 `SHA256SUMS.txt` 校验。
-2. 将安装包解压到新目录，按包内 `安装说明.md` 在独立 Python 3.10+ 环境安装 `wheelhouse` 中的包并运行 `doctor`。
-3. 确认健康检查结果后，将含 [SKILL.md](SKILL.md) 的 `skill` 子目录和同版本解释器一起启用。保留原环境，回滚时一并切回。
+1. 下载 [SaturnCAD 当前源码 ZIP](https://github.com/Haruhi764/SaturnCAD-Skill/archive/refs/heads/main.zip)，解压到独立目录。找到包含 `SKILL.md` 和 `pyproject.toml` 的项目根目录。
+2. 按[安装说明](references/engineering-preview.md)在独立 Python 3.10+ 环境安装，运行 `python -m saturncad doctor --workspace .`。
+3. 一起启用该 Skill 目录和对应解释器。原有环境保留，以便回滚。
 
-[下载正式版](https://github.com/Haruhi764/OmniCAD-Skill/releases/tag/v1.5.0) · [安装 / 升级 / 回滚](references/engineering-preview.md) · [LT 实验性方案](references/lt-compatibility.md)
+**版本说明**　仓库已更名为 SaturnCAD。历史发行包保留发布时的文件名、模块名与校验值。使用历史包时请遵循包内说明。以下 `saturncad` 命令用于当前源码。
 
-其他兼容 `SKILL.md` 的 Agent 按自己的 Skill 目录安装，再在其可访问的 Python 环境中执行 `python -m pip install "<skill_dir>[intake,autocad]"`。沙箱优先使用标准安装，避免 `pip install -e` 引用沙箱外目录。Python Scripts 未加入 PATH 时运行 `python -m omnicad`。多版本 CAD 环境先检查 `capabilities --year <年份>` 的注册目标。详见 [安装指南](references/install-v12.md)。
+[下载正式版](https://github.com/Haruhi764/SaturnCAD-Skill/releases/tag/v1.5.0) · [安装 / 升级 / 回滚](references/engineering-preview.md) · [LT 实验性方案](references/lt-compatibility.md)
+
+其他兼容 `SKILL.md` 的 Agent 按自己的 Skill 目录安装，再在其可访问的 Python 环境中执行 `python -m pip install "<skill_dir>[intake,autocad]"`。沙箱优先使用标准安装，避免 `pip install -e` 引用沙箱外目录。Python Scripts 未加入 PATH 时运行 `python -m saturncad`。多版本 CAD 环境先检查 `capabilities --year <年份>` 的注册目标。详见 [安装指南](references/install-v12.md)。
 
 <details>
 <summary><strong>开发者复现示例 — 生成、验收与原生出图</strong></summary>
@@ -157,12 +159,12 @@ Manifest V2 支持五种模型单位，审计分别检查 `INSUNITS` 和 `MEASUR
 从解压的 1.5.0 源码根目录开始，在 Windows 中使用独立的 Python 3.10+ 环境。最后一步需要可用的原生 CAD 主机及单独的运行授权。
 
 ```bash
-py -3 -m venv .venv-omnicad
-.venv-omnicad/Scripts/python.exe -m pip install ".[intake,autocad]"
-.venv-omnicad/Scripts/python.exe -m omnicad mechanical examples/shaft-c.json work-c.json
-.venv-omnicad/Scripts/python.exe -m omnicad build work-c.json work-c.dxf
-.venv-omnicad/Scripts/python.exe -m omnicad oqa work-c.dxf --job work-c.json --domain mechanical --mode standard
-.venv-omnicad/Scripts/python.exe -m omnicad publish work-c.json work-c.dxf native-c --verify-native
+py -3 -m venv .venv-saturncad
+.venv-saturncad/Scripts/python.exe -m pip install ".[intake,autocad]"
+.venv-saturncad/Scripts/python.exe -m saturncad mechanical examples/shaft-c.json work-c.json
+.venv-saturncad/Scripts/python.exe -m saturncad build work-c.json work-c.dxf
+.venv-saturncad/Scripts/python.exe -m saturncad oqa work-c.dxf --job work-c.json --domain mechanical --mode standard
+.venv-saturncad/Scripts/python.exe -m saturncad publish work-c.json work-c.dxf native-c --verify-native
 ```
 
 </details>
@@ -200,7 +202,7 @@ py -3 -m venv .venv-omnicad
 <details>
 <summary><strong>支持仿真、三维装配、BIM 或 CNC 编程吗？</strong></summary>
 
-这些不是当前正式版已确认的能力。OmniCAD 目前专注于可编辑二维工程制图与验收。
+这些不是当前正式版已确认的能力。SaturnCAD 目前专注于可编辑二维工程制图与验收。
 
 </details>
 
@@ -215,30 +217,30 @@ py -3 -m venv .venv-omnicad
 
 ## 反馈与贡献
 
-欢迎提交 [Issue](https://github.com/Haruhi764/OmniCAD-Skill/issues)，附软件版本及脱敏复现。现有绘图工作流见 [V1.1 文档](references/v11.md)，类型验收见 [V1.2 验收说明](references/acceptance-v12.md)，LT 用户可选用 [Experimental 测试包](references/lt-compatibility.md)。贡献方式见 [CONTRIBUTING.md](CONTRIBUTING.md)。二维工程图仍需人工专业复核。
+欢迎提交 [Issue](https://github.com/Haruhi764/SaturnCAD-Skill/issues)，附软件版本及脱敏复现。现有绘图工作流见 [V1.1 文档](references/v11.md)，类型验收见 [V1.2 验收说明](references/acceptance-v12.md)，LT 用户可选用 [Experimental 测试包](references/lt-compatibility.md)。贡献方式见 [CONTRIBUTING.md](CONTRIBUTING.md)。二维工程图仍需人工专业复核。
 
 项目采用 [MIT 许可证](LICENSE)，第三方许可见 [来源说明](references/provenance.md)。如果这个项目对你有帮助，欢迎 Star。
 
 
 ## 用户社区与技术反馈
 
-<p align="center"><img src="assets/omnicad-community-card.svg" width="560" alt="OmniCAD official QQ community — 313181842"></p>
+<p align="center"><img src="assets/saturncad-community-card.svg" width="560" alt="SaturnCAD official QQ community — 313181842"></p>
 
-**OmniCAD 官方技术交流群 · QQ 群号：`313181842`**
+**SaturnCAD 官方技术交流群 · QQ 群号：`313181842`**
 
-欢迎加入交流群，讨论安装使用、问题反馈、软件兼容性测试及新功能建议。可复现的问题也欢迎提交至 [GitHub Issues](https://github.com/Haruhi764/OmniCAD-Skill/issues)，附上 CAD 版本、操作系统及脱敏示例。请勿上传涉密图纸或许可证信息。
+欢迎加入交流群，讨论安装使用、问题反馈、软件兼容性测试及新功能建议。可复现的问题也欢迎提交至 [GitHub Issues](https://github.com/Haruhi764/SaturnCAD-Skill/issues)，附上 CAD 版本、操作系统及脱敏示例。请勿上传涉密图纸或许可证信息。
 
 ---
 
-<p align="center"><img src="assets/omnicad-precision-crystal.svg" width="96" alt="OmniCAD logo"></p>
-<p align="center"><strong>OmniCAD · Draft / Verify / Deliver</strong></p>
-<p align="center"><a href="CONTRIBUTING.md">参与贡献</a> · <a href="https://github.com/Haruhi764/OmniCAD-Skill/issues">问题反馈</a> · <a href="https://github.com/Haruhi764/OmniCAD-Skill/releases">版本下载</a></p>
+<p align="center"><img src="assets/saturncad-precision-crystal.svg" width="96" alt="SaturnCAD logo"></p>
+<p align="center"><strong>SaturnCAD · Draft / Verify / Deliver</strong></p>
+<p align="center"><a href="CONTRIBUTING.md">参与贡献</a> · <a href="https://github.com/Haruhi764/SaturnCAD-Skill/issues">问题反馈</a> · <a href="https://github.com/Haruhi764/SaturnCAD-Skill/releases">版本下载</a></p>
 
-## Omni 系列 · Two dimensions, one philosophy
+## 相关项目 · 二维制图与三维建模
 
-| <img src="assets/omnicad-precision-crystal.svg" width="88" alt="OmniCAD"> | <a href="https://github.com/Haruhi764/OmniSolidWorks-Skill"><img src="https://raw.githubusercontent.com/Haruhi764/OmniSolidWorks-Skill/main/assets/brand/omnisw-logo.svg" width="88" alt="OmniSolidWorks"></a> |
+| <img src="assets/saturncad-precision-crystal.svg" width="88" alt="SaturnCAD"> | <a href="https://github.com/Haruhi764/OmniSolidWorks-Skill"><img src="https://raw.githubusercontent.com/Haruhi764/OmniSolidWorks-Skill/main/assets/brand/omnisw-logo.svg" width="88" alt="OmniSolidWorks"></a> |
 | :---: | :---: |
-| **OmniCAD** | **[OmniSolidWorks](https://github.com/Haruhi764/OmniSolidWorks-Skill)** |
+| **SaturnCAD** | **[OmniSolidWorks](https://github.com/Haruhi764/OmniSolidWorks-Skill)** |
 | 二维工程制图 · Draft / Verify / Deliver | 三维机械建模 · Model / Assemble / Verify |
 
 [更新中心](references/update-center.md)可检查版本。本版通过安装 ZIP 或 Wheel 独立安装，未提供生产签名的托管在线安装。

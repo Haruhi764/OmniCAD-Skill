@@ -20,11 +20,11 @@
 ## 本轮校验结果
 
 - 真实 AutoCAD 2023 通过 ANSI B 英制样本，覆盖原生圆弧凸度的闭合多段线、多分支多重引线、椭圆及长度见证线。18 模型英寸按 1:12 在 PDF 上实测为 108 pt，即 1.500 英寸。图幅 431.8 × 279.4 mm，裁切检查通过，独立重打逐像素一致。实机测试采用受监督的独立副本。
-- [反馈 #8](https://github.com/Haruhi764/OmniCAD-Skill/issues/8) 的多次只读 busy 和因果分类已通过反例。写操作继续通过原有调用边界。实际 AutoCAD 2024 忙状态需要按报告环境复测。
-- [反馈 #9](https://github.com/Haruhi764/OmniCAD-Skill/issues/9) 的引线验证采用原生顶点和文字内容。模拟测试故意只移动部分分支，验证会失败并尝试恢复。AutoCAD 2023 已测，2024 的原始完整样本待复测。[Autodesk 引线顶点 API](https://help.autodesk.com/cloudhelp/2018/ENU/AutoCAD-ActiveX-Reference/files/GUID-6531A230-9CD7-49A6-BCA0-E3C9655210E7.htm)
-- [反馈 #10](https://github.com/Haruhi764/OmniCAD-Skill/issues/10) 的英寸纸空间与可选图框、图签已有几何和原生证据。测试验证真实纸面长度和 DXF 视口比例。AutoCAD 2024 的比例下拉菜单和其他 ANSI/ARCH PC3 组合待复验。
-- [反馈 #11](https://github.com/Haruhi764/OmniCAD-Skill/issues/11) 先交付可编辑的 bulged LWPOLYLINE。曲线 HATCH 清单、独立 MTEXT、英制尺寸显示模板、斜延伸线和样条 MLEADER 需要分别建立几何和回读合同。
-- [反馈 #12](https://github.com/Haruhi764/OmniCAD-Skill/issues/12) 增加人工来源与意图绑定、单行 TEXT 的有向轮廓判交和椭圆边界处理。文字包络使用字体估测。牵涉复杂格式的多行文字和印刷字形仍需纸面复核。[ezdxf 文字边界与字体估测](https://ezdxf.mozman.at/docs/disassemble.html)
+- [反馈 #8](https://github.com/Haruhi764/SaturnCAD-Skill/issues/8) 的多次只读 busy 和因果分类已通过反例。写操作继续通过原有调用边界。实际 AutoCAD 2024 忙状态需要按报告环境复测。
+- [反馈 #9](https://github.com/Haruhi764/SaturnCAD-Skill/issues/9) 的引线验证采用原生顶点和文字内容。模拟测试故意只移动部分分支，验证会失败并尝试恢复。AutoCAD 2023 已测，2024 的原始完整样本待复测。[Autodesk 引线顶点 API](https://help.autodesk.com/cloudhelp/2018/ENU/AutoCAD-ActiveX-Reference/files/GUID-6531A230-9CD7-49A6-BCA0-E3C9655210E7.htm)
+- [反馈 #10](https://github.com/Haruhi764/SaturnCAD-Skill/issues/10) 的英寸纸空间与可选图框、图签已有几何和原生证据。测试验证真实纸面长度和 DXF 视口比例。AutoCAD 2024 的比例下拉菜单和其他 ANSI/ARCH PC3 组合待复验。
+- [反馈 #11](https://github.com/Haruhi764/SaturnCAD-Skill/issues/11) 先交付可编辑的 bulged LWPOLYLINE。曲线 HATCH 清单、独立 MTEXT、英制尺寸显示模板、斜延伸线和样条 MLEADER 需要分别建立几何和回读合同。
+- [反馈 #12](https://github.com/Haruhi764/SaturnCAD-Skill/issues/12) 增加人工来源与意图绑定、单行 TEXT 的有向轮廓判交和椭圆边界处理。文字包络使用字体估测。牵涉复杂格式的多行文字和印刷字形仍需纸面复核。[ezdxf 文字边界与字体估测](https://ezdxf.mozman.at/docs/disassemble.html)
 - WSDOT F-10.12-04 官方案例提取出 41,923 条路径和 7 条文字记录。保留所有原始内容，只增加一条可控线段的实验副本，在 0.01 pt 的匹配阈值下准确报告一处新增线。源图为混合 PDF，检测记录显示剪裁、内嵌图像、图形状态及色彩指令存在解析边界，完整工程语义仍需独立验收。[WSDOT 原始 PDF](https://wsdot.wa.gov/publications/fulltext/Standards/english/PDF/f10.12-04_e.pdf)
 
 ## 后续验证顺序

@@ -6,8 +6,8 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from omnicad import backend, capabilities as cap, cli, dxf, records, supervisor
-from omnicad.manifest import load
+from saturncad import backend, capabilities as cap, cli, dxf, records, supervisor
+from saturncad.manifest import load
 from test_v12 import ROOT, temp
 
 
@@ -221,7 +221,7 @@ class EditProxyTests(TestCase):
                         patch.object(backend, "layout_to_pdf", return_value="A1"), \
                         patch.object(backend, "session_identity", return_value=cap.Host("autocad", 2024, "win32")), \
                         patch.object(backend, "plot", side_effect=plot), \
-                        patch("omnicad.pdfquality.repair_plot", return_value={"state": "unchanged"}), \
+                        patch("saturncad.pdfquality.repair_plot", return_value={"state": "unchanged"}), \
                         patch.object(backend, "edit_samples", side_effect=edit):
                     context = self.assertRaisesRegex(AttributeError, "acceptance") if fail else nullcontext()
                     with context:

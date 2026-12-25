@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from omnicad import records, supervisor
+from saturncad import records, supervisor
 
 
 ROOT = Path(records.__file__).parent

@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 import ezdxf
 
-from omnicad.inspection import inspect_drawing
+from saturncad.inspection import inspect_drawing
 
 
 class InspectionScope(TestCase):

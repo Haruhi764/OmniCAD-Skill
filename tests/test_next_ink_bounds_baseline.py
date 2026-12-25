@@ -14,7 +14,7 @@ from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.basePen import decomposeQuadraticSegment
 from fontTools.ttLib import TTFont
 
-from omnicad import draft_layout, dxf
+from saturncad import draft_layout, dxf
 
 
 def system_face(name):
@@ -128,7 +128,7 @@ def counterexamples():
 
 class Baseline(TestCase):
     def test_observed_baseline_and_review_are_separate(self):
-        from omnicad.ink_bounds import inspect_ink
+        from saturncad.ink_bounds import inspect_ink
         for name, doc, old, expected in counterexamples():
             with self.subTest(case=name):
                 result = inspect_ink(doc)
@@ -163,7 +163,7 @@ class Baseline(TestCase):
                 self.assertTrue(inside(d.text[index], u-prefix*d.height/cap, v, d.height))
 
     def test_rotated_bounds_against_ezdxf_precise_paths(self):
-        from omnicad.ink_bounds import inspect_ink
+        from saturncad.ink_bounds import inspect_ink
         for name, text in (("arial.ttf", "gÁ O"), ("Deng.ttf", "工"*128+"字")):
             with self.subTest(font=name), system_face(name) as f:
                 doc = ezdxf.new("R2018")
@@ -186,7 +186,7 @@ class Baseline(TestCase):
                         self.assertAlmostEqual(ref, value, places=7)
 
     def test_actual_curved_and_composite_glyphs_independent_ink_check(self):
-        from omnicad.ink_bounds import inspect_ink
+        from saturncad.ink_bounds import inspect_ink
         rng = Random(773)
         for font_name, choices in (("arial.ttf", "gÁOBpWSja"), ("Deng.ttf", "工字图纸汉中")):
             with self.subTest(font=font_name), system_face(font_name) as f:

@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 
-from omnicad import cli, inspection, records
+from saturncad import cli, inspection, records
 from test_next_views import drawing, sheet, view, witness
 
 

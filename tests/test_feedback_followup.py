@@ -9,7 +9,7 @@ import ezdxf
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, NameObject
 
-from omnicad import backend, capabilities as cap, primitives, reference_pdf, supervisor
+from saturncad import backend, capabilities as cap, primitives, reference_pdf, supervisor
 from test_v12 import temp
 from test_v121 import ComError, registered
 

@@ -16,7 +16,7 @@ inspect_views(
 
 ```python
 import ezdxf
-from omnicad.detail_views import inspect_views
+from saturncad.detail_views import inspect_views
 
 doc = ezdxf.readfile(path)
 result = inspect_views(
@@ -59,7 +59,7 @@ scale_denominator = 1 / S
 
 ## 如何读结果
 
-返回 `omnicad.detail_views.v1` 字典。顶层与 `summary` 的 `status` 按优先级为 `errors`、`incomplete`、`review`、`no_findings`。同时检查 `summary.by_severity` 与 `by_code`。始终保留 `requires_review=true` 和 `plot_verified=false`。
+返回 `saturncad.detail_views.v1` 字典。顶层与 `summary` 的 `status` 按优先级为 `errors`、`incomplete`、`review`、`no_findings`。同时检查 `summary.by_severity` 与 `by_code`。始终保留 `requires_review=true` 和 `plot_verified=false`。
 
 | 字段 | 使用方法 |
 | --- | --- |

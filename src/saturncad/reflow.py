@@ -1,7 +1,7 @@
 """Reproduce a persisted linear-dimension cache in an expendable document.
 
 This is a renderer differential, not an AutoCAD edit, release approval or
-generic DWG equivalence test. Compare only OmniCAD linear and aligned objects.
+generic DWG equivalence test. Compare only SaturnCAD linear and aligned objects.
 """
 from collections import Counter
 import math
@@ -105,7 +105,7 @@ def compare_saved(path,job,sha,*,limit=4096):
     if records.digest(path)!=sha:
         raise ValueError("Drawing changed during regeneration check")
     issues=Counter(k for item in items for k in item["differences"])
-    return {"schema":"omnicad.linear-reflow.v1","sha256":sha,"items":items,
+    return {"schema":"saturncad.linear-reflow.v1","sha256":sha,"items":items,
             "counts":{"selected":len(selected),"compared":sum("after_text" in v for v in items),
                       "differing":sum(bool(v["differences"]) for v in items),"by_field":dict(issues)},
             "matches":bool(items) and not issues,"native_verified":False,"release_authorized":False}

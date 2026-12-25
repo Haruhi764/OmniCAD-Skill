@@ -37,7 +37,7 @@ class PortableChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(ir.records(b"0\nSECTION\n2\nHEADER\n"))
         with self.assertRaises(ValueError):
-            ir.Record([(0,"LINE"),(1001,"OMNICAD"),(1000,"A"),(1000,"B")]).identity()
+            ir.Record([(0,"LINE"),(1001,"SATURNCAD"),(1000,"A"),(1000,"B")]).identity()
         with self.assertRaises(ValueError):
             ir.capture("../elsewhere")
         with self.assertRaises(ValueError):
@@ -46,7 +46,7 @@ class PortableChecks(unittest.TestCase):
 
     def test_utf8_xdata_and_aligned_text(self):
         tags = "0\nTEXT\n1\n校核\n10\n0\n20\n3\n72\n1\n11\n4\n21\n3\n"
-        tags += "1001\nACAD\n1000\nDSTYLE\n1001\nOMNICAD\n1000\nlabel\n0\nEOF\n"
+        tags += "1001\nACAD\n1000\nDSTYLE\n1001\nSATURNCAD\n1000\nlabel\n0\nEOF\n"
         record, = ir.records(tags.replace("\n","\r\n").encode("utf-8-sig"))
         self.assertEqual((record.identity(),ir.content(record)), ("label","校核"))
         moved = deepcopy(record)

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest import TestCase, mock
 from urllib.error import HTTPError
 
-from omnicad import backend, supervisor, update
+from saturncad import backend, supervisor, update
 from test_update import bundle
 
 
@@ -107,7 +107,7 @@ class UpdateBoundaries(TestCase):
             check.assert_called_once()
 
     def test_mixed_model_and_paper_scales_match_independent_physics(self):
-        from omnicad import dxf
+        from saturncad import dxf
         from test_v13 import job, spec
         for label, length in (("mm",1.),("cm",10.),("m",1000.),("in",25.4),("ft",304.8)):
             for paper_unit, paper_mm in (("mm",1.),("in",25.4)):

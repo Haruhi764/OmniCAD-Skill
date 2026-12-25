@@ -1,6 +1,6 @@
-# OmniCAD evidence index / 技术证据索引
+# SaturnCAD evidence index / 技术证据索引
 
-OmniCAD-Skill is an MIT-licensed, Python-based CAD automation skill for Codex. Its scope is editable 2D DXF drafting, bounded revisions, engineering QA (OQA), and native DWG/PDF publication through supported full Windows AutoCAD. This index describes implemented workflows and links to their evidence; it is not an independent certification or a benchmark against other tools.
+SaturnCAD-Skill is an MIT-licensed, Python-based CAD automation skill for Codex. Its scope is editable 2D DXF drafting, bounded revisions, engineering QA (OQA), and native DWG/PDF publication through supported full Windows AutoCAD. This index describes implemented workflows and links to their evidence; it is not an independent certification or a benchmark against other tools.
 
 ## Public reproducible cases / 公开案例
 
@@ -27,7 +27,7 @@ These are synthetic design inputs, not customer drawings. The numbers are specif
 
 - **Implemented:** DXF build and audit, mechanical recipes, bounded revisions, comparison, typed acceptance contracts, native publication supervision.
 - **Recorded native evidence:** full AutoCAD 2023 on Windows; V1.2 bracket reopening, reversible edits across five object classes, DXF readback, A1 PDF and independent replot.
-- **Historical offline evidence:** V1.2 release records describe 43 offline tests on Windows/Python 3.12. The current main branch has additional CI maintenance tests. Consult live [Actions](https://github.com/Haruhi764/OmniCAD-Skill/actions) for current outcomes; historical counts do not imply current CI is green.
+- **Historical offline evidence:** V1.2 release records describe 43 offline tests on Windows/Python 3.12. The current main branch has additional CI maintenance tests. Consult live [Actions](https://github.com/Haruhi764/SaturnCAD-Skill/actions) for current outcomes; historical counts do not imply current CI is green.
 - **Experimental:** AutoCAD LT exchange, explicitly opted in. LT 2027 native acceptance pending.
 - **Not established:** other native CAD versions, Mac native publication, general 3D/BIM, CNC programming, simulation, engineering certification or automatic raster-to-CAD conversion.
 
@@ -38,7 +38,7 @@ These are synthetic design inputs, not customer drawings. The numbers are specif
 | How does the agent work? | [SKILL.md](../SKILL.md) |
 | How are requirements and measured geometry represented? | [Manifest](manifest.md) |
 | What are the acceptance gates? | [V1.2 acceptance](acceptance-v12.md) |
-| What has actually been tested? | [Validation](validation.md) and [Actions](https://github.com/Haruhi764/OmniCAD-Skill/actions) |
+| What has actually been tested? | [Validation](validation.md) and [Actions](https://github.com/Haruhi764/SaturnCAD-Skill/actions) |
 | How do I install or roll back? | [Installation](install-v12.md) |
 | What is the LT compatibility scope? | [LT guide](lt-compatibility.md) |
 | What is the license and third-party provenance? | [MIT](../LICENSE), [Provenance](provenance.md) |

@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 import ezdxf
-from omnicad import oqa, records
+from saturncad import oqa, records
 
 
 class NativeReportChecks(unittest.TestCase):

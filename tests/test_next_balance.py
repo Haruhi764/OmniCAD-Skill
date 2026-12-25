@@ -7,7 +7,7 @@ import unittest
 
 import ezdxf
 
-from omnicad import dxf, draft_layout, records, units
+from saturncad import dxf, draft_layout, records, units
 from examples.engineering.alignment import compare, _sample_rail, clamp_rail
 from unittest.mock import patch
 from ezdxf.fonts import fonts

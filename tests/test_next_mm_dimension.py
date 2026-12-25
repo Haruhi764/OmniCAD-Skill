@@ -6,7 +6,7 @@ import sys
 import unittest
 from unittest.mock import Mock, patch
 
-from omnicad import backend
+from saturncad import backend
 
 
 class LinearProbe:

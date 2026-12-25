@@ -91,7 +91,7 @@ def validate(data):
         raise InvalidJob("Layer names must be distinct irrespective of case")
     for name, details in layers.items():
         nonempty(name, "layer name")
-        if name.casefold() in {"0", "defpoints", "_omnicad_viewport", "_omnicad_frame"}:
+        if name.casefold() in {"0", "defpoints", "_saturncad_viewport", "_saturncad_frame"}:
             raise InvalidJob(f"Reserved layer {name}")
         color = details.get("color", 7)
         if type(color) is not int or not 1 <= color <= 255:

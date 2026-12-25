@@ -1,4 +1,4 @@
-"""Bounded, review-only single-viewport proposals from an explicit OmniCAD job."""
+"""Bounded, review-only single-viewport proposals from an explicit SaturnCAD job."""
 from collections import Counter, defaultdict
 from copy import deepcopy
 from math import isclose, isfinite
@@ -331,7 +331,7 @@ def _verify(job, row, clearance, text_limit):
     all_ink = projected["ink_bounds_mm"]
     decorations = [e for e in page if e.dxftype() != "VIEWPORT"]
     if decorations:
-        border = doc.layers.get("_OMNICAD_FRAME").dxf.lineweight / 200
+        border = doc.layers.get("_SATURNCAD_FRAME").dxf.lineweight / 200
         a, b, c, d = _box(decorations, paper_mm)
         all_ink = _union(all_ink, [a-border, b-border, c+border, d+border])
     a, b, c, d = all_ink
@@ -386,7 +386,7 @@ def propose_sheets(job, *, families=("ISO", "ANSI", "ARCH"), papers=None, scales
     sheet is allowed. Only the proposed sheet field is returned per candidate.
     """
     if not isinstance(job, dict):
-        raise ValueError("Expected an OmniCAD manifest")
+        raise ValueError("Expected an SaturnCAD manifest")
     report = {"state": "not_applicable", "candidates": [], "review_required": True,
               "drawing_accepted": False, "sources": dict(SOURCES), "paper_source": "media"}
     if (mode != "design" or job.get("mode", "design") != "design"

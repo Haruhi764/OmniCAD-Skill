@@ -117,7 +117,10 @@ def box_corners(bounds):
 
 
 def _paper(doc, job, findings):
-    from .dxf import FONT_STYLE, LAYOUT, plotsize
+    from .dxf import drawing_app, plotsize
+    prefix = drawing_app(doc)
+    layout_name = prefix + "_SHEET"
+    frame_layer = "_" + prefix.casefold() + "_frame"
     sheet = job.get("sheet")
     config = job["drafting"]
     if not sheet:
@@ -127,18 +130,18 @@ def _paper(doc, job, findings):
     paper = config.get("paper")
     if paper and any(abs(a-b) > tol for a,b in zip(sorted(omnigb.PAPER_MM[paper]),sorted(sheet["size_mm"]))):
         _issue(findings,"declared_paper_size","A",paper=paper, actual=sheet["size_mm"])
-    if LAYOUT not in doc.layout_names():
+    if layout_name not in doc.layout_names():
         return
     if not sheet.get("include_title_block",True):
-        page = doc.layouts.get(LAYOUT)
-        if any(e.dxf.layer.casefold() == "_omnicad_frame" for e in page.query("TEXT LINE")):
+        page = doc.layouts.get(layout_name)
+        if any(e.dxf.layer.casefold() == frame_layer for e in page.query("TEXT LINE")):
             _issue(findings,"unexpected_title_block","A")
         return
     left,bottom,right,top = plotsize(sheet)
     mm = units.paper_mm_per_unit(sheet)
     title_cell = (Vec2(right-160,bottom),Vec2(right,bottom+38))
-    frame_layer = "_omnicad_frame"
-    page = doc.layouts.get(LAYOUT)
+    frame_layer = "_saturncad_frame"
+    page = doc.layouts.get(layout_name)
     frame = [e for e in page.query("LWPOLYLINE") if e.dxf.layer.casefold() == frame_layer]
     corners = [Vec2(right-160,bottom),Vec2(right,bottom),Vec2(right,bottom+38),Vec2(right-160,bottom+38)]
     if (len(frame) != 1+int(sheet.get("include_frame",True)) or not frame[-1].closed or len(frame[-1]) != 4
@@ -156,7 +159,7 @@ def _paper(doc, job, findings):
             _issue(findings,"title_font_review","C",handle=title.dxf.handle,**problem)
         elif not box or not layout.inside(tuple(p*mm for p in box),title_cell,tol):
             _issue(findings,"title_block_text_outside","A",handle=title.dxf.handle)
-        if title.dxf.style != FONT_STYLE:
+        if title.dxf.style != prefix + "_TEXT":
             _issue(findings,"title_text_style","B",handle=title.dxf.handle)
 
 

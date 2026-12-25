@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from omnicad import dimensions, dxf, records, reflow
+from saturncad import dimensions, dxf, records, reflow
 from test_next_dim_reflow import work, round_trip, fingerprint
 
 

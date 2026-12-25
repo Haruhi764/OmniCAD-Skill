@@ -13,10 +13,12 @@ from .leader_tokens import generated_color_errors
 from .manifest import validate
 from . import annotations, dimensions, omnigb, primitives, units
 
-APPID="OMNICAD"
-LAYOUT="OMNICAD_SHEET"
-VIEW_LAYER="_OMNICAD_VIEWPORT"
-FONT_STYLE="OMNICAD_TEXT"
+# Legacy files keep their original XDATA and table names. Never rewrite the source.
+LEGACY_APPID = "OMNICAD"
+APPID="SATURNCAD"
+LAYOUT="SATURNCAD_SHEET"
+VIEW_LAYER="_SATURNCAD_VIEWPORT"
+FONT_STYLE="SATURNCAD_TEXT"
 TYPE_NAMES={"line":"LINE", "circle":"CIRCLE", "arc":"ARC", "polyline":"LWPOLYLINE",
             "text":"TEXT"} | dict.fromkeys(omnigb.DIMENSIONS, "DIMENSION") | annotations.TYPES | primitives.TYPES
 
@@ -92,17 +94,17 @@ def build(job):
         paper = lambda p: tuple(n/mm for n in p)
         layout.page_setup(size=paper(sheet["size_mm"]),margins=(0,0,0,0),
                           units="inch" if mm != 1 else "mm",device="DWG To PDF.pc3")
-        d.layers.new("_OMNICAD_FRAME",dxfattribs={"color":7,"lineweight":35})
+        d.layers.new("_SATURNCAD_FRAME",dxfattribs={"color":7,"lineweight":35})
         d.layers.new(VIEW_LAYER,dxfattribs={"plot":0})
         d.layers.get(VIEW_LAYER).off()
         left,bottom,right,top=plotsize(sheet)
         if sheet.get("include_frame",True):
-            rectangle(layout,paper((left,bottom,right,top)),"_OMNICAD_FRAME")
+            rectangle(layout,paper((left,bottom,right,top)),"_SATURNCAD_FRAME")
         if sheet.get("include_title_block",True):
-            rectangle(layout,paper((right-160,bottom,right,bottom+38)),"_OMNICAD_FRAME")
-            layout.add_line(paper((right-160,bottom+15)),paper((right,bottom+15)),dxfattribs={"layer":"_OMNICAD_FRAME"})
+            rectangle(layout,paper((right-160,bottom,right,bottom+38)),"_SATURNCAD_FRAME")
+            layout.add_line(paper((right-160,bottom+15)),paper((right,bottom+15)),dxfattribs={"layer":"_SATURNCAD_FRAME"})
             for s,y,h in [(job["title"],bottom+24,4), (f'{job["drawing_id"]}   1:{sheet["scale_denominator"]:g}',bottom+6,3)]:
-                layout.add_text(s,dxfattribs={"insert":paper((right-155,y)),"height":h/mm,"style":FONT_STYLE,"layer":"_OMNICAD_FRAME"})
+                layout.add_text(s,dxfattribs={"insert":paper((right-155,y)),"height":h/mm,"style":FONT_STYLE,"layer":"_SATURNCAD_FRAME"})
         center,size=sheet_geometry(sheet)
         layout.add_viewport(center=paper(center),size=paper(size),view_center_point=sheet["view_center"],
                             view_height=size[1]*units.viewport_scale(job),
@@ -118,14 +120,23 @@ def save_new(doc,path):
         write_preserving_mtext(doc,stream)
 
 
+def drawing_app(doc):
+    if doc is not None and LEGACY_APPID in doc.appids:
+        if APPID in doc.appids:
+            raise ValueError("Mixed drawing ID namespaces")
+        return LEGACY_APPID
+    return APPID
+
+
 def indexed(space):
     ids={}
+    app = drawing_app(space.doc)
     for e in space:
-        if not e.has_xdata(APPID):
+        if not e.has_xdata(app):
             continue
-        tags=e.get_xdata(APPID)
+        tags=e.get_xdata(app)
         if len(tags)!=1 or tags[0].code!=1000 or tags[0].value in ids:
-            raise ValueError("Malformed or duplicate OMNICAD entity ID")
+            raise ValueError("Malformed or duplicate SATURNCAD entity ID")
         ids[tags[0].value]=e
     return ids
 
@@ -135,6 +146,7 @@ def _unscaled_text(e):
 
 
 def compare(spec, entity, tol, *, dimfactor=1., unit_mm=1., paper_scale=1., job=None):
+    text_style = drawing_app(entity.doc) + "_TEXT"
     def close(actual, expected):
         if isinstance(expected,(list,tuple)):
             values = tuple(actual)
@@ -164,7 +176,7 @@ def compare(spec, entity, tol, *, dimfactor=1., unit_mm=1., paper_scale=1., job=
     if kind in annotations.TYPES:
         return annotations.compare(spec, entity, close, unit_mm=unit_mm)
     if kind in primitives.TYPES:
-        issues = primitives.compare(spec, entity, close, unit_mm=unit_mm, text_style=FONT_STYLE,
+        issues = primitives.compare(spec, entity, close, unit_mm=unit_mm, text_style=text_style,
                                     paper_scale=paper_scale)
         if kind == "mleader":
             issues.extend(generated_color_errors(entity))
@@ -184,7 +196,7 @@ def compare(spec, entity, tol, *, dimfactor=1., unit_mm=1., paper_scale=1., job=
     bad=[key for attr,key in attrs if not close(entity.dxf.get(attr),spec[key])]
     if kind=="text":
         align, position, _ = entity.get_placement()
-        if (entity.dxf.text!=spec["text"] or entity.dxf.style!=FONT_STYLE or not close(position,spec["insert"])
+        if (entity.dxf.text!=spec["text"] or entity.dxf.style!=text_style or not close(position,spec["insert"])
                 or not _unscaled_text(entity) or align!=primitives.ALIGN[spec.get("align","LEFT")]
                 or abs((entity.dxf.rotation-spec.get("rotation",0)+180)%360-180)>1e-6
                 or abs(entity.dxf.oblique-spec.get("oblique",0))>1e-6):
@@ -296,13 +308,18 @@ def _rectangle_matches(frame,corners,mm,tol):
 
 
 def check_sheet(doc, job):
+    prefix = drawing_app(doc)
+    layout_name = prefix + "_SHEET"
+    view_layer = "_" + prefix + "_VIEWPORT"
+    frame_layer = "_" + prefix.casefold() + "_frame"
+    text_style = prefix + "_TEXT"
     sheet=job.get("sheet")
     if not sheet:
         return []
-    if LAYOUT not in doc.layout_names():
+    if layout_name not in doc.layout_names():
         return ["missing layout"]
-    p=doc.layouts.get(LAYOUT)
-    frame=[e for e in p.query("LWPOLYLINE") if e.dxf.layer.casefold()=="_omnicad_frame"]
+    p=doc.layouts.get(layout_name)
+    frame=[e for e in p.query("LWPOLYLINE") if e.dxf.layer.casefold()==frame_layer]
     mm = units.paper_mm_per_unit(sheet)
     tol_paper = job.get("tolerance_mm",.01)
     result=[]
@@ -325,12 +342,12 @@ def check_sheet(doc, job):
             result.append("title frame")
     drawn=[e for e in p if e.dxftype()!="VIEWPORT"]
     if (len(drawn)!=len(frame)+3*int(expected_title)
-            or any(e.dxf.layer.casefold()!="_omnicad_frame" or not print_contract.decoration(e,tol_paper/mm) for e in drawn)):
+            or any(e.dxf.layer.casefold()!=frame_layer or not print_contract.decoration(e,tol_paper/mm) for e in drawn)):
         result.append("unexpected or hidden paper entities")
     if expected_title:
         texts=sorted(p.query("TEXT"), key=lambda e:e.dxf.insert.y)
         targets=[(f'{job["drawing_id"]}   1:{sheet["scale_denominator"]:g}',b+6,3),(job["title"],b+24,4)]
-        if len(texts)!=2 or any(e.dxf.text!=s or e.dxf.style!=FONT_STYLE
+        if len(texts)!=2 or any(e.dxf.text!=s or e.dxf.style!=text_style
                                 or abs(e.dxf.height*mm-h)>tol_paper
                                 or (Vec2(e.dxf.insert)*mm).distance(Vec2(r-155,y))>tol_paper
                                 or not _unscaled_text(e) or e.dxf.halign or e.dxf.valign or abs(e.dxf.oblique)>1e-6
@@ -341,13 +358,13 @@ def check_sheet(doc, job):
                 max((Vec2(u)*mm).distance(Vec2(r-160,b+15)),(Vec2(v)*mm).distance(Vec2(r,b+15)))<=tol_paper
                 for u,v in ((dividers[0].dxf.start,dividers[0].dxf.end),(dividers[0].dxf.end,dividers[0].dxf.start)))):
             result.append("title separator")
-    if (any(e.dxf.id!=1 and e.dxf.layer!=VIEW_LAYER for e in p.query("VIEWPORT"))
+    if (any(e.dxf.id!=1 and e.dxf.layer!=view_layer for e in p.query("VIEWPORT"))
             or p.dxf.plot_type!=5 or p.dxf.plot_rotation!=0
             or abs(p.dxf.plot_origin_x_offset)>tol_paper or abs(p.dxf.plot_origin_y_offset)>tol_paper
             or p.dxf.scale_numerator<=0 or p.dxf.scale_denominator<=0
             or not math.isclose(p.dxf.scale_numerator,p.dxf.scale_denominator,rel_tol=1e-10)):
         result.append("unexpected viewport or plot setup")
-    views=[e for e in p.query("VIEWPORT") if e.dxf.layer==VIEW_LAYER]
+    views=[e for e in p.query("VIEWPORT") if e.dxf.layer==view_layer]
     if len(views)!=1:
         return result+["missing or duplicate model viewport"]
     v=views[0]
@@ -358,7 +375,7 @@ def check_sheet(doc, job):
             abs(v.dxf.view_height-v.dxf.height*mm*units.viewport_scale(job)))
     tol=units.model_tolerance(job)
     if (max(checks[:2])>tol_paper or max(checks[2:])>tol
-            or VIEW_LAYER not in doc.layers or doc.layers.get(VIEW_LAYER).dxf.plot
+            or view_layer not in doc.layers or doc.layers.get(view_layer).dxf.plot
             or v.dxf.status<=0 or not v.dxf.flags&16384 or v.dxf.flags&print_contract.UNSUPPORTED_VIEW
             or abs(v.dxf.view_twist_angle)>1e-8 or v.dxf.view_target_point.magnitude>tol
             or math.dist(v.dxf.view_direction_vector,(0,0,1))>1e-9
@@ -398,6 +415,9 @@ def audit(doc,job):
     from .formal import internal_notes
 
     validate(job)
+    prefix = drawing_app(doc)
+    text_style = prefix + "_TEXT"
+    frame_layer = "_" + prefix + "_FRAME"
     tol=units.model_tolerance(job)
     m=doc.modelspace()
     check=doc.audit()
@@ -424,18 +444,18 @@ def audit(doc,job):
             layer_errors.append(name)
     if "sheet" in job:
         used_patterns.add("CONTINUOUS")
-        frame=doc.layers.get("_OMNICAD_FRAME") if "_OMNICAD_FRAME" in doc.layers else None
+        frame=doc.layers.get(frame_layer) if frame_layer in doc.layers else None
         if (frame is None or not frame.dxf.plot or frame.dxf.flags&5 or frame.dxf.color!=7
                 or frame.rgb is not None or frame.transparency or frame.dxf.lineweight!=35
                 or frame.dxf.linetype.upper()!="CONTINUOUS"):
-            layer_errors.append("_OMNICAD_FRAME")
+            layer_errors.append(frame_layer)
     changed=[name for name in sorted(used_patterns) if not print_contract.matches_pattern(doc,name,mm)]
     if changed:
         issues["$pattern"]=changed
-    if FONT_STYLE not in doc.styles or doc.styles.get(FONT_STYLE).dxf.font.casefold()!=job.get("font","Arial.ttf").casefold():
+    if text_style not in doc.styles or doc.styles.get(text_style).dxf.font.casefold()!=job.get("font","Arial.ttf").casefold():
         issues.setdefault("$text_style",[]).append("font substitution")
     else:
-        style=doc.styles.get(FONT_STYLE).dxf
+        style=doc.styles.get(text_style).dxf
         if (style.generation_flags or not math.isclose(style.width,1.,rel_tol=1e-10)
                 or abs(style.oblique)>1e-8 or style.height or style.bigfont):
             issues.setdefault("$text_style",[]).append("changed glyph transform or alternate font")

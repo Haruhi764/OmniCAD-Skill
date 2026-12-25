@@ -4,24 +4,19 @@
 
 Verify the wheel against the release SHA-256 list. For the installation ZIP, open a terminal in the extracted project folder. Install it in a new Python 3.10+ environment. Keep the previous Skill directory and environment available for rollback. The release uses the same native safety circuit as RC4.
 
-```powershell
-python -m venv .venv-omnicad-v13
-$releasePython = ".\.venv-omnicad-v13\Scripts\python.exe"
-$releaseWheel = ".\packages\omnicad_skill-1.3.0-py3-none-any.whl"
-& $releasePython -m pip install "$releaseWheel[intake,autocad]"
-& $releasePython -m pip check
-& $releasePython -m omnicad doctor --workspace .
-```
+[当前源码安装](engineering-preview.md) · [历史 1.3.0 包安装命令](https://github.com/Haruhi764/SaturnCAD-Skill/blob/v1.3.0/references/drafting-v13.md)。历史包请按对应标签的命令运行。
 
 离线 DXF 可省略 `autocad` extra。原生 DWG 和 AutoCAD PDF 需 Windows 可访问的完整版 AutoCAD。AutoCAD LT 不进入 COM 路径。回滚时将 Agent 指回原 Skill 目录，使用此前的解释器和安装包。额外的安装、权限和版本冲突处理见[安装指南](install-v12.md)。
 
-独立下载 wheel 时，将 `$releaseWheel` 指向下载文件。Linux 的离线安装可使用 `python -m pip install './packages/omnicad_skill-1.3.0-py3-none-any.whl[intake]'`。能力证据及已知限制见 [OmniGB 审计与兼容性](omnigb-rc1-audit.md)。
+历史包的 wheel 与解释器须配套使用。
+
+能力证据及已知限制见 [OmniGB 审计与兼容性](omnigb-rc1-audit.md)。
 
 ## 环境与复核范围 / Environment and review scope
 
 原生 DWG 保存与 CAD 打印已在 Windows 完整版 AutoCAD 2023 实测。AutoCAD 2024、2027及多版本同机待对应版本实机验证。LT 的交换流程为实验性，原生 COM 路径限完整版。Windows/Linux 测试覆盖 Python 3.10–3.14。macOS 的 Python 离线使用及第三方 Agent 联调待实测。
 
-如果 Agent 无法读取本地 Skill 或调用 CLI，请在同一解释器中运行 `python -m pip show omnicad-skill` 与 `python -m omnicad doctor --workspace .`。把 Skill 放在该 Agent 可读的目录，并在其可访问的环境中标准安装 wheel。云端沙箱需挂载或上传所需文件，Windows COM 任务需在可访问完整版 AutoCAD 的本机进程执行。
+如果 Agent 无法读取本地 Skill 或调用 CLI，请在同一解释器中运行 `python -m pip show saturncad-skill` 与 `python -m saturncad doctor --workspace .`。把 Skill 放在该 Agent 可读的目录，并在其可访问的环境中标准安装 wheel。云端沙箱需挂载或上传所需文件，Windows COM 任务需在可访问完整版 AutoCAD 的本机进程执行。
 
 If a macOS or cloud agent cannot find the Skill or CLI, confirm that the workspace can read the Skill directory and that the same Python environment can import the installed wheel. Use the commands above to check the environment. Cloud sessions need an explicit file upload or mount. Native COM executes on a Windows host with full AutoCAD.
 
@@ -52,10 +47,10 @@ Select the profile only for jobs whose discipline and applicable standards are k
 The names above are example entity IDs. A chain lists collinear segments in witness order. Use `total` for its overall reference dimension. Baseline dimensions can share a witness and use independent lanes. The layout step moves only reviewed dimension bases and optionally specified open `leaders`. Leader endpoints remain fixed.
 
 ```text
-python -m omnicad draft-layout review.json positioned.json --report layout-evidence.json
-python -m omnicad build positioned.json drawing.dxf
-python -m omnicad publish positioned.json drawing.dxf native-output --year 2023 --verify-native
-python -m omnicad oqa native-output/readback.dxf --job positioned.json --mode full --publication native-output/report.json
+python -m saturncad draft-layout review.json positioned.json --report layout-evidence.json
+python -m saturncad build positioned.json drawing.dxf
+python -m saturncad publish positioned.json drawing.dxf native-output --year 2023 --verify-native
+python -m saturncad oqa native-output/readback.dxf --job positioned.json --mode full --publication native-output/report.json
 ```
 
 Select `font` using the actual font file name on the drafting and plotting machines. The planner checks the glyph map and uses font measurements where the font is available. Missing fonts or glyphs require review. It keeps the input intact and writes the evidence report even if no safe lane is found. Use `build` directly for a reviewed fixed layout.
@@ -79,6 +74,6 @@ Grade A errors fail DXF preflight or readback audit. Grade B records spatial and
 
 ### OmniGB source and reuse
 
-The public OmniSolidWorks-Skill OmniGB Core was reviewed at `cdd501e8443f224ec460d21bae7c24cb91defac8`. V1.3.0 embeds its catalog and ISO paper data with its [MIT notice](../src/omnicad/OMNIGB_LICENSE.txt), and adapts the reviewed dimension-chain and lane concepts to DXF readback and paper-space geometry. SolidWorks-specific projection, BOM and balloon APIs remain in their original project. Only public catalog metadata is bundled. [Pinned upstream OmniGB code](https://github.com/Haruhi764/OmniSolidWorks-Skill/blob/cdd501e8443f224ec460d21bae7c24cb91defac8/scripts/omni_gb.py)
+The public OmniSolidWorks-Skill OmniGB Core was reviewed at `cdd501e8443f224ec460d21bae7c24cb91defac8`. V1.3.0 embeds its catalog and ISO paper data with its [MIT notice](../src/saturncad/OMNIGB_LICENSE.txt), and adapts the reviewed dimension-chain and lane concepts to DXF readback and paper-space geometry. SolidWorks-specific projection, BOM and balloon APIs remain in their original project. Only public catalog metadata is bundled. [Pinned upstream OmniGB code](https://github.com/Haruhi764/OmniSolidWorks-Skill/blob/cdd501e8443f224ec460d21bae7c24cb91defac8/scripts/omni_gb.py)
 
 See [verification scope and report binding](acceptance-v12.md) and [manifest v1/v2](manifest.md). Native host validation is recorded separately from offline tests.

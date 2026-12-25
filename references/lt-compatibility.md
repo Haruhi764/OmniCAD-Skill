@@ -26,7 +26,7 @@
 
 ## 给 LT 2027 用户的测试步骤 / LT 2027 testing
 
-下载 [Release](https://github.com/Haruhi764/OmniCAD-Skill/releases/tag/v1.2.0) 中的 `OmniCAD-AutoCAD-LT2027-Experimental-Test-Kit.zip`，解压后先读《开始使用.md》。独立测试器可与 V1.1 并行使用，并生成可回传的脱敏 `test-result.zip`。欢迎 LT 用户提交 [Issue](https://github.com/Haruhi764/OmniCAD-Skill/issues)，附软件版本、失败步骤和脱敏测试结果。
+下载 [Release](https://github.com/Haruhi764/SaturnCAD-Skill/releases/tag/v1.2.0) 中的 LT 2027 实验测试包，解压后先读《开始使用.md》。独立测试器可与 V1.1 并行使用，并生成可回传的脱敏 `test-result.zip`。欢迎 LT 用户提交 [Issue](https://github.com/Haruhi764/SaturnCAD-Skill/issues)，附软件版本、失败步骤和脱敏测试结果。
 
 Download the standalone Experimental kit from the release, extract it and follow the included instructions. The kit uses an isolated Python environment and guided native save, reopen and plot steps. Feedback from LT users is welcome via GitHub Issues.
 
@@ -38,9 +38,9 @@ Download the standalone Experimental kit from the release, extract it and follow
 python -m venv .venv-lt-test
 .\.venv-lt-test\Scripts\python.exe -m pip install ".[intake]"
 $python = ".\.venv-lt-test\Scripts\python.exe"
-& $python -m omnicad capabilities --product lt --year 2027
-& $python -m omnicad build examples/bracket.json lt-seed.dxf
-& $python -m omnicad publish examples/bracket.json lt-seed.dxf lt-exchange --product lt --year 2027 --backend exchange --experimental-lt
+& $python -m saturncad capabilities --product lt --year 2027
+& $python -m saturncad build examples/bracket.json lt-seed.dxf
+& $python -m saturncad publish examples/bracket.json lt-seed.dxf lt-exchange --product lt --year 2027 --backend exchange --experimental-lt
 ```
 
 最后一步退出码 2 表示需要后续原生操作，不是文件丢失。打开新建的 `lt-exchange/README.md`，在 LT 手动打开 `seed.dxf`。可通过 SCRIPT 依次执行 `inspect-session.scr` 和 `save-as-dwg.scr`。脚本检查实际 PROGRAM、文件名、专属目录标记及目标不存在；仅临时改变 FILEDIA，在正常及错误路径尝试恢复。若权限、版本或命令提示不匹配，停止脚本，用普通另存为完成，不关闭安全检查。
@@ -48,8 +48,8 @@ $python = ".\.venv-lt-test\Scripts\python.exe"
 手工保存为 `drawing.dwg`（2018 格式），重新打开，选择和可逆编辑对象（在额外副本验证），从 DWG 打印 PDF 为 `sheet.pdf`，导出另一份 `readback.dxf`。不覆盖 seed。随后：
 
 ```powershell
-& $python -m omnicad capabilities --product lt --year 2027 --probe-file lt-exchange/session.txt
-& $python -m omnicad verify-exchange lt-exchange
+& $python -m saturncad capabilities --product lt --year 2027 --probe-file lt-exchange/session.txt
+& $python -m saturncad verify-exchange lt-exchange
 ```
 
 若没有 session.txt，省略 --probe-file；提供真实 About 产品名/版本截图或文字。回传结构化输出、问题描述、命令历史、原生重开/修改和打印检查记录；先确认不包含客户文件、账号或授权信息。仅使用合成示例。验证工具检查返回文件、输入哈希、DWG 文件头、原生 DXF 的几何审计、PDF 结构与纸张，不证明 DWG 与该 DXF/PDF 的源关系或 LT 实机编辑性。真实设备/人工作业须补独立证据；成功也返回 2/awaiting_native_review，绝不能当作自动验收通过。

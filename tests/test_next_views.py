@@ -8,8 +8,8 @@ import ezdxf
 from ezdxf.lldxf import const
 from ezdxf.math import Vec2
 
-from omnicad import intent
-from omnicad.detail_views import inspect_views
+from saturncad import intent
+from saturncad.detail_views import inspect_views
 
 
 ROOT = Path(__file__).resolve().parents[1]

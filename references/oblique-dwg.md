@@ -13,8 +13,8 @@ In the tested 2023 Core Console, one insertion under the aligned subclass failed
 Supply the SHA-256 of the exact DXF, the integer INSUNITS, numeric drawing-space tolerance, an unsaved DIMTXT trial height different from the original, and 1–256 reviewed native dimensions in the active space. Each item requires an uppercase hex handle, expected geometric length in the dimension's own space, WCS direction in degrees modulo 180, and a maximum extension budget in those units. The base offset and extension beyond the line are projected onto the requested direction. Values approaching a parallel condition are rejected when over budget. Paper-space measurements require independent confirmation of viewport linkage and scale.
 
 ```text
-omnicad oblique-stage reviewed.dxf contract.json new-stage
-omnicad oblique-check reviewed.dxf contract.json new-stage --report new-evidence.json
+saturncad oblique-stage reviewed.dxf contract.json new-stage
+saturncad oblique-check reviewed.dxf contract.json new-stage --report new-evidence.json
 ```
 
 Between commands, the operator runs apply.scr on new-stage/input.dxf and reopen.scr on new-stage/candidate.dwg in separate isolated sessions. The latter intentionally changes the text height for proof.dxf only. Close without saving. Keep before.dxf, opened.dxf, proof.dxf and the execution logs. The tool checks measured directions at both witnesses, projected start and end offsets, numeric cache, scaling, line placement, expected height, layer inventory and stable hashes. Fixed-length, angular, suppressed, rounded, alternate and tolerance presentations are outside this narrow transfer. A changed inventory, detached stroke or ambiguous witness blocks the result.

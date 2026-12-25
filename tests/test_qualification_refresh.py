@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 
 import ezdxf
 
-from omnicad import backend, dxf, records
+from saturncad import backend, dxf, records
 from test_next_dim_reflow import work
 from test_next_mm_dimension import LinearProbe
 

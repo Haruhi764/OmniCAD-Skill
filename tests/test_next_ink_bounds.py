@@ -12,7 +12,7 @@ from fontTools.pens.pointInsidePen import PointInsidePen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-from omnicad.ink_bounds import inspect_ink
+from saturncad.ink_bounds import inspect_ink
 
 
 def fixture_face():

@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "omnicad-skill"
+name = "saturncad-skill"
 version = "1.5.0"
 description = "Evidence-driven CAD drafting and revision tools for Codex"
 readme = "README_EN.md"
@@ -17,10 +17,10 @@ intake = ["pypdf>=5,<7", "Pillow>=10"]
 autocad = ["pywin32>=306; platform_system == 'Windows'"]
 
 [project.scripts]
-omnicad = "omnicad.cli:main"
+saturncad = "saturncad.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-omnicad = ["omni_gb_standards.json", "OMNIGB_LICENSE.txt"]
+saturncad = ["omni_gb_standards.json", "OMNIGB_LICENSE.txt"]

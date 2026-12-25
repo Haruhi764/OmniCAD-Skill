@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import Mock
-from omnicad import backend
+from saturncad import backend
 
 class TextEditEvidence(unittest.TestCase):
     def fixture(self, ignore_move=False):
@@ -22,7 +22,7 @@ class TextEditEvidence(unittest.TestCase):
 
     def test_unmeasurable_text_uses_original_anchor_and_restores(self):
         harness,doc,e=self.fixture()
-        with harness.variants(), self.assertLogs("omnicad.backend",level="INFO") as evidence:
+        with harness.variants(), self.assertLogs("saturncad.backend",level="INFO") as evidence:
             result=backend.edit_samples(doc)
         self.assertIn("index=0 kind=AcDbText handle=380 layer=0",str(evidence.output))
         self.assertEqual(result,{"AcDbText":"380"})

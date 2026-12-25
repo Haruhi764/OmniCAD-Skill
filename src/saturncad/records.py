@@ -222,7 +222,7 @@ def revise(job,doc,drawing,changes,outdir):
     if source["sha256"] != fingerprint:
         raise ValueError("Source changed during revision")
     if not clean(audit(original, job)):
-        raise ValueError("Baseline failed preflight; revisions require a matching OmniCAD drawing")
+        raise ValueError("Baseline failed preflight; revisions require a matching SaturnCAD drawing")
     original_ids = indexed(original.modelspace())
     expected = deepcopy(job)
     specs = {s["id"]: s for s in expected["entities"]}

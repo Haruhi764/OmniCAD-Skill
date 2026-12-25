@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from omnicad import supervisor as sup
+from saturncad import supervisor as sup
 
 
 class ReviewBoundary(unittest.TestCase):

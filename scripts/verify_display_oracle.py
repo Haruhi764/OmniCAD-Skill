@@ -87,6 +87,7 @@ def records(raw):
 class Drawing:
     def __init__(self, raw):
         self.tables = defaultdict(dict)
+        self.appid = None
         self.blocks, self.model, self.views = {}, {}, []
         self.header = {}
         section, block = "", None
@@ -129,7 +130,10 @@ class Drawing:
             if section == "ENTITIES":
                 if r.one(330) == self.table("BLOCK_RECORD", "*Model_Space").one(5):
                     need(r.n(67, 0) == 0, "model owner mismatch")
-                    data = r.app("OMNICAD")
+                    ids = [v for c,v in r if c == 1001 and v in ("OMNICAD", "SATURNCAD")]
+                    need(len(ids) == 1 and self.appid in (None, ids[0]), "mixed or missing drawing ID")
+                    self.appid = ids[0]
+                    data = r.app(self.appid)
                     key = data.one(1000)
                     need(len(data) == 1 and key and key not in self.model, "ambiguous model ID " + key)
                     self.model[key] = r
@@ -270,7 +274,7 @@ class Audit:
         self.dims = result["dimensions"]
         self.unit, self.mm = UNITS[job["units"]]
         self.scale = number(job["sheet"]["scale_denominator"])
-        self.font = self.d.table("STYLE", "OMNICAD_TEXT")
+        self.font = self.d.table("STYLE", self.d.appid + "_TEXT")
 
     def check(self, key, code, ok, **detail):
         if not ok:
@@ -380,7 +384,7 @@ class Audit:
                 self.tips[key].append(pts[0])
         else:
             text, height = "".join(r.all(3))+r.one(1), r.n(40)
-            self.check(key, "text_style", r.one(7) == "OMNICAD_TEXT" and normal(r)
+            self.check(key, "text_style", r.one(7) == self.d.appid + "_TEXT" and normal(r)
                        and near(r.n(50, 0), s.get("rotation", 0)))
             if kind == "TEXT":
                 mode = r.n(72, 0), r.n(73, 0)
@@ -478,7 +482,7 @@ class Audit:
         h = n(140)
         declared = self.job.get("drafting", {}).get("style", {}).get("dimtxt")
         self.check(key, "cache_style", h > 0 and near(t.n(40), h)
-                   and t.one(7) == "OMNICAD_TEXT" and setting(340) == self.font.one(5)
+                   and t.one(7) == self.d.appid + "_TEXT" and setting(340) == self.font.one(5)
                    and (declared is None or near(h*self.mm/self.scale, declared)))
         whole = round(number(s["expected"]))
         display = f"{whole//12}'-{whole%12}\"" if inches else str(whole)

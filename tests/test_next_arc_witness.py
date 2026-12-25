@@ -5,8 +5,8 @@ import unittest
 
 import ezdxf
 
-from omnicad.inspection import inspect_drawing
-from omnicad.semantics import infer_features
+from saturncad.inspection import inspect_drawing
+from saturncad.semantics import infer_features
 
 
 class ArcWitness(unittest.TestCase):

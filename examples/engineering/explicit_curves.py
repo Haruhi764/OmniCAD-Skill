@@ -13,7 +13,7 @@ from math import dist, hypot, isfinite
 from pathlib import Path
 
 import ezdxf
-from omnicad import dxf, manifest, records, topology
+from saturncad import dxf, manifest, records, topology
 
 from .__main__ import empty_directory
 from .imperial import inspection_panel

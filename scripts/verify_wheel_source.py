@@ -61,7 +61,7 @@ def _metadata(package, prefix, project):
     parser.read_string(package.read(prefix+"entry_points.txt").decode("utf8"))
     _required(not parser.defaults() and parser.sections()==["console_scripts"]
               and dict(parser["console_scripts"])==project["scripts"],"Unexpected launch target")
-    _required(package.read(prefix+"top_level.txt").split()==[b"omnicad"],"Unexpected package root")
+    _required(package.read(prefix+"top_level.txt").split()==[b"saturncad"],"Unexpected package root")
     wheel=BytesParser().parsebytes(package.read(prefix+"WHEEL"))
     _required(wheel.get_all("Tag")==["py3-none-any"] and wheel.get_all("Root-Is-Purelib")==["true"]
               and wheel.get_all("Wheel-Version")==["1.0"],"Unexpected wheel tags")
@@ -70,11 +70,11 @@ def _metadata(package, prefix, project):
 def verify(wheel, root):
     sources = {
         item.relative_to(root/"src").as_posix(): item
-        for item in (root/"src"/"omnicad").rglob("*")
+        for item in (root/"src"/"saturncad").rglob("*")
         if item.is_file() and "__pycache__" not in item.parts and item.suffix != ".pyc"
     }
     project=tomllib.loads((root/"pyproject.toml").read_text(encoding="utf8"))["project"]
-    prefix="omnicad_skill-"+project["version"]+".dist-info/"
+    prefix="saturncad_skill-"+project["version"]+".dist-info/"
     info={prefix+s for s in ("METADATA","WHEEL","RECORD","entry_points.txt","top_level.txt")}
     with ZipFile(wheel) as package:
         names=set(package.namelist())
@@ -89,7 +89,7 @@ def verify(wheel, root):
                   ==(root/"LICENSE").read_bytes().replace(b"\r\n",b"\n"),"License differs")
         _record(package,prefix+"RECORD")
         _metadata(package,prefix,project)
-        contents = [name for name in package.namelist() if name.startswith("omnicad/")]
+        contents = [name for name in package.namelist() if name.startswith("saturncad/")]
         if set(contents) != sources.keys() or len(contents) != len(sources):
             raise ValueError("Wheel package manifest differs from the source directory")
         for name in contents:

@@ -10,9 +10,9 @@ from unittest.mock import Mock, patch
 
 import ezdxf
 
-from omnicad import native_oblique, native_worker, supervisor
-from omnicad.capabilities import VersionConflict
-from omnicad.records import digest
+from saturncad import native_oblique, native_worker, supervisor
+from saturncad.capabilities import VersionConflict
+from saturncad.records import digest
 
 
 class SupervisorTests(TestCase):
@@ -30,7 +30,7 @@ class SupervisorTests(TestCase):
         self.job = {"operation": "readback", "destination": str(self.out), "source": str(self.source)}
         self.runner = Mock(side_effect=self.readback)
         for name in ("require_registered_year", "subprocess.Popen"):
-            stub = patch("omnicad.supervisor." + name)
+            stub = patch("saturncad.supervisor." + name)
             instance = stub.start()
             if name == "subprocess.Popen":
                 self.spawn = instance

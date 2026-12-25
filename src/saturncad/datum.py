@@ -47,7 +47,7 @@ class _Report:
                        excluded_types=dict(self.excluded),
                        groups_omitted=self.counts["groups"] - len(self.groups),
                        checks_omitted=self.counts["matched"] - len(self.checks))
-        return dict(schema="omnicad.datum.v1", scope="modelspace_xy_linear", status=status,
+        return dict(schema="saturncad.datum.v1", scope="modelspace_xy_linear", status=status,
                     requires_review=True, approval_verified=False, source=source,
                     units=units, tolerance_mm=self.tol, summary=summary, findings=findings,
                     groups=self.groups, checks=self.checks)
@@ -255,7 +255,7 @@ def inspect_datums(doc, *, tolerance_mm, mm_per_unit=None, requirements=None) ->
         try:
             indexed = dxf.indexed(space)
         except (ValueError, DXFError, TypeError):
-            report.emit("ambiguous_omnicad_ids", "coverage")
+            report.emit("ambiguous_saturncad_ids", "coverage")
             indexed = None
     spans, types = _scan(space, scale, selectors, report)
     if not spans:

@@ -14,7 +14,7 @@
 
 ```python
 from pathlib import Path
-from omnicad import paper, reference_pdf
+from saturncad import paper, reference_pdf
 
 pdf = Path("sheet.pdf")
 job = {"units": "in", "sheet": {"paper_units": "in", "size_mm": [431.8, 279.4],
