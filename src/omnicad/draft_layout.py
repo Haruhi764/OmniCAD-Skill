@@ -5,10 +5,12 @@ import math
 
 from ezdxf import bbox, path
 from ezdxf.fonts import fonts
-from ezdxf.math import Vec2, is_point_in_polygon_2d
+from ezdxf.math import Vec2
 
 from . import dimensions, omnigb, units
 from .formal import drawing_text
+from .regions import Boundary, HatchRegion, curved
+from .planning import FixedInk, Option, solve
 
 
 TEXT_TYPES = {"TEXT", "MTEXT", "ATTRIB"}
@@ -86,62 +88,13 @@ def crosses(a, b, c, d, tol):
     return 0 < t < 1 and 0 < u < 1
 
 
-class HatchRegion:
-    """Projected material footprint. Pattern strokes never define obstacles."""
-    def __init__(self, entity, precision):
-        self.rings = []
-        for boundary in entity.paths.rendering_paths(entity.dxf.hatch_style):
-            loop = path.from_hatch_boundary_path(boundary, entity.ocs(), entity.dxf.elevation.z)
-            for subpath in loop.sub_paths():
-                ring = list(map(Vec2, subpath.flattening(precision, segments=8)))
-                if len(ring) < 3:
-                    raise ValueError(f"Degenerate hatch boundary on {entity.dxf.handle}")
-                if ring[-1] != ring[0]:
-                    ring.append(ring[0])
-                self.rings.append(ring)
-        self.edges = [(a,b) for ring in self.rings for a,b in zip(ring,ring[1:])]
-
-    def contains(self, point, tol):
-        depth = 0
-        for ring in self.rings:
-            side = is_point_in_polygon_2d(point, ring, tol)
-            if side == 0:
-                return False
-            depth += side > 0
-        return bool(depth % 2)
-
-    def hits(self, a, b, tol):
-        direction = b-a
-        if direction.magnitude <= tol:
-            return self.contains(a,tol)
-        # Split at vertex contacts too: a diagonal may enter and leave a
-        # polygon precisely through its vertices without a proper crossing.
-        cuts = [0.,1.]
-        for c,d in self.edges:
-            if crosses(a,b,c,d,tol):
-                return True
-            edge = d-c
-            denom = direction.det(edge)
-            if denom:
-                t = (c-a).det(edge)/denom
-                u = (c-a).det(direction)/denom
-                if 0 < t < 1 and 0 <= u <= 1:
-                    cuts.append(t)
-        cuts.sort()
-        return any(self.contains(a+direction*((t+u)/2),tol)
-                   for t,u in zip(cuts,cuts[1:]) if (u-t)*direction.magnitude > tol)
-
-    def hits_box(self, box, tol):
-        a,b = box
-        corners = (a,Vec2(a.x,b.y),b,Vec2(b.x,a.y),a)
-        return (any(self.hits(c,d,tol) for c,d in zip(corners,corners[1:]))
-                or any(segment_hits_box(c,d,box,tol) for c,d in self.edges)
-                or self.contains((a+b)*.5,tol))
-
-
 def segments(entity, precision):
+    if entity.dxftype() == "LINE":
+        return [(Vec2(entity.dxf.start), Vec2(entity.dxf.end))]
     if entity.dxftype() == "HATCH":
         return HatchRegion(entity,precision).edges
+    if entity.dxftype() == "MULTILEADER":
+        return [edge for part in entity.virtual_entities() for edge in segments(part,precision)]
     if entity.dxftype() == "LEADER":
         points = list(map(Vec2,entity.vertices))
         return list(zip(points,points[1:]))
@@ -181,7 +134,23 @@ def stroke_collision(first, second, tol):
     if w is not None and v is not None and w.distance(v) <= tol:
         if abs((b-a).normalize().det((d-c).normalize())) < 1e-10:
             return False
-    return crosses(a,b,c,d,tol)
+    if not crosses(a,b,c,d,tol):
+        return False
+    if (w is None)!=(v is None):
+        # Adjacent dimensions terminate *on* a through extension. Projection
+        # into a rotated basis can move the endpoint a handful of ULPs inside.
+        # Limit this exception to a perpendicular, witnessed T joint. Keep
+        # visible crossings and even near-end interior hits as conflicts.
+        i,j,l,r,p=(a,b,c,d,v) if v is not None else (c,d,a,b,w)
+        witness_direction=(r-l).normalize()
+        epsilon=min(tol,16*max(math.ulp(x) for point in (i,j,l,r,p) for x in point))
+        angular=min(1e-5,1e-11+epsilon/min((j-i).magnitude,(r-l).magnitude))
+        if abs((j-i).normalize().dot(witness_direction))<=angular:
+            for endpoint in (i,j):
+                if (abs((endpoint-p).det(witness_direction))<=epsilon
+                        and abs((endpoint-l).det(witness_direction))<=epsilon):
+                    return False
+    return True
 
 
 def extension_hits_outline(stroke, edge, tol):
@@ -208,6 +177,14 @@ def obstacle_strokes(entity, parts, precision, tol):
     if entity.dxftype() == "DIMENSION" and entity.dimtype in (0,1):
         return dimension_strokes(entity,parts,tol)
     return [(a,b,None) for a,b in _line_parts(parts,precision)]
+
+
+def annotation_parts(entity):
+    if entity.dxftype() == "DIMENSION":
+        return dimension_graphics(entity)
+    if entity.dxftype() == "MULTILEADER":
+        return list(entity.virtual_entities())
+    return [entity]
 
 
 def dimension_graphics(entity):
@@ -255,8 +232,9 @@ def features(specs):
     return result
 
 
-def plan(job, doc):
+def plan(job, doc, *, balance_chains=False):
     """Move only opted-in annotation entities, returning a new explicit manifest."""
+    import ezdxf
     from .dxf import FONT_STYLE, indexed
 
     config = job["drafting"].get("layout", {})
@@ -273,19 +251,21 @@ def plan(job, doc):
     precision = max(tol, scale*.05)
     pitch = omnigb.style(job)["lane_pitch"]*scale
     max_lanes = config.get("max_lanes", 12)
-    obstacles, outlines, text_boxes, hatches = [], [], [], []
+    obstacles, text_boxes, hatches = [], [], []
+    targets = requested | leaders
+    stage_ids = {link[end] for link in job["drafting"].get("flow",[]) for end in ("from","to")}
     font_findings = []
     for key, entity in model_entities(model,entities):
-        if key in requested | leaders:
+        if key in targets:
             continue
-        parts = dimension_graphics(entity) if entity.dxftype() == "DIMENSION" else [entity]
-        if entity.dxftype() == "HATCH":
+        parts = annotation_parts(entity)
+        if entity.dxftype() == "HATCH" or (key in stage_ids and entity.dxftype()=="LWPOLYLINE" and entity.closed):
             hatches.append(HatchRegion(entity,precision))
+        elif curved(entity):
+            hatches.append(Boundary(entity,precision))
         else:
             strokes = obstacle_strokes(entity,parts,precision,tol)
-            obstacles.extend(strokes)
-            if entity.dxftype() != "DIMENSION":
-                outlines.extend(strokes)
+            obstacles.extend((s,entity.dxftype()!="DIMENSION") for s in strokes)
         for part in _label_parts(parts):
             problem = font_problem(doc, part)
             if problem:
@@ -298,79 +278,130 @@ def plan(job, doc):
         report["unplaced"].extend({"id": key, "reason": "annotation_font_unverified"} for key in sorted(requested | leaders))
         return result, report
 
-    for key in sorted(requested, key=lambda k: (original[k]["expected"], k)):
+    fixed = FixedInk(obstacles,text_boxes,hatches,tol)
+    # Originals are measured in place. Alternatives live only in an isolated
+    # renderer: deleting a DIMENSION alone leaks its anonymous geometry block.
+    scratch = None
+    renders = 0
+
+    def rendered(spec, base):
+        nonlocal scratch, renders
+        if scratch is None or renders % 64 == 0:
+            scratch = ezdxf.new("R2018")
+            scratch.styles.new(FONT_STYLE,dxfattribs={"font":job.get("font","Arial.ttf")})
+        renders += 1
+        return dimensions.draw(scratch.modelspace(),spec | {"base":list(base)},
+                               {"layer":spec["layer"]},job,FONT_STYLE)
+
+    cached={}
+    def dimension_at(key,base):
+        spec=original[key]
+        unchanged=base.distance(Vec2(spec["base"]))<=tol
+        if unchanged:
+            base=Vec2(spec["base"])
+        address=(key,base)
+        if balance_chains and address in cached:
+            return cached[address]
+        entity = entities[key] if unchanged else rendered(spec,base)
+        parts = dimension_graphics(entity)
+        label = bounds(_label_parts(parts))
+        extent = bounds(parts)
+        accepted=None
+        if label and extent and inside(extent,region,tol):
+            option = Option.make(list(base),dimension_strokes(entity,parts,tol),label)
+            if fixed.clear(option):
+                accepted=option
+        if balance_chains and len(cached)<8192:
+            cached[address]=accepted
+        return accepted
+
+    def lanes_for(key):
         spec = original[key]
-        problems = [problem for part in _label_parts(dimension_graphics(entities[key]))
-                    if (problem := font_problem(doc, part))]
-        if problems:
-            report["font_findings"].extend({"id": key, **problem} for problem in problems)
-            report["unplaced"].append({"id": key, "reason": "annotation_font_unverified"})
-            continue
         previous = Vec2(spec["base"])
         angle = omnigb.axis(spec)
-        normal = Vec2(-math.sin(angle), math.cos(angle))
-        a, b = Vec2(spec["start"]), Vec2(spec["end"])
-        low, high = sorted((a.dot(normal), b.dot(normal)))
-        lanes = [previous]
-        for lane in range(max_lanes):
-            offset = (lane+1)*pitch
-            lanes.extend((previous+normal*(target-previous.dot(normal))
-                          for target in (low-offset, high+offset)))
-        for base in sorted(lanes, key=lambda candidate: candidate.distance(previous)):
-            candidate = spec | {"base": list(base)}
-            entity = dimensions.draw(model, candidate, {"layer": spec["layer"]}, job, FONT_STYLE)
-            parts = dimension_graphics(entity)
-            label = bounds(_label_parts(parts))
-            strokes = dimension_strokes(entity,parts,tol)
-            all_bounds = bounds(parts)
-            model.delete_entity(entity)
-            if (not label or not all_bounds or not inside(all_bounds, region, tol)
-                    or any(overlaps(label, box, tol) or any(segment_hits_box(x,y,box,tol)
-                           for x,y,_ in strokes) for box in text_boxes)
-                    or any(segment_hits_box(c,d,label,tol) for c,d,_ in obstacles)
-                    or any(stroke_collision(s,o,tol) for s in strokes for o in obstacles)
-                    or any(extension_hits_outline(s,o,tol) for s in strokes if s[2] is not None for o in outlines)
-                    or any(h.hits_box(label,tol) or any(h.hits(x,y,tol) for x,y,_ in strokes)
-                           for h in hatches)):
+        normal = Vec2(-math.sin(angle),math.cos(angle))
+        a,b = Vec2(spec["start"]), Vec2(spec["end"])
+        # Project relative to the original base to avoid losing small offsets
+        # in survey coordinates.
+        low,high = sorted(((a-previous).dot(normal),(b-previous).dot(normal)))
+        offsets = {0.}
+        for lane in range(1,max_lanes+1):
+            offsets.update((low-lane*pitch,high+lane*pitch))
+        for offset in sorted(offsets,key=lambda v:(abs(v),v)):
+            if offset and abs(offset)<=tol:
                 continue
-            spec["base"] = list(base)
-            obstacles.extend(strokes)
-            text_boxes.append(label)
-            if base.distance(previous) > tol:
-                report["changes"].append({"id": key, "field": "base", "before": list(previous), "after": list(base)})
-            break
-        else:
-            report["unplaced"].append({"id": key, "reason": "no_clear_dimension_lane"})
+            if option := dimension_at(key,previous+normal*offset):
+                yield option
 
-    for key in sorted(leaders):
-        spec = original[key]
-        field = "points"
-        old = [list(p) for p in spec[field]]
-        a, b = Vec2(old[0]), Vec2(old[-1])
-        candidates = [old, [a, Vec2(a.x,b.y), b], [a, Vec2(b.x,a.y), b]]
-        for lane in range(1, max_lanes+1):
-            for offset in (lane*pitch, -lane*pitch):
+    def routes_for(key):
+        old = original[key]["points"]
+        a,b = Vec2(old[0]),Vec2(old[-1])
+        flow = any(key == link["connector"] for link in job["drafting"].get("flow", []))
+        candidates = [old,[a,Vec2(a.x,b.y),b],[a,Vec2(b.x,a.y),b]]
+        for lane in range(1,max_lanes+1):
+            for offset in (lane*pitch,-lane*pitch):
                 y = (a.y+b.y)/2+offset
                 x = (a.x+b.x)/2+offset
-                candidates.extend(([a, Vec2(a.x,y), Vec2(b.x,y), b],
-                                   [a, Vec2(x,a.y), Vec2(x,b.y), b]))
+                candidates.extend(([a,Vec2(a.x,y),Vec2(b.x,y),b],
+                                   [a,Vec2(x,a.y),Vec2(x,b.y),b]))
+                if flow:
+                    # Opposing ports cannot turn along a machine's perimeter.
+                    # Step off each face before crossing the intermediate lane.
+                    if abs(b.x-a.x) > 4*tol:
+                        step = min(pitch,abs(b.x-a.x)/4) * (1 if b.x>a.x else -1)
+                        s,t = a.x+step,b.x-step
+                        candidates.append([a,Vec2(s,a.y),Vec2(s,y),Vec2(t,y),Vec2(t,b.y),b])
+                    if abs(b.y-a.y) > 4*tol:
+                        step = min(pitch,abs(b.y-a.y)/4) * (1 if b.y>a.y else -1)
+                        s,t = a.y+step,b.y-step
+                        candidates.append([a,Vec2(a.x,s),Vec2(x,s),Vec2(x,t),Vec2(b.x,t),b])
+        seen = set()
         for points in candidates:
-            cads = list(map(Vec2, points))
+            cads = tuple(map(Vec2,points))
+            if cads in seen:
+                continue
+            seen.add(cads)
             edges = list(zip(cads,cads[1:]))
-            if any(c.distance(d) <= tol for c,d in edges) or not inside(bounds_points(cads),region,tol):
+            if any(c.distance(d)<=tol for c,d in edges) or not inside(bounds_points(cads),region,tol):
                 continue
-            if any(any(crosses(c,d,x,y,tol) for x,y,_ in obstacles) or
-                   any(h.hits(c,d,tol) for h in hatches) or
-                   any(segment_hits_box(c,d,box,tol) for box in text_boxes) for c,d in edges):
+            if any(crosses(c,d,x,y,tol) for i,(c,d) in enumerate(edges) for x,y in edges[i+2:]):
                 continue
-            obstacles.extend((c,d,None) for c,d in edges)
-            spec[field] = list(map(list,cads))
-            if spec[field] != old:
-                report["changes"].append({"id": key,"field":field,"before":old,"after":spec[field]})
-            break
-        else:
-            report["unplaced"].append({"id": key, "reason": "no_clear_leader_route"})
-    return result, report
+            option = Option.make(list(map(list,cads)),((c,d,None) for c,d in edges))
+            if fixed.clear(option):
+                yield option
+
+    for key in sorted(requested):
+        for part in _label_parts(dimension_graphics(entities[key])):
+            if problem := font_problem(doc,part):
+                report["font_findings"].append({"id":key,**problem})
+                report["unplaced"].append({"id":key,"reason":"annotation_font_unverified"})
+    if report["unplaced"]:
+        return result,report
+
+    order = sorted(requested,key=lambda k:(original[k]["expected"],k))+sorted(leaders)
+    streams = [lanes_for(k) if k in requested else routes_for(k) for k in order]
+    choices,failed,search = solve(streams,tol,budget=max(4096,len(order)*80))
+    report["search"] = dict(search,alternative_renders=renders)
+    if choices is None:
+        key = order[failed]
+        reason = ("search_budget" if search["reason"]=="search_budget" else
+                  "no_clear_dimension_lane" if key in requested else "no_clear_leader_route")
+        report["unplaced"].append({"id":key,"reason":reason})
+        report["withheld"] = order
+        return result,report
+    if balance_chains:
+        from .chain_layout import balance
+        choices,report["balance"]=balance(job["drafting"].get("chains",[]),order,original,choices,
+                lambda k: lanes_for(k) if k in requested else routes_for(k),dimension_at,
+                scale=scale,pitch=pitch,max_lanes=max_lanes,tol=tol)
+        report["search"]["alternative_renders"]=renders
+    for key,selected in zip(order,choices):
+        field = "base" if key in requested else "points"
+        before = original[key][field]
+        if selected.value!=before:
+            original[key][field] = selected.value
+            report["changes"].append({"id":key,"field":field,"before":before,"after":selected.value})
+    return result,report
 
 
 def bounds_points(points):

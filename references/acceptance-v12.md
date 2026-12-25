@@ -1,4 +1,4 @@
-# V1.2 验收标准
+# 分专业验收与独立复核
 
 `oqa --mode light|standard|full` 用于分级检查。需要明确专业类型及验收门槛时使用 `accept`。
 
@@ -13,6 +13,10 @@
 | architecture | walls, openings, axes, dimensions | 墙体端点/闭合，轴网，尺寸实测；门窗/墙界及尺度复核 |
 | food-process | equipment, flow, labels, sequence | 有向线段端点，逐项标签；工序名称匹配不是完整拓扑证明，必须核实节点映射及箭头 |
 | workshop-layout | walls, openings, axes, dimensions, equipment, routes, schedule | 边界、轴线、尺寸、物料路线及设备表文本；设备实际净距/卫生分区需专业复核 |
+
+## 复刻复核
+
+禁止由绘图 Agent 自行编写或签发 `visual_review.json` 解除 `visual: true` 阻断。即便审核表中含有姓名和文件摘要，`--review` 也仅作历史证据。`release_ready_by_manifest` 固定为 false。有本地源 PDF 时优先用 `omnicad pdf-compare` 生成红蓝叠图，分开使用配准控制点和独立核查点。逐项检查未匹配对象、方向、连接关系及打印效果，交由独立复核人判断。
 
 ## 合同格式
 
@@ -32,15 +36,7 @@
 
 ```
 omnicad accept model.dxf --domain civil --contract contract.json --job job.json --target dxf --report acceptance.json
-omnicad accept readback.dxf --domain mechanical --contract contract.json --job job.json --publication publication/report.json --review review.json --report acceptance.json
+omnicad accept readback.dxf --domain mechanical --contract contract.json --job job.json --publication publication/report.json --report acceptance.json
 ```
 
-审查文件仅在其 SHA256 与实际成果一致时采用：
-
-```json
-{"sha256":{"dxf":"...","dwg":"...","pdf":"..."},"checks":{"engineering_completeness":{"state":"passed","note":"独立人员核实的具体依据"},"visual_labels":{"state":"passed","note":"..."}, "layout_and_scale":{"state":"passed","note":"..."}, "pdf_visual_layout":{"state":"passed","note":"..."}}}
-```
-
-实际报告可包括 requirement:编号、dimension_display 等有人工需求的具名项；仅能解除被明确列为 unverified 的人工项，不能覆盖失败的几何、缺失文件/实机证据。对完整交付 `--target dwg-pdf`（默认）使用匹配原生出版记录，双次打印逐页比较。对交换包仅可报告返回文件审计，不能制造 AutoCAD 实测记录。
-
-自动证据来自拍照之外的几何/文件检查；AutoCAD 证据来自本地原生发布；人工证据记录来源与哈希。系统不是签字审查或标准验证替代品。普通关键字命中须评估真实来源，禁止自动删除必要署名；全量 DWG 自定义属性和复杂元数据尚需 CAD 环境人工核对。
+候选图纸的技术检查不能代替工程签认。保留原始输入、修订记录、交付文件摘要及未验证项目。按[独立授权流程](release-authority.md)在分离的审核环境中处理真实复核意见。未解决的硬性条件不能通过加分、修改 JSON 或重复运行解除。

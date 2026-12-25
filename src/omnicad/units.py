@@ -15,5 +15,9 @@ def dimension_factor(job):
     return MM[job["units"]] / MM[job.get("display_units", job["units"])]
 
 
+def paper_mm_per_unit(sheet):
+    return MM[sheet.get("paper_units","mm")]
+
+
 def viewport_scale(job):
     return job.get("sheet", {}).get("scale_denominator", 1) / MM[job["units"]]

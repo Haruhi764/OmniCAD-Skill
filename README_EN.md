@@ -18,6 +18,18 @@ OmniCAD is an open-source CAD automation skill for Codex, combining editable 2D 
 
 [Quick start](#quick-start) · [Drawing portfolio](#drawing-portfolio) · [Evidence-driven engineering](#evidence-driven-engineering) · [Scope and limitations](#-scope-and-limitations) · [Evidence index](references/evidence-index.md)
 
+## 1.5.0 · Dimension fidelity across edits and reopens
+
+In a mixed-unit AutoCAD 2023 test, a plate modelled in metres retained its 200 mm and 100 mm labels after editing, restoring, saving and reopening. A separate A-02 test compared all 12 rotated dimensions against a refresh-only control. Initial regeneration can still change text gaps. See [evidence and limits](references/engineering-compatibility.md).
+
+Both detail crops come from reopened DXF layouts. The same 16 spans retain all 32 witness coordinates and the 652 mm overall width. Adjacent tier changes drop from 15 to zero for this chain. That number describes one alignment property, not whole-drawing quality.
+
+![Dimension chain before and after a constrained layout pass](assets/engineering/chain.png)
+
+[Install 1.5.0](references/engineering-preview.md) · [Original fixtures](examples/engineering/README.md) · [Engineering scope](references/engineering-matrix.md) · [Architecture](references/engineering-architecture.md) · [A/B measurements](references/performance.md) · [Validation boundaries](references/engineering-compatibility.md)
+
+OmniCAD can reload a DXF to check whether linear dimensions regenerate in place with the intended readings. It also traces edit dependencies and checks multiple viewports and glyph outlines. Engineering approval remains independent.
+
 **V1.2.0** adds bounded native jobs, hash-verified checkpoints, acceptance profiles for five drawing disciplines, and page-by-page print comparison. See [installation and compatibility](references/install-v12.md).
 
 **V1.3.0 — Engineering Reliability & Intelligent Dimensioning Update** ships the OmniGB catalog and five drafting profiles. Plan selected dimensions and leaders around hatch regions and extension-line conflicts, then use OQA to check measurements, dimension chains, text, sheets, and process links. The release supports five model units, editable CAD entities, and vector PDF extraction and overlays. Engineering inputs, clause applicability, and sign-off require professional review. [Installation and drafting QA](references/drafting-v13.md)
@@ -55,6 +67,9 @@ A drawing can look right while its dimensions are wrong. OmniCAD verifies measur
 | **03 / Traceability & review** | Artifact hashes, visual evidence and unresolved engineering requirements. |
 
 **A hard failure cannot be offset by a high score. Missing required evidence remains pending.** Automated checks do not replace professional engineering review.
+
+`publish` produces candidate files. Formal delivery requires [operator-controlled approval](references/release-authority.md), with a pinned reviewer policy, exact artifact hashes and a single-use challenge. See the [third-round evidence and limits](references/engineering-evolution-round3.md).
+
 
 ### Designed to detect failure, not just produce output
 
@@ -107,30 +122,28 @@ The quantities illustrate task scale; **they are not benchmarked capacity limits
 
 Use a dedicated Python 3.10+ environment. Install the base package for DXF, add `intake` for PDF checks, and add `autocad` when using a licensed full Windows AutoCAD for native DWG and plotting. Run `python -m omnicad doctor --workspace .` before the first native job. See the [installation and diagnostics guide](references/install-v12.md).
 
-See the [V1.3.0 installation, workflow and compatibility guide](references/drafting-v13.md).
+See the [1.5.0 installation and rollback guide](references/engineering-preview.md).
 
 **Using Codex? Start here.**
 
-1. Download the [V1.3.0 installation ZIP](https://github.com/Haruhi764/OmniCAD-Skill/releases/tag/v1.3.0) and verify it against the release's `SHA256SUMS.txt`.
-2. Install the CLI in a separate Python 3.10+ environment as described in that guide.
-3. Enable the source folder containing [SKILL.md](SKILL.md) in a supported Codex skill directory. Keep only one active version.
+1. Download the [V1.5.0 installation ZIP](https://github.com/Haruhi764/OmniCAD-Skill/releases/tag/v1.5.0) and verify it against the release's `SHA256SUMS.txt`.
+2. Extract to a fresh directory. Follow the English section of `安装说明.md` to install the included wheel in a dedicated Python 3.10+ environment and run `doctor`.
+3. After checking the results, enable the `skill` folder containing [SKILL.md](SKILL.md) and its matching interpreter together. Keep the prior pair for rollback.
 
-[Download release](https://github.com/Haruhi764/OmniCAD-Skill/releases/tag/v1.3.0) · [Install / upgrade / rollback](references/drafting-v13.md) · [LT experimental guide](references/lt-compatibility.md)
+[Download release](https://github.com/Haruhi764/OmniCAD-Skill/releases/tag/v1.5.0) · [Install / upgrade / rollback](references/engineering-preview.md) · [LT experimental guide](references/lt-compatibility.md)
 
 <details>
 <summary><strong>Developer walkthrough — build, check and publish a reproducible drawing</strong></summary>
 
-Windows example, using Python 3.10+ and a separate virtual environment:
+From the extracted 1.5.0 source on Windows, use a separate Python 3.10+ environment. The final step requires a licensed, available native host and permission to run the job.
 
 ```bash
-git clone --branch v1.2.0 --depth 1 https://github.com/Haruhi764/OmniCAD-Skill.git
-cd OmniCAD-Skill
-py -3 -m venv .venv-v120
-.venv-v120/Scripts/python.exe -m pip install ".[intake,autocad]"
-.venv-v120/Scripts/python.exe -m omnicad mechanical examples/shaft-c.json job.json
-.venv-v120/Scripts/python.exe -m omnicad build job.json drawing.dxf
-.venv-v120/Scripts/python.exe -m omnicad oqa drawing.dxf --job job.json --domain mechanical --mode standard
-.venv-v120/Scripts/python.exe -m omnicad publish job.json drawing.dxf publication --verify-native
+py -3 -m venv .venv-omnicad
+.venv-omnicad/Scripts/python.exe -m pip install ".[intake,autocad]"
+.venv-omnicad/Scripts/python.exe -m omnicad mechanical examples/shaft-c.json job.json
+.venv-omnicad/Scripts/python.exe -m omnicad build job.json drawing.dxf
+.venv-omnicad/Scripts/python.exe -m omnicad oqa drawing.dxf --job job.json --domain mechanical --mode standard
+.venv-omnicad/Scripts/python.exe -m omnicad publish job.json drawing.dxf publication --verify-native
 ```
 
 </details>
@@ -139,10 +152,12 @@ The base package supports DXF without AutoCAD. PDF and image intake use the `int
 
 ## Compatibility at a glance
 
+See the [compatibility matrix](references/engineering-compatibility.md) for evidence and limitations.
+
 | Environment | Status |
 | --- | --- |
 | Python DXF workflow | Implemented; no AutoCAD required |
-| Full AutoCAD 2023 on Windows | Native publication tested |
+| Full AutoCAD 2023 on Windows | Native edit and restore checks on the A-02 elevation and mixed-unit plate. Drawing approval remains independent |
 | AutoCAD 2021 / other versions | Native verification pending |
 | AutoCAD LT | Experimental DXF exchange; native LT 2027 verification pending |
 | macOS | Native Windows COM route unavailable; local DXF workflow not independently verified |
@@ -207,3 +222,4 @@ Join the group for installation questions, bug reports, compatibility testing an
 | **OmniCAD** | **[OmniSolidWorks](https://github.com/Haruhi764/OmniSolidWorks-Skill)** |
 | 2D engineering drawings · Draft / Verify / Deliver | 3D mechanical design · Model / Assemble / Verify |
 
+The [update center](references/update-center.md) checks for releases. Use the installation ZIP or wheel for this version. Production-signed managed installation is unavailable.

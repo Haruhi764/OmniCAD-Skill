@@ -69,15 +69,20 @@ class Fixture(unittest.TestCase):
         self.job["requirements"][2].update(scope="undecided",decision="Owner to confirm section sheet")
         a=dxf.audit(self.doc,self.job)
         artifacts={"dxf":records.digest(self.source)}
-        r=records.trace(self.job,a,artifacts,{"Q02":{"sha256":artifacts,"note":"Reviewed"}})
-        self.assertEqual(r["blocking_requirements"],["Q03"])
+        r=records.trace(self.job,a,artifacts,{"Q02":{"sha256":artifacts,"note":"Reviewed",
+            "intent_sha256":records.specification_digest(self.job["requirements"][1]),
+            "reviewer":{"name":"Independent tester","role":"human","independent":True}}})
+        self.assertEqual(r["blocking_requirements"],["Q02","Q03"])
         self.assertFalse(r["release_ready_by_manifest"])
 
     def test_visual_attestation_expires_after_revision(self):
         a=dxf.audit(self.doc,self.job)
         old={"dxf":"old"}
-        self.assertFalse(records.trace(self.job,a,{"dxf":"new"},{"Q02":{"sha256":old,"note":"Reviewed"}})["release_ready_by_manifest"])
-        self.assertTrue(records.trace(self.job,a,old,{"Q02":{"sha256":old,"note":"Reviewed"}})["release_ready_by_manifest"])
+        receipt={"Q02":{"sha256":old,"note":"Reviewed",
+                        "intent_sha256":records.specification_digest(self.job["requirements"][1]),
+                        "reviewer":{"name":"Independent tester","role":"human","independent":True}}}
+        self.assertFalse(records.trace(self.job,a,{"dxf":"new"},receipt)["release_ready_by_manifest"])
+        self.assertFalse(records.trace(self.job,a,old,receipt)["release_ready_by_manifest"])
 
     def test_missing_delivery_format_blocks(self):
         self.job["required_formats"]=["dxf","dwg","pdf"]

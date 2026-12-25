@@ -1,0 +1,3 @@
+# Verification jobs only. The drawing package has no dependency on this file.
+packaging>=24
+tomli>=2; python_version < "3.11"

@@ -8,19 +8,11 @@ import ezdxf
 
 from . import dxf, records
 from .formal import drawing_text, internal_notes, pdf_metadata_notes
-from .paper import check_pdf, preview
+from .paper import check_pdf, preview, compare_reprints
 from .pdfquality import strict_reader
 
 
-DOMAINS = {
-    "general": (),
-    "architecture": ("walls", "openings", "axes", "dimensions"),
-    "civil": ("geometry", "elevations", "axes", "sections", "components"),
-    "mechanical": ("profile", "dimensions", "annotations", "sections"),
-    "food-process": ("equipment", "flow", "labels", "sequence"),
-    "workshop-layout": ("walls", "openings", "axes", "dimensions", "equipment", "routes", "schedule"),
-}
-MODES = {"light": 0, "lite": 0, "standard": 1, "full": 2, "advanced": 2, "auto": None}
+from .profiles import DOMAINS, MODES
 
 
 def choose_depth(mode, model_count, domain, job, contract, pdf, publication):
@@ -149,24 +141,40 @@ def _dimension_duplicates(doc):
 
 
 def verify_print(first, second, dpi=100):
-    from PIL import Image, ImageChops
-    from pypdf import PdfReader
+    """Compare physical extent, full-sheet pixels and visible crop per page."""
+    return compare_reprints(first,second,dpi)["consistent"]
 
-    pages=[len(PdfReader(p,strict=False).pages) for p in (first,second)]
-    if pages[0]!=pages[1] or not pages[0]:
+
+_CLASS = {"LINE":"AcDbLine","CIRCLE":"AcDbCircle","ARC":"AcDbArc","LWPOLYLINE":"AcDbPolyline",
+          "TEXT":"AcDbText","MTEXT":"AcDbMText","HATCH":"AcDbHatch","TOLERANCE":"AcDbFcf",
+          "MULTILEADER":"AcDbMLeader","LEADER":"AcDbLeader","ELLIPSE":"AcDbEllipse",
+          "SPLINE":"AcDbSpline","INSERT":"AcDbBlockReference"}
+_DIM_CLASS = {0:"AcDbRotatedDimension",1:"AcDbAlignedDimension",3:"AcDbDiametricDimension",
+              4:"AcDbRadialDimension",5:"AcDb3PointAngularDimension"}
+
+
+def _reported_edits(model, edits):
+    """Check recorded sample coverage against the readback, not the report alone."""
+    if not isinstance(edits,dict):
         return False
-    with TemporaryDirectory(prefix=".print-check-",dir=first.parent) as out:
-        for page in range(1,pages[0]+1):
-            pngs=[Path(out)/f"{name}-{page}.png" for name in ("a","b")]
-            for pdf,png in zip((first, second),pngs):
-                preview(pdf,png,dpi=dpi,page=page)
-            with Image.open(pngs[0]) as a, Image.open(pngs[1]) as b:
-                if a.size!=b.size or ImageChops.difference(a.convert("RGB"),b.convert("RGB")).getbbox() is not None:
-                    return False
-    return True
+    expected=set()
+    confirmed=set()
+    for entity in model:
+        kind=(_DIM_CLASS.get(entity.dimtype) if entity.dxftype()=="DIMENSION"
+              else _CLASS.get(entity.dxftype()))
+        if kind:
+            expected.add(kind)
+            if edits.get(kind)==entity.dxf.handle:
+                confirmed.add(kind)
+    return bool(expected) and expected==set(edits)==confirmed
 
 
-def validate_publication(publication, drawing, pdf=None):
+def validate_publication(publication, drawing, pdf=None, *, require_native=False):
+    """Bind paths and hashes. Legacy digest-only receipts make no CAD claims.
+
+    Always require a plausible DWG for execution claims and at every QA gate.
+    This is not proof that AutoCAD was the program writing a file.
+    """
     autocad=publication["autocad"]
     paths={label:Path(autocad[key]) for label,key in (("dxf","readback"),("dwg","dwg"),("pdf","pdf"))
            if autocad.get(key)}
@@ -176,6 +184,15 @@ def validate_publication(publication, drawing, pdf=None):
         raise ValueError("Publication does not identify this PDF")
     if {k: records.digest(p) for k,p in paths.items()}!=publication["trace"]["artifacts_sha256"]:
         raise ValueError("Publication artifact fingerprint changed")
+    if not require_native and set(autocad)=={"readback","dwg"}:
+        return autocad,paths
+    # A matching digest can describe a log, a truncated DWG or an empty file.
+    # Reject impossible headers. This check alone cannot authenticate execution.
+    with paths["dwg"].open("rb") as stream:
+        header=stream.read(6)
+    if paths["dwg"].suffix.lower()!=".dwg" or not (header.startswith(b"AC10")
+            and len(header)==6 and header[4:].isdigit() and paths["dwg"].stat().st_size>=256):
+        raise ValueError("Native artifact lacks a valid DWG file header")
     return autocad, paths
 
 
@@ -268,21 +285,26 @@ def inspect(drawing, mode="light", domain="general", job=None, contract=None, pd
         repeats=_dimension_duplicates(doc)
         rows.append(_row("duplicate_dimensions","automated","failed" if repeats else "passed",repeats))
     if publication:
-        native,paths=validate_publication(publication,drawing,pdf)
+        native,paths=validate_publication(publication,drawing,pdf,require_native=True)
         pdf=paths.get("pdf")
-        rows.append(_row("dwg_reopen","AutoCAD","passed" if native.get("editable_reopened") else "failed",
-                         {"sha256":records.digest(paths["dwg"]),"model_entities":native.get("model_entities")}))
+        count=native.get("model_entities")
+        consistent=(native.get("editable_reopened") is True and type(count) is int and count==len(model)>0)
+        rows.append(_row("dwg_reopen","AutoCAD","passed" if consistent else "failed",
+                         {"sha256":records.digest(paths["dwg"]),"model_entities":count,
+                          "readback_entities":len(model),"basis":"supplied native record, not independent attestation"}))
         edits=native.get("edit_samples",{})
-        rows.append(_row("dwg_edit_samples","AutoCAD","passed" if edits else "unverified",
-                         edits or "No actual edit-and-restore samples"))
+        state=("passed" if consistent and _reported_edits(model,edits) else "failed") if edits else "unverified"
+        rows.append(_row("dwg_edit_samples","AutoCAD",state,edits or "No actual edit-and-restore samples"))
         ref=native.get("replot")
         if depth==2 and pdf and ref:
             reference=Path(ref)
+            if reference.samefile(pdf):
+                raise ValueError("Independent plot must be a separate artifact")
             if records.digest(reference)!=native["replot_sha256"]:
                 raise ValueError("Independent plot fingerprint changed")
-            same=verify_print(pdf,reference)
-            rows.append(_row("dwg_pdf_consistency","AutoCAD","passed" if same else "failed",
-                             {"basis":"second plot after reopening the same DWG","dpi":100}))
+            review=compare_reprints(pdf,reference)
+            rows.append(_row("dwg_pdf_consistency","AutoCAD","passed" if review["consistent"] else "failed",
+                             {"basis":"reported reprint of reopened DWG",**review}))
     if pdf:
         rows.extend(_pdf_checks(pdf,job,expected_text,depth==2))
     if depth==2:

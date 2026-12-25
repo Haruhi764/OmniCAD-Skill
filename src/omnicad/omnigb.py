@@ -99,6 +99,8 @@ def declaration(job, entities):
     ids(layout.get("leaders", []), {"leader", "polyline"}, "layout.leaders")
     if any(entities[key].get("closed") for key in layout.get("leaders", [])):
         raise InvalidJob("A closed geometry outline cannot be routed as a leader")
+    if any(any(len(p)>2 for p in entities[key]["points"]) for key in layout.get("leaders", [])):
+        raise InvalidJob("Rerouting cannot discard native arc bulges on a polyline")
     chain_ids = set()
     for chain in config.get("chains", []):
         key = nonempty(chain["id"], "chain.id")

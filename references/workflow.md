@@ -7,10 +7,12 @@ omnicad build examples/bracket.json sample.dxf
 omnicad audit examples/bracket.json sample.dxf --report draft.json
 omnicad publish examples/bracket.json sample.dxf sample-release
 omnicad preview sample-release/sheet.pdf review.png --dpi 100
-omnicad audit examples/bracket.json sample-release/readback.dxf --publication sample-release/report.json --review reviewed.json --report reviewed-report.json
+omnicad audit examples/bracket.json sample-release/readback.dxf --publication sample-release/report.json --report readback-audit.json
 ```
 
 PowerShell and shell examples assume the repository as the working directory and new paths. The optional preview uses local Poppler. For a detail crop supply `--region X Y W H` in rendered page pixels. The publish operation writes its own DXF copy, DWG, PDF when a sheet is declared, native DXF readback and a machine report. AutoCAD must expose a size-matched full-bleed medium on its built-in PDF driver. An audit exit code of 2 is a QA hold and may include valid files, for example while the required visual check remains open. Code 1 indicates an operational error. Keep any files produced so you can diagnose the failure. Resume into a fresh output directory.
+
+For a local reference PDF prioritize `pdf-compare` and review its overlay. Never sign `visual_review.json` as the drawing Agent. Follow [independent authorization](release-authority.md).
 
 Check whole-sheet positioning and text at a useful scale, then inspect detail zones for overlap or crop. Page and crop dimensions and the provenance hashes are checked separately from visual appearance. Rendering verifies the digital plot, not a physical printer. Confirm proprietary fonts on the destination workstation. Audit detects DXF structural errors, expected geometry/dimensions, layer settings, duplicated lines/circles, approximate text overlap and viewport fit. It does not prove all intersections, clearances, code compliance, layout semantics or view-to-view equivalence.
 

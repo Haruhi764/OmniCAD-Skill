@@ -18,11 +18,24 @@ OmniCAD 是我为 Codex 开发的开源 AI CAD 自动绘图 Skill，结合可编
 
 [快速安装](#安装与快速开始) · [工程案例](#工程案例--drawing-portfolio) · [证据驱动](#证据驱动--evidence-driven) · [适用范围](#-适用范围与能力边界) · [技术证据索引](references/evidence-index.md)
 
+## 1.5.0 · 让标注在保存、重开和编辑后保持一致
+
+米制模型标成毫米，重新打开图纸后还能读对吗？在 AutoCAD 2023 的底板样本中，0.2 m 和 0.1 m 的尺寸在移动、恢复、保存和重开后仍显示 200 mm 和 100 mm。A-02 立面图的 12 处旋转尺寸也完成了编辑恢复对照。首次刷新仍可能改变文字留白，详见[实测范围与限制](references/engineering-compatibility.md)。
+
+先看这组图。左、右两份图在保存后都重新读过，16 个跨度、32 个见证点和 652 mm 总长保持一致。同一尺寸链的相邻标注高度变化从 15 处降至 0 处。图像直接取自两份 DXF 的纸空间。相邻层级次数只衡量这条链的可读性，不给整张图打分。
+
+![同一压板的尺寸链调整前后](assets/engineering/chain.png)
+
+- 试用 · [在新目录运行](references/engineering-preview.md) · [原创图纸和复现方法](examples/engineering/README.md) · [这次解决了什么](references/feedback-v2.md)
+- 核查 · [工程架构](references/engineering-architecture.md) · [分专业能力](references/engineering-matrix.md) · [完整性能数据](references/performance.md) · [证据及限制](references/engineering-compatibility.md)
+
+出图前可重新读取 DXF，检查线性标注能否按原值、原位置重建。局部修改可追踪相关对象，图纸空间可检查多个视口和字形轮廓。自动检查保留独立审阅要求。
+
 **V1.2.0** 增加原生任务超时与检查点、五类专业图纸验收、逐页打印对照。适用范围和升级方法见[安装与兼容性](references/install-v12.md)。
 
 **V1.3.0 工程可靠性与智能标注升级**内置 OmniGB 标准题录与五类专业制图配置。可排布指定尺寸和引线、避让填充与延伸线冲突，并以 OQA 核查尺寸量值、尺寸链、文字、图框和工艺连接。支持五种模型单位、原生 CAD 图元、矢量 PDF 提取及叠图。工程参数、条款适用性和专业签认需人工复核。[制图配置与验收](references/drafting-v13.md)
 
-候选能力范围、AutoCAD 实测边界及尺寸关联限制见 [OmniGB 审计与兼容性](references/omnigb-rc1-audit.md)。
+五类专业配置的来源和尺寸关联限制见 [OmniGB 审计与兼容性](references/omnigb-rc1-audit.md)。
 
 ## 自动绘图演示
 
@@ -113,42 +126,43 @@ OmniCAD 是我为 Codex 开发的开源 AI CAD 自动绘图 Skill，结合可编
 | 验收 | 用 `audit` 对照 manifest，用 `oqa` 或 `accept` 按[专业合同](references/acceptance-v12.md)核对几何、标注与证据 | 自动检查与人工复核清单 |
 | 交付 | Windows 完整版 AutoCAD 可用 `publish` 保存 DWG 并出 PDF，交付前复核图面 | DWG / PDF、DXF 与验收记录 |
 
+`publish` 只生成候选 DWG/PDF。正式交付由隔离审核端执行签名和一次性授权。详见[独立工程交付授权](references/release-authority.md)与[第三轮验收记录](references/engineering-evolution-round3.md)。
+
+
 例如可先让 Agent 根据已确认的轴径、段长与公差编译阶梯轴，再输出 DXF、逐项验收并准备 DWG/PDF。参考图或旧版文件应与真实修改目标分开指定。
 
-## RC4 候选功能
+## 已继承的实验能力
 
-Manifest V2 支持五种模型单位，审计分别检查 `INSUNITS` 和 `MEASUREMENT`。新增多分支原生 DXF MULTILEADER、嵌套填充、椭圆弧和显式 B 样条。PDF 对比增加了页框、旋转、UserUnit 和 Form 几何处理，复杂裁剪仍需人工复核。跨版本 AutoCAD 和新增图元的 DWG 编辑以实机报告为准。 [候选使用说明](references/rc3-workflows.md)
+Manifest V2 支持五种模型单位，审计分别检查 `INSUNITS` 和 `MEASUREMENT`。新增多分支原生 DXF MULTILEADER、嵌套填充、椭圆弧和显式 B 样条。PDF 对比增加了页框、旋转、UserUnit 和 Form 几何处理，复杂裁剪仍需人工复核。跨版本 AutoCAD 和新增图元的 DWG 编辑以实机报告为准。 [工作流说明](references/rc3-workflows.md)
 
 ## 安装与快速开始
 
 先在独立 Python 3.10+ 环境安装。仅做 DXF 时可用基础包，PDF 核验加 `intake`，原生 DWG / PDF 另需 Windows 完整版 AutoCAD 与 `autocad`。安装后运行 `python -m omnicad doctor --workspace .`，检查解释器、依赖、输出目录、COM 注册与中断标记。见[排查步骤](references/install-v12.md#diagnostics--诊断)。
 
-查看 [V1.3.0 安装、工作流与兼容性说明](references/drafting-v13.md)。
+查看 [1.5.0 安装、升级与回滚说明](references/engineering-preview.md)。
 
 **Codex 用户从这里开始。**
 
-1. 下载 [V1.3.0 安装包](https://github.com/Haruhi764/OmniCAD-Skill/releases/tag/v1.3.0)，使用 Release 的 `SHA256SUMS.txt` 校验。
-2. 按指南在独立的 Python 3.10+ 环境安装 CLI。
-3. 将含 [SKILL.md](SKILL.md) 的源码文件夹启用到 Codex 支持的 Skill 目录，每次只启用一个同名版本。
+1. 下载 [V1.5.0 安装包](https://github.com/Haruhi764/OmniCAD-Skill/releases/tag/v1.5.0)，使用 Release 的 `SHA256SUMS.txt` 校验。
+2. 将安装包解压到新目录，按包内 `安装说明.md` 在独立 Python 3.10+ 环境安装 `wheelhouse` 中的包并运行 `doctor`。
+3. 确认健康检查结果后，将含 [SKILL.md](SKILL.md) 的 `skill` 子目录和同版本解释器一起启用。保留原环境，回滚时一并切回。
 
-[下载正式版](https://github.com/Haruhi764/OmniCAD-Skill/releases/tag/v1.3.0) · [安装 / 升级 / 回滚](references/drafting-v13.md) · [LT 实验性方案](references/lt-compatibility.md)
+[下载正式版](https://github.com/Haruhi764/OmniCAD-Skill/releases/tag/v1.5.0) · [安装 / 升级 / 回滚](references/engineering-preview.md) · [LT 实验性方案](references/lt-compatibility.md)
 
 其他兼容 `SKILL.md` 的 Agent 按自己的 Skill 目录安装，再在其可访问的 Python 环境中执行 `python -m pip install "<skill_dir>[intake,autocad]"`。沙箱优先使用标准安装，避免 `pip install -e` 引用沙箱外目录。Python Scripts 未加入 PATH 时运行 `python -m omnicad`。多版本 CAD 环境先检查 `capabilities --year <年份>` 的注册目标。详见 [安装指南](references/install-v12.md)。
 
 <details>
 <summary><strong>开发者复现示例 — 生成、验收与原生出图</strong></summary>
 
-以下为 Windows 示例，使用 Python 3.10+ 独立环境：
+从解压的 1.5.0 源码根目录开始，在 Windows 中使用独立的 Python 3.10+ 环境。最后一步需要可用的原生 CAD 主机及单独的运行授权。
 
 ```bash
-git clone --branch v1.2.0 --depth 1 https://github.com/Haruhi764/OmniCAD-Skill.git
-cd OmniCAD-Skill
-py -3 -m venv .venv-v120
-.venv-v120/Scripts/python.exe -m pip install ".[intake,autocad]"
-.venv-v120/Scripts/python.exe -m omnicad mechanical examples/shaft-c.json work-c.json
-.venv-v120/Scripts/python.exe -m omnicad build work-c.json work-c.dxf
-.venv-v120/Scripts/python.exe -m omnicad oqa work-c.dxf --job work-c.json --domain mechanical --mode standard
-.venv-v120/Scripts/python.exe -m omnicad publish work-c.json work-c.dxf native-c --verify-native
+py -3 -m venv .venv-omnicad
+.venv-omnicad/Scripts/python.exe -m pip install ".[intake,autocad]"
+.venv-omnicad/Scripts/python.exe -m omnicad mechanical examples/shaft-c.json work-c.json
+.venv-omnicad/Scripts/python.exe -m omnicad build work-c.json work-c.dxf
+.venv-omnicad/Scripts/python.exe -m omnicad oqa work-c.dxf --job work-c.json --domain mechanical --mode standard
+.venv-omnicad/Scripts/python.exe -m omnicad publish work-c.json work-c.dxf native-c --verify-native
 ```
 
 </details>
@@ -157,10 +171,12 @@ py -3 -m venv .venv-v120
 
 ## 兼容性速览
 
+详细证据与限制见[兼容性矩阵](references/engineering-compatibility.md)。
+
 | 环境 | 状态 |
 | --- | --- |
 | Python / DXF | 已实现，不要求安装 AutoCAD |
-| Windows 完整版 AutoCAD 2023 | 原生出图已实测 |
+| Windows 完整版 AutoCAD 2023 | A-02 与米制底板样本完成原生编辑恢复对照，纸面和工程签认单独进行 |
 | AutoCAD 2021 / 其他版本 | 原生验收待验证 |
 | AutoCAD LT | 实验性 DXF 交换，LT 2027 实机验收待完成 |
 | macOS | 不支持 Windows COM 原生路径，纯 DXF 流程尚未独立验证 |
@@ -225,3 +241,4 @@ py -3 -m venv .venv-v120
 | **OmniCAD** | **[OmniSolidWorks](https://github.com/Haruhi764/OmniSolidWorks-Skill)** |
 | 二维工程制图 · Draft / Verify / Deliver | 三维机械建模 · Model / Assemble / Verify |
 
+[更新中心](references/update-center.md)可检查版本。本版通过安装 ZIP 或 Wheel 独立安装，未提供生产签名的托管在线安装。

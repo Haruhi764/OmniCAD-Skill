@@ -33,6 +33,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python -m pip install -r scripts/requirements-release.txt
           python -m pip wheel --no-deps --wheel-dir dist .
           wheels=(dist/*.whl)
           test "${#wheels[@]}" -eq 1

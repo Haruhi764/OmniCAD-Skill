@@ -2,10 +2,6 @@
 from pathlib import Path
 import re
 
-from ezdxf.lldxf.tagwriter import TagCollector
-
-from .dxf import indexed
-
 
 def analyze(request, reference=(), target=None, region=None, preserve=(), constraints=(), swap_pair=()):
     if not request.strip():
@@ -37,11 +33,18 @@ def analyze(request, reference=(), target=None, region=None, preserve=(), constr
 
 
 def _geometry(e):
+    from ezdxf.lldxf.tagwriter import TagCollector
     tags=TagCollector.dxftags(e)
+    if e.dxftype() == "MTEXT":
+        # The default-suppressing serializer can drop explicit horizontal flow.
+        # AutoCAD may then interpret the missing tag as "by style" at import.
+        return (("mtext_flow_direction", e.dxf.get("flow_direction", None)), *(
+            (t.code, str(t.value)) for t in tags if t.code not in {5, 105, 330}))
     return tuple((t.code,str(t.value)) for t in tags if t.code not in {5,105,330})
 
 
 def snapshot(doc):
+    from .dxf import indexed
     result={}
     for layout in doc.layouts:
         space=layout.name

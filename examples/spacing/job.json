@@ -1,0 +1,67 @@
+{
+  "version": 2,
+  "units": "mm",
+  "drawing_id": "PROP-1",
+  "title": "Proposal",
+  "font": "Arial.ttf",
+  "layers": {
+    "PART": {
+      "weight": 35
+    },
+    "DIM": {
+      "weight": 18
+    }
+  },
+  "entities": [
+    {
+      "id": "left",
+      "source": "synthetic",
+      "type": "circle",
+      "layer": "PART",
+      "center": [
+        0.0,
+        0
+      ],
+      "radius": 4
+    },
+    {
+      "id": "right",
+      "source": "synthetic",
+      "type": "circle",
+      "layer": "PART",
+      "center": [
+        60.0,
+        0
+      ],
+      "radius": 4
+    }
+  ],
+  "sheet": {
+    "size_mm": [
+      420,
+      297
+    ],
+    "scale_denominator": 1,
+    "view_center": [
+      30,
+      0
+    ]
+  },
+  "drafting": {
+    "profile": "mechanical",
+    "paper": "A3",
+    "dimension_layer": "DIM"
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "statement": "Keep holes",
+      "source": "synthetic",
+      "scope": "required",
+      "entities": [
+        "left",
+        "right"
+      ]
+    }
+  ]
+}

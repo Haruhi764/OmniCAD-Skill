@@ -1,5 +1,73 @@
 # Changelog
 
+## 1.5.0 · 2026-12-25
+
+- 支持追踪局部修改的关联对象，检查视口、字形轮廓、几何约束和尺寸链，并复读已保存的 DXF 核对线性标注。
+- 修正旋转尺寸刷新后文字偏移、模型与显示单位混比、零舍入增量导致小数标注重建丢失的问题。25 组单位组合中的 50 处重建对照由 30 处不一致降到 0 处。
+- AutoCAD 2023 实测覆盖 A-02 的 12 处旋转尺寸及米制底板。首次原生刷新仍可能改变标注留白。[验证条件和已知限制](references/engineering-compatibility.md) 按样本列出。
+- [安装、升级及回滚](references/engineering-preview.md) 使用独立目录。版本查询和生产签名安装分开，手动安装的 ZIP 不会自动激活。工程图仍需独立审核。
+
+### English
+
+- Trace local edits, inspect viewports and glyphs, and check dimension chains and persisted DXF graphics.
+- Correct rotated dimension text placement, mixed-unit comparisons and decimal regeneration when DIMRND is zero. In 25 model/display unit combinations, 30 of 50 mismatches fell to zero.
+- AutoCAD 2023 evidence covers A-02 and a metric plate. The initial redraw can still affect text gaps. See [coverage](references/engineering-compatibility.md). Install the ZIP or wheel separately. Production-signed managed installation remains unavailable.
+
+## 1.5.0b4 · Local qualification · 2026-12-25
+
+修复线性和对齐标注在离线重建时的小数丢失。相同的 25 份输入中，原有 15 份出现重建差异，修复后为 0 份。仅转换渲染器读取的零舍入增量，保留原始精度、样式和动态量值。跨单位实机结论须由对应版本另行验证。
+
+The decimal cache renderer now treats zero DIMRND as no extra increment. Replaying the same 25 DXFs reduced inconsistent regenerated dimensions from 30 of 50 to 0 of 50. This is offline evidence only. No public release.
+
+## 1.5.0b3 · Local qualification · 2026-12-25
+
+b2 实机跨单位样本中，模型 0.2 米与显示 200 毫米被错误地直接比较。b3 在原生试移前后分别检查模型空间线性尺寸的正比例因子，依据独立 DXF 数据换算回模型单位。只有实机复验记录能证明新包的运行结果。旧样本及其保护记录单独存放。
+
+The mixed-unit run on b2 stopped before moving the sampled dimension. The updated check compares the live linear factor against the independent DXF value, then evaluates the reading in model units. This is a local test build. See [qualification limits](references/engineering-compatibility.md).
+
+## 1.5.0b2 · Local qualification · 2026-12-25
+
+- 核对授权恢复时的断路记录摘要。记录变化、仍有未决作业或缺少确认时停止，不删除原始记录。
+- 原生编辑抽检对照已核查 DXF 的见证点、投影长度、类型和动态文字。在移动前拒绝首次刷新产生的量值漂移或固定文字替换。
+- 修正独立文件检查中近竖直箭头按浮点横坐标排序导致的误报。两个端点都须匹配，原容差不变。
+- A-02 在 AutoCAD 2023 的保存、重开及 12 个尺寸逐一复原实测见[验证条件](references/engineering-compatibility.md)。保留首次重生引起的纸面差异与人工复核项。
+
+Local only. A reviewed circuit can be bound to its digest. The native edit check now compares the first refreshed dimension with the staged geometry, class and live text field. The independent reader pairs both arrow tips without sorting on near-equal coordinates. The A-02 result is specific to the recorded workstation and drawing.
+
+## 1.5.0b1 · Local engineering preview · 2026-12-25
+
+本地预览包继承 1.4.0rc4 的工作成果。当时未发布，稳定通道保持 1.3.0。
+
+- 约束排布支持冲突回溯、同链标注层级和限定区间内的见证点提案。保存后复核文字、箭头、延伸线、测量值和标注块重建。
+- 新增拓扑、尺寸基准、阵列、建筑开口候选、字形轮廓、视口投影、图层及页面比较。支持先隔离生成和复读，再提交本地候选文件。
+- 追踪离线图纸证据和依赖，区分原生身份校验、选样复原、打印、重开、外部复核和技术候选。直写斜尺寸界线的 DXF 仍禁用。
+- 提供原创样本、反例、受控故障注入和可复算基准。详见[反馈对应表](references/feedback-v2.md)和[兼容性说明](references/engineering-compatibility.md)。
+
+Local only. Adds constrained dimension placement, scope and visibility checks, reflow tests on saved graphics, bounded native recovery and independent file-level evidence. The elevation incident was open at b1. See [current qualification limits](references/engineering-compatibility.md). No change to the stable update channel.
+
+## 1.4.0rc4 · Inherited preview history
+
+- Require an independently provisioned OpenSSH release signature for managed online installation. Preflight Windows wheel paths before starting installation.
+
+- Pin installed generations before rollback, archive dead updater locks and reject changed evidence or preapproved technical rows.
+
+- Add an explicit managed update center with side-by-side installs, SHA-256 verification, health checks and rollback.
+- Extend doctor with dependency versions and font/PC3 inventory. Split engineering acceptance evidence by provenance.
+
+- Separate candidate drafting and technical checks from operator-controlled, signed, single-use release approval.
+- Retain explicit MTEXT flow during DXF serialization and preserve rotation in R2018 embedded column data.
+- Add an independent same-lineage DXF property and raw tag diff, PDF region evidence, and bounded native oblique extension planning.
+
+- Generate editable bulged HATCH boundaries, standalone MTEXT, imperial architectural and fractional dimensions, and spline MULTILEADER entities.
+- Validate the visible dimension cache against measured geometry. Require readback of saved revisions before handing off a DXF, preserving diagnostics when serialization changes additional entities.
+- Match PDF records without greedy assignment and report paint operators and nonpainting text separately from vector matches.
+- Probe AutoCAD for quiescence before opening another drawing. Preserve the native DWG route for longitudinal testing of oblique dimensions.
+
+- Bound visual review to the reviewed intent and outcome, and require declared independent human provenance.
+- Retry transient read-only AutoCAD COM busy responses within a bounded window, and verify MLeader translation and restoration using native line vertices.
+- Add inch paper-space units, optional built-in sheet decorations and native bulged polylines.
+- Use oriented single-line text bounds for overlap checks and normalize rounded ellipse endpoints at the 2π boundary.
+
 ## 1.3.0
 
 ### 中文

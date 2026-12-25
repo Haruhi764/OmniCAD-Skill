@@ -1,7 +1,7 @@
 """Validate explicit drafting inputs without inferring geometry from prose."""
 import json
 import math
-import re
+
 from pathlib import Path
 
 
@@ -11,6 +11,29 @@ SCOPES = {"required", "optional", "excluded", "undecided"}
 
 class InvalidJob(ValueError):
     pass
+
+
+def engineering_json(raw):
+    """Reject ambiguous keys and silent numeric loss before accepting any job."""
+    def unique(pairs):
+        found={}
+        for key,value in pairs:
+            if key in found:
+                raise InvalidJob(f"Duplicate engineering field {key[:80]!r}")
+            found[key]=value
+        return found
+
+    def real(token):
+        value=float(token)
+        if (not math.isfinite(value) or
+                (not value and token.lower().split("e")[0].strip("-.0"))):
+            raise InvalidJob("Engineering number is not representable as a finite value")
+        return value
+
+    try:
+        return json.loads(raw,object_pairs_hook=unique,parse_float=real,parse_constant=real)
+    except RecursionError as exc:
+        raise InvalidJob("Engineering input nesting is too deep") from exc
 
 
 def number(value, at, lower=None):
@@ -25,6 +48,12 @@ def point(value, at):
     if not isinstance(value, (list, tuple)) or len(value) != 2:
         raise InvalidJob(f"{at}: expected [x,y]")
     return tuple(number(x, at) for x in value)
+
+
+def polyline_vertex(value, at):
+    if isinstance(value,(list,tuple)) and len(value)==3:
+        return (*point(value[:2],at),number(value[2],at))
+    return (*point(value,at),0.)
 
 
 def nonempty(value, at):
@@ -86,6 +115,8 @@ def validate(data):
         nonempty(entity["source"], f"{key}.source")
         entities[key] = entity
         kind = entity["type"]
+        if kind in omnigb.DIMENSIONS:
+            dimensions.validate_linear_style(entity,data)
         if kind in TYPES:
             validate_annotation(entity, tolerance)
         elif kind in dimensions.NEW:
@@ -100,10 +131,6 @@ def validate(data):
                 point(entity["base"], f"{key}.base")
                 number(entity.get("angle",0), f"{key}.angle")
                 number(entity["expected"], f"{key}.expected", 0)
-                if "display" in entity:
-                    display = nonempty(entity["display"], f"{key}.display")
-                    if not re.fullmatch(r"%%c<>(?: [A-Za-z][0-9]{1,2})?", display):
-                        raise InvalidJob(f"{key}: diameter display must preserve the native measurement")
         elif kind in {"circle", "arc"}:
             point(entity["center"], f"{key}.center")
             number(entity["radius"], f"{key}.radius", 0)
@@ -112,15 +139,24 @@ def validate(data):
                 if math.isclose((b-a)%360,0,abs_tol=1e-10):
                     raise InvalidJob(f"{key}: zero/full arc; use a circle for a full sweep")
         elif kind == "polyline":
-            pts = [point(p,key) for p in entity["points"]]
+            vertices = [primitives.polyline_vertex(p,key) if version==2 else (*point(p,key),0.)
+                        for p in entity["points"]]
+            pts = [vertex[:2] for vertex in vertices]
             closed = entity.get("closed",False)
             if type(closed) is not bool or len(pts) < (3 if closed else 2):
                 raise InvalidJob(f"{key}: invalid polyline")
             pairs = list(zip(pts,pts[1:])) + ([(pts[-1],pts[0])] if closed else [])
             if any(math.dist(a,b) <= tolerance for a,b in pairs):
                 raise InvalidJob(f"{key}: degenerate edge or duplicate closing vertex")
-            if closed and abs(sum(a[0]*b[1]-b[0]*a[1] for a,b in pairs)) <= tolerance**2:
-                raise InvalidJob(f"{key}: near-zero enclosed area")
+            if not closed and vertices[-1][2]:
+                raise InvalidJob(f"{key}: open polyline has no segment after its last vertex")
+            if closed:
+                try:
+                    area = primitives.doubled_area(vertices)
+                except OverflowError as exc:
+                    raise InvalidJob(f"{key}: enclosed area overflows") from exc
+                if not math.isfinite(area) or abs(area) <= tolerance**2:
+                    raise InvalidJob(f"{key}: invalid or near-zero enclosed area")
         else:
             point(entity["insert"], key)
             nonempty(entity["text"], key)
@@ -147,6 +183,11 @@ def validate(data):
         raise InvalidJob("At least one requirement is required")
     if "sheet" in data:
         sheet=data["sheet"]
+        if sheet.get("paper_units","mm") not in ("mm","in"):
+            raise InvalidJob("Paper units must be mm or in")
+        for key in ("include_frame","include_title_block"):
+            if key in sheet and not isinstance(sheet[key],bool):
+                raise InvalidJob(f"sheet.{key} must be a boolean")
         width,height=point(sheet["size_mm"],"sheet.size_mm")
         margin=sheet.get("left_margin",25)
         border=sheet.get("edge_margin",10)
@@ -163,6 +204,6 @@ def validate(data):
 
 def load(path: Path):
     try:
-        return validate(json.loads(path.read_text(encoding="utf-8-sig")))
+        return validate(engineering_json(path.read_text(encoding="utf-8-sig")))
     except (KeyError, TypeError, AttributeError) as exc:
         raise InvalidJob(f"Invalid manifest: {exc}") from exc

@@ -5,9 +5,9 @@ import os
 import re
 import sys
 from pathlib import Path
+from .profiles import BACKENDS
 
 PRODUCTS = ("autocad", "lt", "unknown")
-BACKENDS = ("auto", "com", "exchange")
 AUTOCAD_PROGID = "AutoCAD.Application"
 
 
@@ -268,24 +268,45 @@ def installed_windows():
                 continue
     return list(found.values())
 
+def com_failure(exc):
+    """Classify transport errors, including signed HRESULTs inside DISP_E_EXCEPTION."""
+    code = getattr(exc, "hresult", None)
+    if not isinstance(code, int):
+        return None
+    code &= 0xffffffff
+    if code == 0x80020009:
+        info = getattr(exc, "excepinfo", None)
+        if isinstance(info, (list, tuple)) and len(info) > 5 and isinstance(info[5], int):
+            code = info[5] & 0xffffffff
+    if code in (0x800706BA, 0x800706BE, 0x800706BF, 0x80010108,
+                0x80010007, 0x80010012, 0x800401FD):
+        return "disconnected"
+    if code in (0x80010001, 0x8001010A):
+        return "busy"
+    return None
+
+
 def session_identity(application):
     """Inspect a full COM object after attach, never infer LT support from its version."""
     facts = []
     version = ""
     exe = ""
-    for getter in (lambda: application.Name, lambda: application.FullName,
-                   lambda: application.ActiveDocument.GetVariable("PROGRAM")):
+    for field, getter in (("name", lambda: application.Name),
+                          ("path", lambda: application.FullName),
+                          ("program", lambda: application.ActiveDocument.GetVariable("PROGRAM"))):
         try:
             item = str(getter())
-            facts.append(identity(item))
-            if item.casefold().endswith(".exe"):
+            if field == "path" and item.casefold().endswith(".exe"):
                 exe = item
+                # Directory names alone cannot identify the running product.
+                facts.append(identity(ntpath.basename(item)))
+            else:
+                facts.append(identity(item))
         except AttributeError:
             continue
         except Exception as exc:
             # Busy or disconnected is not an identity result.
-            if (getattr(exc, "hresult", 0) or 0) & 0xffffffff in {
-                0x800706BA, 0x800706BE, 0x80010108, 0x80010001, 0x8001010A}:
+            if com_failure(exc):
                 raise
     try:
         version = str(application.Version)
@@ -293,6 +314,8 @@ def session_identity(application):
         pass
     known = set(facts) - {"unknown"}
     product = next(iter(known)) if len(known) == 1 else "unknown"
+    if exe and ntpath.basename(exe).casefold() not in ("acad.exe", "acadlt.exe"):
+        product = "unknown"
     reported_year = acadver_year(version)
     path_year = _executable_year(exe)
     year = None if path_year and reported_year != path_year else reported_year

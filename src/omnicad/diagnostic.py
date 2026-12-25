@@ -2,6 +2,9 @@
 from importlib.metadata import PackageNotFoundError, version
 from importlib.util import find_spec
 import ntpath
+from pathlib import Path
+import platform
+import os
 import shutil
 import sys
 from tempfile import NamedTemporaryFile
@@ -37,7 +40,24 @@ def probe_instance(route=None):
     return {"status": status, "year": host.year, "product": host.product}
 
 
-def inspect(workspace, year=None, probe_running=False):
+def _installed_version(name):
+    try:
+        return version(name)
+    except PackageNotFoundError:
+        return None
+
+
+def support_files(fonts, plot_directory):
+    windows_fonts = Path(os.environ.get("WINDIR", "C:/Windows"))/"Fonts"
+    names = {p.name.casefold() for p in windows_fonts.iterdir()} if os.name == "nt" and windows_fonts.is_dir() else set()
+    font_results = {font: ("system_file_present" if font.casefold() in names else "not_verified")
+                    for font in fonts}
+    plots = sorted(p.name for p in plot_directory.glob("*.pc3")) if plot_directory and plot_directory.is_dir() else []
+    return {"fonts": font_results, "font_mapping": "requires_cad_plot",
+            "pc3_files": plots, "plot_devices": "requires_cad_plot"}
+
+
+def inspect(workspace, year=None, probe_running=False, fonts=(), plot_directory=None):
     installed = capabilities.installed_windows()
     registered = capabilities.com_registration()
     dependencies = {name: find_spec(name) is not None for name in ("ezdxf", "pypdf", "PIL", "win32com")}
@@ -79,7 +99,10 @@ def inspect(workspace, year=None, probe_running=False):
     if running["status"] in {"probe_failed","mismatch","unverified","no_visible_rot_instance"}:
         actions.append("Check that the intended AutoCAD is running and visible to this Windows user/session.")
     return {
-        "python": sys.version.split()[0], "skill_version": skill_version, "platform": capabilities.platform_name(),
+        "python": sys.version.split()[0], "architecture": platform.machine(),
+        "support_files": support_files(fonts, plot_directory),
+        "dependency_versions": {package: _installed_version(package)
+                                for package in ("ezdxf", "pypdf", "Pillow", "pywin32")}, "skill_version": skill_version, "platform": capabilities.platform_name(),
         "isolated_python": sys.prefix != sys.base_prefix,
         "dependencies_present": dependencies, "poppler_available": shutil.which("pdftoppm") is not None,
         "workspace_writable": writable, "workspace_error": write_error,

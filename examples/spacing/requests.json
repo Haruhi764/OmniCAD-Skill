@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "drawing_id": "PROP-1",
+  "manifest_sha256": "a2cb9c890954e10f4f5b726d89362b3afab4d2d7bb264856420fa998e2c5d248",
+  "source": "合成工程师要求 A-1",
+  "dimensions": [
+    {
+      "id": "pitch",
+      "intent": "标注已确认孔中心横向距离",
+      "from": {"entity": "left", "feature": "center"},
+      "to": {"entity": "right", "feature": "center"},
+      "direction": "horizontal",
+      "nominal_mm": 60,
+      "resolution_mm": 0.01
+    }
+  ]
+}

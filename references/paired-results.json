@@ -1,0 +1,1882 @@
+{
+  "cases": {
+    "audit-10000": {
+      "A": {
+        "cpu_seconds": {
+          "median": 1.484375,
+          "p95": 1.609375,
+          "worst": 1.609375
+        },
+        "peak_mib": 83.77,
+        "seconds": {
+          "median": 1.5000634499992884,
+          "p95": 1.6233026999980211,
+          "worst": 1.6233026999980211
+        }
+      },
+      "B": {
+        "cpu_seconds": {
+          "median": 0.09375,
+          "p95": 0.109375,
+          "worst": 0.109375
+        },
+        "peak_mib": 89.23,
+        "seconds": {
+          "median": 0.10241465000217431,
+          "p95": 0.11368589999619871,
+          "worst": 0.11368589999619871
+        }
+      },
+      "case": "audit:10000:1",
+      "median_ratio": 14.646961640423918,
+      "observations": [
+        {
+          "attempts": 1,
+          "case": "audit:10000:1",
+          "cpu_s": [
+            1.609375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 1.6233026999980211,
+          "os": "Windows",
+          "p95": 1.6233026999980211,
+          "peak_process_mib": 83.48,
+          "python": "3.12.10",
+          "result_hashes": [
+            "d31f37c00cd0ee7a78d2c75882c2306c2148648e9aed71accf56f369c263e734"
+          ],
+          "result_sample": "[{'check': 'dimension_association_review', 'severity': 'C', 'reason': 'explicit_witnesses_without_verified_object_links'}, {'check': 'standard_clause_review', 'severity': 'C', 'reason': 'catalog_and_drafting_checks_only'}]",
+          "setup_highwater_mib": 72.03,
+          "times_s": [
+            1.6233026999980211
+          ],
+          "variant": "A",
+          "worst": 1.6233026999980211
+        },
+        {
+          "attempts": 1,
+          "case": "audit:10000:1",
+          "cpu_s": [
+            0.09375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.10258730000350624,
+          "os": "Windows",
+          "p95": 0.10258730000350624,
+          "peak_process_mib": 89.17,
+          "python": "3.12.10",
+          "result_hashes": [
+            "d31f37c00cd0ee7a78d2c75882c2306c2148648e9aed71accf56f369c263e734"
+          ],
+          "result_sample": "[{'check': 'dimension_association_review', 'severity': 'C', 'reason': 'explicit_witnesses_without_verified_object_links'}, {'check': 'standard_clause_review', 'severity': 'C', 'reason': 'catalog_and_drafting_checks_only'}]",
+          "setup_highwater_mib": 73.64,
+          "times_s": [
+            0.10258730000350624
+          ],
+          "variant": "B",
+          "worst": 0.10258730000350624
+        },
+        {
+          "attempts": 1,
+          "case": "audit:10000:1",
+          "cpu_s": [
+            0.09375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.10224200000084238,
+          "os": "Windows",
+          "p95": 0.10224200000084238,
+          "peak_process_mib": 88.85,
+          "python": "3.12.10",
+          "result_hashes": [
+            "d31f37c00cd0ee7a78d2c75882c2306c2148648e9aed71accf56f369c263e734"
+          ],
+          "result_sample": "[{'check': 'dimension_association_review', 'severity': 'C', 'reason': 'explicit_witnesses_without_verified_object_links'}, {'check': 'standard_clause_review', 'severity': 'C', 'reason': 'catalog_and_drafting_checks_only'}]",
+          "setup_highwater_mib": 72.83,
+          "times_s": [
+            0.10224200000084238
+          ],
+          "variant": "B",
+          "worst": 0.10224200000084238
+        },
+        {
+          "attempts": 1,
+          "case": "audit:10000:1",
+          "cpu_s": [
+            1.46875
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 1.4714479000031133,
+          "os": "Windows",
+          "p95": 1.4714479000031133,
+          "peak_process_mib": 83.7,
+          "python": "3.12.10",
+          "result_hashes": [
+            "d31f37c00cd0ee7a78d2c75882c2306c2148648e9aed71accf56f369c263e734"
+          ],
+          "result_sample": "[{'check': 'dimension_association_review', 'severity': 'C', 'reason': 'explicit_witnesses_without_verified_object_links'}, {'check': 'standard_clause_review', 'severity': 'C', 'reason': 'catalog_and_drafting_checks_only'}]",
+          "setup_highwater_mib": 72.11,
+          "times_s": [
+            1.4714479000031133
+          ],
+          "variant": "A",
+          "worst": 1.4714479000031133
+        },
+        {
+          "attempts": 1,
+          "case": "audit:10000:1",
+          "cpu_s": [
+            0.09375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.1000757000001613,
+          "os": "Windows",
+          "p95": 0.1000757000001613,
+          "peak_process_mib": 88.96,
+          "python": "3.12.10",
+          "result_hashes": [
+            "d31f37c00cd0ee7a78d2c75882c2306c2148648e9aed71accf56f369c263e734"
+          ],
+          "result_sample": "[{'check': 'dimension_association_review', 'severity': 'C', 'reason': 'explicit_witnesses_without_verified_object_links'}, {'check': 'standard_clause_review', 'severity': 'C', 'reason': 'catalog_and_drafting_checks_only'}]",
+          "setup_highwater_mib": 72.91,
+          "times_s": [
+            0.1000757000001613
+          ],
+          "variant": "B",
+          "worst": 0.1000757000001613
+        },
+        {
+          "attempts": 1,
+          "case": "audit:10000:1",
+          "cpu_s": [
+            1.453125
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 1.441205600000103,
+          "os": "Windows",
+          "p95": 1.441205600000103,
+          "peak_process_mib": 83.72,
+          "python": "3.12.10",
+          "result_hashes": [
+            "d31f37c00cd0ee7a78d2c75882c2306c2148648e9aed71accf56f369c263e734"
+          ],
+          "result_sample": "[{'check': 'dimension_association_review', 'severity': 'C', 'reason': 'explicit_witnesses_without_verified_object_links'}, {'check': 'standard_clause_review', 'severity': 'C', 'reason': 'catalog_and_drafting_checks_only'}]",
+          "setup_highwater_mib": 72.63,
+          "times_s": [
+            1.441205600000103
+          ],
+          "variant": "A",
+          "worst": 1.441205600000103
+        },
+        {
+          "attempts": 1,
+          "case": "audit:10000:1",
+          "cpu_s": [
+            1.5
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 1.5286789999954635,
+          "os": "Windows",
+          "p95": 1.5286789999954635,
+          "peak_process_mib": 83.77,
+          "python": "3.12.10",
+          "result_hashes": [
+            "d31f37c00cd0ee7a78d2c75882c2306c2148648e9aed71accf56f369c263e734"
+          ],
+          "result_sample": "[{'check': 'dimension_association_review', 'severity': 'C', 'reason': 'explicit_witnesses_without_verified_object_links'}, {'check': 'standard_clause_review', 'severity': 'C', 'reason': 'catalog_and_drafting_checks_only'}]",
+          "setup_highwater_mib": 72.34,
+          "times_s": [
+            1.5286789999954635
+          ],
+          "variant": "A",
+          "worst": 1.5286789999954635
+        },
+        {
+          "attempts": 1,
+          "case": "audit:10000:1",
+          "cpu_s": [
+            0.109375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.11368589999619871,
+          "os": "Windows",
+          "p95": 0.11368589999619871,
+          "peak_process_mib": 89.23,
+          "python": "3.12.10",
+          "result_hashes": [
+            "d31f37c00cd0ee7a78d2c75882c2306c2148648e9aed71accf56f369c263e734"
+          ],
+          "result_sample": "[{'check': 'dimension_association_review', 'severity': 'C', 'reason': 'explicit_witnesses_without_verified_object_links'}, {'check': 'standard_clause_review', 'severity': 'C', 'reason': 'catalog_and_drafting_checks_only'}]",
+          "setup_highwater_mib": 73.02,
+          "times_s": [
+            0.11368589999619871
+          ],
+          "variant": "B",
+          "worst": 0.11368589999619871
+        }
+      ],
+      "output_hash": "d31f37c00cd0ee7a78d2c75882c2306c2148648e9aed71accf56f369c263e734",
+      "paired_ratios": [
+        15.823622416639678,
+        14.391814518407209,
+        14.401154326152902,
+        13.446513596203026
+      ]
+    },
+    "hatch-4096": {
+      "A": {
+        "cpu_seconds": {
+          "median": 11.015625,
+          "p95": 11.046875,
+          "worst": 11.046875
+        },
+        "peak_mib": 59.04,
+        "seconds": {
+          "median": 11.082529800001794,
+          "p95": 11.098655800000415,
+          "worst": 11.098655800000415
+        }
+      },
+      "B": {
+        "cpu_seconds": {
+          "median": 0.015625,
+          "p95": 0.015625,
+          "worst": 0.015625
+        },
+        "peak_mib": 60.69,
+        "seconds": {
+          "median": 0.013345399998797802,
+          "p95": 0.013465099997119978,
+          "worst": 0.013465099997119978
+        }
+      },
+      "case": "hatch:4096:1",
+      "median_ratio": 830.4381885144053,
+      "observations": [
+        {
+          "attempts": 1,
+          "case": "hatch:4096:1",
+          "cpu_s": [
+            11.046875
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 11.098655800000415,
+          "os": "Windows",
+          "p95": 11.098655800000415,
+          "peak_process_mib": 58.95,
+          "python": "3.12.10",
+          "result_hashes": [
+            "8b926d75599a618e21f1341318e66517be26e18cc7496783d2b59758c1333be8"
+          ],
+          "result_sample": "4096",
+          "setup_highwater_mib": 57.87,
+          "times_s": [
+            11.098655800000415
+          ],
+          "variant": "A",
+          "worst": 11.098655800000415
+        },
+        {
+          "attempts": 1,
+          "case": "hatch:4096:1",
+          "cpu_s": [
+            0
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.012951099997735582,
+          "os": "Windows",
+          "p95": 0.012951099997735582,
+          "peak_process_mib": 60.14,
+          "python": "3.12.10",
+          "result_hashes": [
+            "8b926d75599a618e21f1341318e66517be26e18cc7496783d2b59758c1333be8"
+          ],
+          "result_sample": "4096",
+          "setup_highwater_mib": 58.55,
+          "times_s": [
+            0.012951099997735582
+          ],
+          "variant": "B",
+          "worst": 0.012951099997735582
+        },
+        {
+          "attempts": 1,
+          "case": "hatch:4096:1",
+          "cpu_s": [
+            0.015625
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.013428699996438809,
+          "os": "Windows",
+          "p95": 0.013428699996438809,
+          "peak_process_mib": 60.52,
+          "python": "3.12.10",
+          "result_hashes": [
+            "8b926d75599a618e21f1341318e66517be26e18cc7496783d2b59758c1333be8"
+          ],
+          "result_sample": "4096",
+          "setup_highwater_mib": 58.53,
+          "times_s": [
+            0.013428699996438809
+          ],
+          "variant": "B",
+          "worst": 0.013428699996438809
+        },
+        {
+          "attempts": 1,
+          "case": "hatch:4096:1",
+          "cpu_s": [
+            11
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 11.080695399999968,
+          "os": "Windows",
+          "p95": 11.080695399999968,
+          "peak_process_mib": 58.88,
+          "python": "3.12.10",
+          "result_hashes": [
+            "8b926d75599a618e21f1341318e66517be26e18cc7496783d2b59758c1333be8"
+          ],
+          "result_sample": "4096",
+          "setup_highwater_mib": 57.77,
+          "times_s": [
+            11.080695399999968
+          ],
+          "variant": "A",
+          "worst": 11.080695399999968
+        },
+        {
+          "attempts": 1,
+          "case": "hatch:4096:1",
+          "cpu_s": [
+            0.015625
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.013262100001156796,
+          "os": "Windows",
+          "p95": 0.013262100001156796,
+          "peak_process_mib": 60.29,
+          "python": "3.12.10",
+          "result_hashes": [
+            "8b926d75599a618e21f1341318e66517be26e18cc7496783d2b59758c1333be8"
+          ],
+          "result_sample": "4096",
+          "setup_highwater_mib": 57.96,
+          "times_s": [
+            0.013262100001156796
+          ],
+          "variant": "B",
+          "worst": 0.013262100001156796
+        },
+        {
+          "attempts": 1,
+          "case": "hatch:4096:1",
+          "cpu_s": [
+            11.03125
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 11.08436420000362,
+          "os": "Windows",
+          "p95": 11.08436420000362,
+          "peak_process_mib": 59.04,
+          "python": "3.12.10",
+          "result_hashes": [
+            "8b926d75599a618e21f1341318e66517be26e18cc7496783d2b59758c1333be8"
+          ],
+          "result_sample": "4096",
+          "setup_highwater_mib": 57.85,
+          "times_s": [
+            11.08436420000362
+          ],
+          "variant": "A",
+          "worst": 11.08436420000362
+        },
+        {
+          "attempts": 1,
+          "case": "hatch:4096:1",
+          "cpu_s": [
+            10.703125
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 10.86858879999636,
+          "os": "Windows",
+          "p95": 10.86858879999636,
+          "peak_process_mib": 58.27,
+          "python": "3.12.10",
+          "result_hashes": [
+            "8b926d75599a618e21f1341318e66517be26e18cc7496783d2b59758c1333be8"
+          ],
+          "result_sample": "4096",
+          "setup_highwater_mib": 57.32,
+          "times_s": [
+            10.86858879999636
+          ],
+          "variant": "A",
+          "worst": 10.86858879999636
+        },
+        {
+          "attempts": 1,
+          "case": "hatch:4096:1",
+          "cpu_s": [
+            0.015625
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.013465099997119978,
+          "os": "Windows",
+          "p95": 0.013465099997119978,
+          "peak_process_mib": 60.69,
+          "python": "3.12.10",
+          "result_hashes": [
+            "8b926d75599a618e21f1341318e66517be26e18cc7496783d2b59758c1333be8"
+          ],
+          "result_sample": "4096",
+          "setup_highwater_mib": 58.67,
+          "times_s": [
+            0.013465099997119978
+          ],
+          "variant": "B",
+          "worst": 0.013465099997119978
+        }
+      ],
+      "output_hash": "8b926d75599a618e21f1341318e66517be26e18cc7496783d2b59758c1333be8",
+      "paired_ratios": [
+        856.9662655636158,
+        825.150267929024,
+        835.7925365542998,
+        807.1673290447912
+      ]
+    },
+    "plan-10000": {
+      "A": {
+        "cpu_seconds": {
+          "median": 1.8671875,
+          "p95": 1.921875,
+          "worst": 1.921875
+        },
+        "peak_mib": 90.3,
+        "seconds": {
+          "median": 1.8803743999960716,
+          "p95": 1.930277200001001,
+          "worst": 1.930277200001001
+        }
+      },
+      "B": {
+        "cpu_seconds": {
+          "median": 0.1875,
+          "p95": 0.21875,
+          "worst": 0.21875
+        },
+        "peak_mib": 93.7,
+        "seconds": {
+          "median": 0.18676690000211238,
+          "p95": 0.2248494000014034,
+          "worst": 0.2248494000014034
+        }
+      },
+      "case": "plan:10000:1",
+      "median_ratio": 10.068028114054494,
+      "observations": [
+        {
+          "attempts": 1,
+          "case": "plan:10000:1",
+          "cpu_s": [
+            1.859375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 1.8789756999976817,
+          "os": "Windows",
+          "p95": 1.8789756999976817,
+          "peak_process_mib": 90.09,
+          "python": "3.12.10",
+          "result_hashes": [
+            "b547aed1ab84712303b767ef53f181ec7dbe14fa27ea79ebba82d48822f1ddda"
+          ],
+          "result_sample": "[[], [], 10040]",
+          "setup_highwater_mib": 72.23,
+          "times_s": [
+            1.8789756999976817
+          ],
+          "variant": "A",
+          "worst": 1.8789756999976817
+        },
+        {
+          "attempts": 1,
+          "case": "plan:10000:1",
+          "cpu_s": [
+            0.21875
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.2248494000014034,
+          "os": "Windows",
+          "p95": 0.2248494000014034,
+          "peak_process_mib": 92.85,
+          "python": "3.12.10",
+          "result_hashes": [
+            "b547aed1ab84712303b767ef53f181ec7dbe14fa27ea79ebba82d48822f1ddda"
+          ],
+          "result_sample": "[[], [], 10040]",
+          "setup_highwater_mib": 73.42,
+          "times_s": [
+            0.2248494000014034
+          ],
+          "variant": "B",
+          "worst": 0.2248494000014034
+        },
+        {
+          "attempts": 1,
+          "case": "plan:10000:1",
+          "cpu_s": [
+            0.15625
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.15804539999953704,
+          "os": "Windows",
+          "p95": 0.15804539999953704,
+          "peak_process_mib": 93.7,
+          "python": "3.12.10",
+          "result_hashes": [
+            "b547aed1ab84712303b767ef53f181ec7dbe14fa27ea79ebba82d48822f1ddda"
+          ],
+          "result_sample": "[[], [], 10040]",
+          "setup_highwater_mib": 73.16,
+          "times_s": [
+            0.15804539999953704
+          ],
+          "variant": "B",
+          "worst": 0.15804539999953704
+        },
+        {
+          "attempts": 1,
+          "case": "plan:10000:1",
+          "cpu_s": [
+            1.921875
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 1.930277200001001,
+          "os": "Windows",
+          "p95": 1.930277200001001,
+          "peak_process_mib": 89.95,
+          "python": "3.12.10",
+          "result_hashes": [
+            "b547aed1ab84712303b767ef53f181ec7dbe14fa27ea79ebba82d48822f1ddda"
+          ],
+          "result_sample": "[[], [], 10040]",
+          "setup_highwater_mib": 72.01,
+          "times_s": [
+            1.930277200001001
+          ],
+          "variant": "A",
+          "worst": 1.930277200001001
+        },
+        {
+          "attempts": 1,
+          "case": "plan:10000:1",
+          "cpu_s": [
+            0.203125
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.20554590000392636,
+          "os": "Windows",
+          "p95": 0.20554590000392636,
+          "peak_process_mib": 93.23,
+          "python": "3.12.10",
+          "result_hashes": [
+            "b547aed1ab84712303b767ef53f181ec7dbe14fa27ea79ebba82d48822f1ddda"
+          ],
+          "result_sample": "[[], [], 10040]",
+          "setup_highwater_mib": 73.38,
+          "times_s": [
+            0.20554590000392636
+          ],
+          "variant": "B",
+          "worst": 0.20554590000392636
+        },
+        {
+          "attempts": 1,
+          "case": "plan:10000:1",
+          "cpu_s": [
+            1.84375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 1.8574635999975726,
+          "os": "Windows",
+          "p95": 1.8574635999975726,
+          "peak_process_mib": 90.3,
+          "python": "3.12.10",
+          "result_hashes": [
+            "b547aed1ab84712303b767ef53f181ec7dbe14fa27ea79ebba82d48822f1ddda"
+          ],
+          "result_sample": "[[], [], 10040]",
+          "setup_highwater_mib": 72.44,
+          "times_s": [
+            1.8574635999975726
+          ],
+          "variant": "A",
+          "worst": 1.8574635999975726
+        },
+        {
+          "attempts": 1,
+          "case": "plan:10000:1",
+          "cpu_s": [
+            1.875
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 1.8817730999944615,
+          "os": "Windows",
+          "p95": 1.8817730999944615,
+          "peak_process_mib": 90.24,
+          "python": "3.12.10",
+          "result_hashes": [
+            "b547aed1ab84712303b767ef53f181ec7dbe14fa27ea79ebba82d48822f1ddda"
+          ],
+          "result_sample": "[[], [], 10040]",
+          "setup_highwater_mib": 72.79,
+          "times_s": [
+            1.8817730999944615
+          ],
+          "variant": "A",
+          "worst": 1.8817730999944615
+        },
+        {
+          "attempts": 1,
+          "case": "plan:10000:1",
+          "cpu_s": [
+            0.171875
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.1679879000002984,
+          "os": "Windows",
+          "p95": 0.1679879000002984,
+          "peak_process_mib": 93.23,
+          "python": "3.12.10",
+          "result_hashes": [
+            "b547aed1ab84712303b767ef53f181ec7dbe14fa27ea79ebba82d48822f1ddda"
+          ],
+          "result_sample": "[[], [], 10040]",
+          "setup_highwater_mib": 73.13,
+          "times_s": [
+            0.1679879000002984
+          ],
+          "variant": "B",
+          "worst": 0.1679879000002984
+        }
+      ],
+      "output_hash": "b547aed1ab84712303b767ef53f181ec7dbe14fa27ea79ebba82d48822f1ddda",
+      "paired_ratios": [
+        8.356596459612318,
+        12.213434873818885,
+        9.036733887477645,
+        11.201837156075639
+      ]
+    },
+    "roundtrip-100": {
+      "A": {
+        "cpu_seconds": {
+          "median": 0.015625,
+          "p95": 0.03125,
+          "worst": 0.03125
+        },
+        "peak_mib": 63.89,
+        "seconds": {
+          "median": 0.0319451499999559,
+          "p95": 0.03526879999844823,
+          "worst": 0.03526879999844823
+        }
+      },
+      "B": {
+        "cpu_seconds": {
+          "median": 0.015625,
+          "p95": 0.015625,
+          "worst": 0.015625
+        },
+        "peak_mib": 64.34,
+        "seconds": {
+          "median": 0.031709099996078294,
+          "p95": 0.033252499997615814,
+          "worst": 0.033252499997615814
+        }
+      },
+      "case": "roundtrip:100:1",
+      "median_ratio": 1.007444235374287,
+      "observations": [
+        {
+          "attempts": 1,
+          "case": "roundtrip:100:1",
+          "cpu_s": [
+            0.015625
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.031000299997685943,
+          "os": "Windows",
+          "p95": 0.031000299997685943,
+          "peak_process_mib": 63.89,
+          "python": "3.12.10",
+          "result_hashes": [
+            "48ebd8ed9bd4d5b48b703efc869088e19a1a7ca4a585a0b231a34f214d34f978"
+          ],
+          "result_sample": "[True, {'LINE': 100}, 100, '16d9f188ac7fde9fead35d403d8d0f4e620822855b5ae226e1599ff95d109e1c']",
+          "setup_highwater_mib": 57.91,
+          "times_s": [
+            0.031000299997685943
+          ],
+          "variant": "A",
+          "worst": 0.031000299997685943
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:100:1",
+          "cpu_s": [
+            0.015625
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.03076599999621976,
+          "os": "Windows",
+          "p95": 0.03076599999621976,
+          "peak_process_mib": 64.13,
+          "python": "3.12.10",
+          "result_hashes": [
+            "48ebd8ed9bd4d5b48b703efc869088e19a1a7ca4a585a0b231a34f214d34f978"
+          ],
+          "result_sample": "[True, {'LINE': 100}, 100, '16d9f188ac7fde9fead35d403d8d0f4e620822855b5ae226e1599ff95d109e1c']",
+          "setup_highwater_mib": 57.91,
+          "times_s": [
+            0.03076599999621976
+          ],
+          "variant": "B",
+          "worst": 0.03076599999621976
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:100:1",
+          "cpu_s": [
+            0.015625
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.033252499997615814,
+          "os": "Windows",
+          "p95": 0.033252499997615814,
+          "peak_process_mib": 64.34,
+          "python": "3.12.10",
+          "result_hashes": [
+            "48ebd8ed9bd4d5b48b703efc869088e19a1a7ca4a585a0b231a34f214d34f978"
+          ],
+          "result_sample": "[True, {'LINE': 100}, 100, '16d9f188ac7fde9fead35d403d8d0f4e620822855b5ae226e1599ff95d109e1c']",
+          "setup_highwater_mib": 58.26,
+          "times_s": [
+            0.033252499997615814
+          ],
+          "variant": "B",
+          "worst": 0.033252499997615814
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:100:1",
+          "cpu_s": [
+            0.015625
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.032286599998769816,
+          "os": "Windows",
+          "p95": 0.032286599998769816,
+          "peak_process_mib": 63.36,
+          "python": "3.12.10",
+          "result_hashes": [
+            "48ebd8ed9bd4d5b48b703efc869088e19a1a7ca4a585a0b231a34f214d34f978"
+          ],
+          "result_sample": "[True, {'LINE': 100}, 100, '16d9f188ac7fde9fead35d403d8d0f4e620822855b5ae226e1599ff95d109e1c']",
+          "setup_highwater_mib": 57.62,
+          "times_s": [
+            0.032286599998769816
+          ],
+          "variant": "A",
+          "worst": 0.032286599998769816
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:100:1",
+          "cpu_s": [
+            0.015625
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.032652199995936826,
+          "os": "Windows",
+          "p95": 0.032652199995936826,
+          "peak_process_mib": 64.2,
+          "python": "3.12.10",
+          "result_hashes": [
+            "48ebd8ed9bd4d5b48b703efc869088e19a1a7ca4a585a0b231a34f214d34f978"
+          ],
+          "result_sample": "[True, {'LINE': 100}, 100, '16d9f188ac7fde9fead35d403d8d0f4e620822855b5ae226e1599ff95d109e1c']",
+          "setup_highwater_mib": 58.05,
+          "times_s": [
+            0.032652199995936826
+          ],
+          "variant": "B",
+          "worst": 0.032652199995936826
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:100:1",
+          "cpu_s": [
+            0.015625
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.03526879999844823,
+          "os": "Windows",
+          "p95": 0.03526879999844823,
+          "peak_process_mib": 63.14,
+          "python": "3.12.10",
+          "result_hashes": [
+            "48ebd8ed9bd4d5b48b703efc869088e19a1a7ca4a585a0b231a34f214d34f978"
+          ],
+          "result_sample": "[True, {'LINE': 100}, 100, '16d9f188ac7fde9fead35d403d8d0f4e620822855b5ae226e1599ff95d109e1c']",
+          "setup_highwater_mib": 57.61,
+          "times_s": [
+            0.03526879999844823
+          ],
+          "variant": "A",
+          "worst": 0.03526879999844823
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:100:1",
+          "cpu_s": [
+            0.03125
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.03160370000114199,
+          "os": "Windows",
+          "p95": 0.03160370000114199,
+          "peak_process_mib": 63.62,
+          "python": "3.12.10",
+          "result_hashes": [
+            "48ebd8ed9bd4d5b48b703efc869088e19a1a7ca4a585a0b231a34f214d34f978"
+          ],
+          "result_sample": "[True, {'LINE': 100}, 100, '16d9f188ac7fde9fead35d403d8d0f4e620822855b5ae226e1599ff95d109e1c']",
+          "setup_highwater_mib": 58.01,
+          "times_s": [
+            0.03160370000114199
+          ],
+          "variant": "A",
+          "worst": 0.03160370000114199
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:100:1",
+          "cpu_s": [
+            0
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.028868800000054762,
+          "os": "Windows",
+          "p95": 0.028868800000054762,
+          "peak_process_mib": 64.27,
+          "python": "3.12.10",
+          "result_hashes": [
+            "48ebd8ed9bd4d5b48b703efc869088e19a1a7ca4a585a0b231a34f214d34f978"
+          ],
+          "result_sample": "[True, {'LINE': 100}, 100, '16d9f188ac7fde9fead35d403d8d0f4e620822855b5ae226e1599ff95d109e1c']",
+          "setup_highwater_mib": 58.26,
+          "times_s": [
+            0.028868800000054762
+          ],
+          "variant": "B",
+          "worst": 0.028868800000054762
+        }
+      ],
+      "output_hash": "48ebd8ed9bd4d5b48b703efc869088e19a1a7ca4a585a0b231a34f214d34f978",
+      "paired_ratios": [
+        1.007615549681303,
+        0.9709525599905194,
+        1.0801354886603969,
+        1.0947354930264521
+      ]
+    },
+    "roundtrip-1000": {
+      "A": {
+        "cpu_seconds": {
+          "median": 0.125,
+          "p95": 0.125,
+          "worst": 0.125
+        },
+        "peak_mib": 67.39,
+        "seconds": {
+          "median": 0.12765699999727076,
+          "p95": 0.13596870000037597,
+          "worst": 0.13596870000037597
+        }
+      },
+      "B": {
+        "cpu_seconds": {
+          "median": 0.09375,
+          "p95": 0.109375,
+          "worst": 0.109375
+        },
+        "peak_mib": 67.8,
+        "seconds": {
+          "median": 0.10235769999781041,
+          "p95": 0.10690359999716748,
+          "worst": 0.10690359999716748
+        }
+      },
+      "case": "roundtrip:1000:1",
+      "median_ratio": 1.247165577186685,
+      "observations": [
+        {
+          "attempts": 1,
+          "case": "roundtrip:1000:1",
+          "cpu_s": [
+            0.125
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.12080620000051567,
+          "os": "Windows",
+          "p95": 0.12080620000051567,
+          "peak_process_mib": 67.39,
+          "python": "3.12.10",
+          "result_hashes": [
+            "108aac62a3b3f97b2067fc988ef81c586bb72dd68d127642be250cbfd3c1c928"
+          ],
+          "result_sample": "[True, {'LINE': 1000}, 1000, '3335601b80b128246fba8451ca9a4b9a195a518948739d9583fb01ac7b52051e']",
+          "setup_highwater_mib": 57.63,
+          "times_s": [
+            0.12080620000051567
+          ],
+          "variant": "A",
+          "worst": 0.12080620000051567
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:1000:1",
+          "cpu_s": [
+            0.109375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.10690359999716748,
+          "os": "Windows",
+          "p95": 0.10690359999716748,
+          "peak_process_mib": 67.56,
+          "python": "3.12.10",
+          "result_hashes": [
+            "108aac62a3b3f97b2067fc988ef81c586bb72dd68d127642be250cbfd3c1c928"
+          ],
+          "result_sample": "[True, {'LINE': 1000}, 1000, '3335601b80b128246fba8451ca9a4b9a195a518948739d9583fb01ac7b52051e']",
+          "setup_highwater_mib": 58.52,
+          "times_s": [
+            0.10690359999716748
+          ],
+          "variant": "B",
+          "worst": 0.10690359999716748
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:1000:1",
+          "cpu_s": [
+            0.09375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.10253369999554707,
+          "os": "Windows",
+          "p95": 0.10253369999554707,
+          "peak_process_mib": 67.26,
+          "python": "3.12.10",
+          "result_hashes": [
+            "108aac62a3b3f97b2067fc988ef81c586bb72dd68d127642be250cbfd3c1c928"
+          ],
+          "result_sample": "[True, {'LINE': 1000}, 1000, '3335601b80b128246fba8451ca9a4b9a195a518948739d9583fb01ac7b52051e']",
+          "setup_highwater_mib": 57.92,
+          "times_s": [
+            0.10253369999554707
+          ],
+          "variant": "B",
+          "worst": 0.10253369999554707
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:1000:1",
+          "cpu_s": [
+            0.125
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.13121680000040215,
+          "os": "Windows",
+          "p95": 0.13121680000040215,
+          "peak_process_mib": 66.98,
+          "python": "3.12.10",
+          "result_hashes": [
+            "108aac62a3b3f97b2067fc988ef81c586bb72dd68d127642be250cbfd3c1c928"
+          ],
+          "result_sample": "[True, {'LINE': 1000}, 1000, '3335601b80b128246fba8451ca9a4b9a195a518948739d9583fb01ac7b52051e']",
+          "setup_highwater_mib": 58.02,
+          "times_s": [
+            0.13121680000040215
+          ],
+          "variant": "A",
+          "worst": 0.13121680000040215
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:1000:1",
+          "cpu_s": [
+            0.09375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.09895549999782816,
+          "os": "Windows",
+          "p95": 0.09895549999782816,
+          "peak_process_mib": 67.39,
+          "python": "3.12.10",
+          "result_hashes": [
+            "108aac62a3b3f97b2067fc988ef81c586bb72dd68d127642be250cbfd3c1c928"
+          ],
+          "result_sample": "[True, {'LINE': 1000}, 1000, '3335601b80b128246fba8451ca9a4b9a195a518948739d9583fb01ac7b52051e']",
+          "setup_highwater_mib": 58.14,
+          "times_s": [
+            0.09895549999782816
+          ],
+          "variant": "B",
+          "worst": 0.09895549999782816
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:1000:1",
+          "cpu_s": [
+            0.109375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.12409719999413937,
+          "os": "Windows",
+          "p95": 0.12409719999413937,
+          "peak_process_mib": 67.06,
+          "python": "3.12.10",
+          "result_hashes": [
+            "108aac62a3b3f97b2067fc988ef81c586bb72dd68d127642be250cbfd3c1c928"
+          ],
+          "result_sample": "[True, {'LINE': 1000}, 1000, '3335601b80b128246fba8451ca9a4b9a195a518948739d9583fb01ac7b52051e']",
+          "setup_highwater_mib": 57.97,
+          "times_s": [
+            0.12409719999413937
+          ],
+          "variant": "A",
+          "worst": 0.12409719999413937
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:1000:1",
+          "cpu_s": [
+            0.125
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.13596870000037597,
+          "os": "Windows",
+          "p95": 0.13596870000037597,
+          "peak_process_mib": 66.66,
+          "python": "3.12.10",
+          "result_hashes": [
+            "108aac62a3b3f97b2067fc988ef81c586bb72dd68d127642be250cbfd3c1c928"
+          ],
+          "result_sample": "[True, {'LINE': 1000}, 1000, '3335601b80b128246fba8451ca9a4b9a195a518948739d9583fb01ac7b52051e']",
+          "setup_highwater_mib": 57.68,
+          "times_s": [
+            0.13596870000037597
+          ],
+          "variant": "A",
+          "worst": 0.13596870000037597
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:1000:1",
+          "cpu_s": [
+            0.09375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.10218170000007376,
+          "os": "Windows",
+          "p95": 0.10218170000007376,
+          "peak_process_mib": 67.8,
+          "python": "3.12.10",
+          "result_hashes": [
+            "108aac62a3b3f97b2067fc988ef81c586bb72dd68d127642be250cbfd3c1c928"
+          ],
+          "result_sample": "[True, {'LINE': 1000}, 1000, '3335601b80b128246fba8451ca9a4b9a195a518948739d9583fb01ac7b52051e']",
+          "setup_highwater_mib": 58.65,
+          "times_s": [
+            0.10218170000007376
+          ],
+          "variant": "B",
+          "worst": 0.10218170000007376
+        }
+      ],
+      "output_hash": "108aac62a3b3f97b2067fc988ef81c586bb72dd68d127642be250cbfd3c1c928",
+      "paired_ratios": [
+        1.1300480059017335,
+        1.279743147922105,
+        1.2540707691524273,
+        1.3306560763843018
+      ]
+    },
+    "roundtrip-10000": {
+      "A": {
+        "cpu_seconds": {
+          "median": 1.2109375,
+          "p95": 1.28125,
+          "worst": 1.28125
+        },
+        "peak_mib": 89.57,
+        "seconds": {
+          "median": 1.222446250001667,
+          "p95": 1.3228393999961554,
+          "worst": 1.3228393999961554
+        }
+      },
+      "B": {
+        "cpu_seconds": {
+          "median": 0.9296875,
+          "p95": 0.96875,
+          "worst": 0.96875
+        },
+        "peak_mib": 89.34,
+        "seconds": {
+          "median": 0.9569270000029064,
+          "p95": 0.99148559999594,
+          "worst": 0.99148559999594
+        }
+      },
+      "case": "roundtrip:10000:1",
+      "median_ratio": 1.2774707475052478,
+      "observations": [
+        {
+          "attempts": 1,
+          "case": "roundtrip:10000:1",
+          "cpu_s": [
+            1.28125
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 1.3228393999961554,
+          "os": "Windows",
+          "p95": 1.3228393999961554,
+          "peak_process_mib": 89.57,
+          "python": "3.12.10",
+          "result_hashes": [
+            "cf15a5d7955cf1417546e307ccc2ededb35757da676c4046d0f5856661222721"
+          ],
+          "result_sample": "[True, {'LINE': 10000}, 10000, '33f3ab4baeb4b036a20667434500f2bfe8cbcfb4d32d62374352ca7510ae3a64']",
+          "setup_highwater_mib": 60.8,
+          "times_s": [
+            1.3228393999961554
+          ],
+          "variant": "A",
+          "worst": 1.3228393999961554
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:10000:1",
+          "cpu_s": [
+            0.921875
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.9362438000025577,
+          "os": "Windows",
+          "p95": 0.9362438000025577,
+          "peak_process_mib": 89.34,
+          "python": "3.12.10",
+          "result_hashes": [
+            "cf15a5d7955cf1417546e307ccc2ededb35757da676c4046d0f5856661222721"
+          ],
+          "result_sample": "[True, {'LINE': 10000}, 10000, '33f3ab4baeb4b036a20667434500f2bfe8cbcfb4d32d62374352ca7510ae3a64']",
+          "setup_highwater_mib": 62.02,
+          "times_s": [
+            0.9362438000025577
+          ],
+          "variant": "B",
+          "worst": 0.9362438000025577
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:10000:1",
+          "cpu_s": [
+            0.96875
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.99148559999594,
+          "os": "Windows",
+          "p95": 0.99148559999594,
+          "peak_process_mib": 88.87,
+          "python": "3.12.10",
+          "result_hashes": [
+            "cf15a5d7955cf1417546e307ccc2ededb35757da676c4046d0f5856661222721"
+          ],
+          "result_sample": "[True, {'LINE': 10000}, 10000, '33f3ab4baeb4b036a20667434500f2bfe8cbcfb4d32d62374352ca7510ae3a64']",
+          "setup_highwater_mib": 61.71,
+          "times_s": [
+            0.99148559999594
+          ],
+          "variant": "B",
+          "worst": 0.99148559999594
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:10000:1",
+          "cpu_s": [
+            1.15625
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 1.155191999998351,
+          "os": "Windows",
+          "p95": 1.155191999998351,
+          "peak_process_mib": 89.45,
+          "python": "3.12.10",
+          "result_hashes": [
+            "cf15a5d7955cf1417546e307ccc2ededb35757da676c4046d0f5856661222721"
+          ],
+          "result_sample": "[True, {'LINE': 10000}, 10000, '33f3ab4baeb4b036a20667434500f2bfe8cbcfb4d32d62374352ca7510ae3a64']",
+          "setup_highwater_mib": 61.15,
+          "times_s": [
+            1.155191999998351
+          ],
+          "variant": "A",
+          "worst": 1.155191999998351
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:10000:1",
+          "cpu_s": [
+            0.9375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.9776102000032552,
+          "os": "Windows",
+          "p95": 0.9776102000032552,
+          "peak_process_mib": 88.98,
+          "python": "3.12.10",
+          "result_hashes": [
+            "cf15a5d7955cf1417546e307ccc2ededb35757da676c4046d0f5856661222721"
+          ],
+          "result_sample": "[True, {'LINE': 10000}, 10000, '33f3ab4baeb4b036a20667434500f2bfe8cbcfb4d32d62374352ca7510ae3a64']",
+          "setup_highwater_mib": 62.38,
+          "times_s": [
+            0.9776102000032552
+          ],
+          "variant": "B",
+          "worst": 0.9776102000032552
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:10000:1",
+          "cpu_s": [
+            1.25
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 1.2619896000032895,
+          "os": "Windows",
+          "p95": 1.2619896000032895,
+          "peak_process_mib": 89.19,
+          "python": "3.12.10",
+          "result_hashes": [
+            "cf15a5d7955cf1417546e307ccc2ededb35757da676c4046d0f5856661222721"
+          ],
+          "result_sample": "[True, {'LINE': 10000}, 10000, '33f3ab4baeb4b036a20667434500f2bfe8cbcfb4d32d62374352ca7510ae3a64']",
+          "setup_highwater_mib": 61.07,
+          "times_s": [
+            1.2619896000032895
+          ],
+          "variant": "A",
+          "worst": 1.2619896000032895
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:10000:1",
+          "cpu_s": [
+            1.171875
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 1.1829029000000446,
+          "os": "Windows",
+          "p95": 1.1829029000000446,
+          "peak_process_mib": 89.26,
+          "python": "3.12.10",
+          "result_hashes": [
+            "cf15a5d7955cf1417546e307ccc2ededb35757da676c4046d0f5856661222721"
+          ],
+          "result_sample": "[True, {'LINE': 10000}, 10000, '33f3ab4baeb4b036a20667434500f2bfe8cbcfb4d32d62374352ca7510ae3a64']",
+          "setup_highwater_mib": 60.9,
+          "times_s": [
+            1.1829029000000446
+          ],
+          "variant": "A",
+          "worst": 1.1829029000000446
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:10000:1",
+          "cpu_s": [
+            0.890625
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 0.9348027000014554,
+          "os": "Windows",
+          "p95": 0.9348027000014554,
+          "peak_process_mib": 88.5,
+          "python": "3.12.10",
+          "result_hashes": [
+            "cf15a5d7955cf1417546e307ccc2ededb35757da676c4046d0f5856661222721"
+          ],
+          "result_sample": "[True, {'LINE': 10000}, 10000, '33f3ab4baeb4b036a20667434500f2bfe8cbcfb4d32d62374352ca7510ae3a64']",
+          "setup_highwater_mib": 61.86,
+          "times_s": [
+            0.9348027000014554
+          ],
+          "variant": "B",
+          "worst": 0.9348027000014554
+        }
+      ],
+      "output_hash": "cf15a5d7955cf1417546e307ccc2ededb35757da676c4046d0f5856661222721",
+      "paired_ratios": [
+        1.412921933360244,
+        1.1651122315877118,
+        1.2908924231755023,
+        1.265403811946845
+      ]
+    },
+    "roundtrip-100000": {
+      "A": {
+        "cpu_seconds": {
+          "median": 13.390625,
+          "p95": 13.828125,
+          "worst": 13.828125
+        },
+        "peak_mib": 333,
+        "seconds": {
+          "median": 13.460948449996067,
+          "p95": 13.981143800003338,
+          "worst": 13.981143800003338
+        }
+      },
+      "B": {
+        "cpu_seconds": {
+          "median": 10.671875,
+          "p95": 10.765625,
+          "worst": 10.765625
+        },
+        "peak_mib": 326.55,
+        "seconds": {
+          "median": 10.772591700002522,
+          "p95": 10.813942799999495,
+          "worst": 10.813942799999495
+        }
+      },
+      "case": "roundtrip:100000:1",
+      "median_ratio": 1.2495552439802313,
+      "observations": [
+        {
+          "attempts": 1,
+          "case": "roundtrip:100000:1",
+          "cpu_s": [
+            13.078125
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 13.136710300001141,
+          "os": "Windows",
+          "p95": 13.136710300001141,
+          "peak_process_mib": 332.2,
+          "python": "3.12.10",
+          "result_hashes": [
+            "a311298b3a862393c8ca384cfea15e5c92ec637f5933f7e976eb4fe8c462f6b6"
+          ],
+          "result_sample": "[True, {'LINE': 100000}, 100000, '95717e3134b13f609b28090b470193757382f0981a0e307b39ddf1cd8c3410ff']",
+          "setup_highwater_mib": 112.24,
+          "times_s": [
+            13.136710300001141
+          ],
+          "variant": "A",
+          "worst": 13.136710300001141
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:100000:1",
+          "cpu_s": [
+            10.609375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 10.778498400002718,
+          "os": "Windows",
+          "p95": 10.778498400002718,
+          "peak_process_mib": 325.42,
+          "python": "3.12.10",
+          "result_hashes": [
+            "a311298b3a862393c8ca384cfea15e5c92ec637f5933f7e976eb4fe8c462f6b6"
+          ],
+          "result_sample": "[True, {'LINE': 100000}, 100000, '95717e3134b13f609b28090b470193757382f0981a0e307b39ddf1cd8c3410ff']",
+          "setup_highwater_mib": 111.84,
+          "times_s": [
+            10.778498400002718
+          ],
+          "variant": "B",
+          "worst": 10.778498400002718
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:100000:1",
+          "cpu_s": [
+            10.5
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 10.595157399999152,
+          "os": "Windows",
+          "p95": 10.595157399999152,
+          "peak_process_mib": 326.1,
+          "python": "3.12.10",
+          "result_hashes": [
+            "a311298b3a862393c8ca384cfea15e5c92ec637f5933f7e976eb4fe8c462f6b6"
+          ],
+          "result_sample": "[True, {'LINE': 100000}, 100000, '95717e3134b13f609b28090b470193757382f0981a0e307b39ddf1cd8c3410ff']",
+          "setup_highwater_mib": 111.62,
+          "times_s": [
+            10.595157399999152
+          ],
+          "variant": "B",
+          "worst": 10.595157399999152
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:100000:1",
+          "cpu_s": [
+            12.984375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 13.167250399994373,
+          "os": "Windows",
+          "p95": 13.167250399994373,
+          "peak_process_mib": 332.49,
+          "python": "3.12.10",
+          "result_hashes": [
+            "a311298b3a862393c8ca384cfea15e5c92ec637f5933f7e976eb4fe8c462f6b6"
+          ],
+          "result_sample": "[True, {'LINE': 100000}, 100000, '95717e3134b13f609b28090b470193757382f0981a0e307b39ddf1cd8c3410ff']",
+          "setup_highwater_mib": 110.64,
+          "times_s": [
+            13.167250399994373
+          ],
+          "variant": "A",
+          "worst": 13.167250399994373
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:100000:1",
+          "cpu_s": [
+            10.765625
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 10.766685000002326,
+          "os": "Windows",
+          "p95": 10.766685000002326,
+          "peak_process_mib": 325.45,
+          "python": "3.12.10",
+          "result_hashes": [
+            "a311298b3a862393c8ca384cfea15e5c92ec637f5933f7e976eb4fe8c462f6b6"
+          ],
+          "result_sample": "[True, {'LINE': 100000}, 100000, '95717e3134b13f609b28090b470193757382f0981a0e307b39ddf1cd8c3410ff']",
+          "setup_highwater_mib": 111.66,
+          "times_s": [
+            10.766685000002326
+          ],
+          "variant": "B",
+          "worst": 10.766685000002326
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:100000:1",
+          "cpu_s": [
+            13.703125
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 13.754646499997762,
+          "os": "Windows",
+          "p95": 13.754646499997762,
+          "peak_process_mib": 333,
+          "python": "3.12.10",
+          "result_hashes": [
+            "a311298b3a862393c8ca384cfea15e5c92ec637f5933f7e976eb4fe8c462f6b6"
+          ],
+          "result_sample": "[True, {'LINE': 100000}, 100000, '95717e3134b13f609b28090b470193757382f0981a0e307b39ddf1cd8c3410ff']",
+          "setup_highwater_mib": 111.47,
+          "times_s": [
+            13.754646499997762
+          ],
+          "variant": "A",
+          "worst": 13.754646499997762
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:100000:1",
+          "cpu_s": [
+            13.828125
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 13.981143800003338,
+          "os": "Windows",
+          "p95": 13.981143800003338,
+          "peak_process_mib": 331.59,
+          "python": "3.12.10",
+          "result_hashes": [
+            "a311298b3a862393c8ca384cfea15e5c92ec637f5933f7e976eb4fe8c462f6b6"
+          ],
+          "result_sample": "[True, {'LINE': 100000}, 100000, '95717e3134b13f609b28090b470193757382f0981a0e307b39ddf1cd8c3410ff']",
+          "setup_highwater_mib": 111.28,
+          "times_s": [
+            13.981143800003338
+          ],
+          "variant": "A",
+          "worst": 13.981143800003338
+        },
+        {
+          "attempts": 1,
+          "case": "roundtrip:100000:1",
+          "cpu_s": [
+            10.734375
+          ],
+          "errors": [],
+          "ezdxf": "1.4.5",
+          "failures": 0,
+          "font": "Arial.ttf",
+          "median": 10.813942799999495,
+          "os": "Windows",
+          "p95": 10.813942799999495,
+          "peak_process_mib": 326.55,
+          "python": "3.12.10",
+          "result_hashes": [
+            "a311298b3a862393c8ca384cfea15e5c92ec637f5933f7e976eb4fe8c462f6b6"
+          ],
+          "result_sample": "[True, {'LINE': 100000}, 100000, '95717e3134b13f609b28090b470193757382f0981a0e307b39ddf1cd8c3410ff']",
+          "setup_highwater_mib": 111.93,
+          "times_s": [
+            10.813942799999495
+          ],
+          "variant": "B",
+          "worst": 10.813942799999495
+        }
+      ],
+      "output_hash": "a311298b3a862393c8ca384cfea15e5c92ec637f5933f7e976eb4fe8c462f6b6",
+      "paired_ratios": [
+        1.218788537371572,
+        1.2427611882382632,
+        1.2775191714064997,
+        1.2928812421685818
+      ]
+    },
+    "startup-0": {
+      "A": {
+        "cpu_seconds": null,
+        "peak_mib": null,
+        "seconds": {
+          "median": 1.0710841000000073,
+          "p95": 1.157398800001829,
+          "worst": 1.157398800001829
+        }
+      },
+      "B": {
+        "cpu_seconds": null,
+        "peak_mib": null,
+        "seconds": {
+          "median": 0.1066879499994684,
+          "p95": 0.11067719999846304,
+          "worst": 0.11067719999846304
+        }
+      },
+      "case": "startup:0:1",
+      "median_ratio": 10.039410261471367,
+      "observations": [
+        {
+          "attempts": 1,
+          "case": "startup:0:1",
+          "errors": [],
+          "failures": 0,
+          "median": 1.157398800001829,
+          "os": "Windows",
+          "p95": 1.157398800001829,
+          "times_s": [
+            1.157398800001829
+          ],
+          "variant": "A",
+          "worst": 1.157398800001829
+        },
+        {
+          "attempts": 1,
+          "case": "startup:0:1",
+          "errors": [],
+          "failures": 0,
+          "median": 0.10274309999658726,
+          "os": "Windows",
+          "p95": 0.10274309999658726,
+          "times_s": [
+            0.10274309999658726
+          ],
+          "variant": "B",
+          "worst": 0.10274309999658726
+        },
+        {
+          "attempts": 1,
+          "case": "startup:0:1",
+          "errors": [],
+          "failures": 0,
+          "median": 0.11067719999846304,
+          "os": "Windows",
+          "p95": 0.11067719999846304,
+          "times_s": [
+            0.11067719999846304
+          ],
+          "variant": "B",
+          "worst": 0.11067719999846304
+        },
+        {
+          "attempts": 1,
+          "case": "startup:0:1",
+          "errors": [],
+          "failures": 0,
+          "median": 1.070969000000332,
+          "os": "Windows",
+          "p95": 1.070969000000332,
+          "times_s": [
+            1.070969000000332
+          ],
+          "variant": "A",
+          "worst": 1.070969000000332
+        },
+        {
+          "attempts": 1,
+          "case": "startup:0:1",
+          "errors": [],
+          "failures": 0,
+          "median": 0.11063280000234954,
+          "os": "Windows",
+          "p95": 0.11063280000234954,
+          "times_s": [
+            0.11063280000234954
+          ],
+          "variant": "B",
+          "worst": 0.11063280000234954
+        },
+        {
+          "attempts": 1,
+          "case": "startup:0:1",
+          "errors": [],
+          "failures": 0,
+          "median": 1.0711991999996826,
+          "os": "Windows",
+          "p95": 1.0711991999996826,
+          "times_s": [
+            1.0711991999996826
+          ],
+          "variant": "A",
+          "worst": 1.0711991999996826
+        },
+        {
+          "attempts": 1,
+          "case": "startup:0:1",
+          "errors": [],
+          "failures": 0,
+          "median": 1.0533901999951922,
+          "os": "Windows",
+          "p95": 1.0533901999951922,
+          "times_s": [
+            1.0533901999951922
+          ],
+          "variant": "A",
+          "worst": 1.0533901999951922
+        },
+        {
+          "attempts": 1,
+          "case": "startup:0:1",
+          "errors": [],
+          "failures": 0,
+          "median": 0.10145339999871794,
+          "os": "Windows",
+          "p95": 0.10145339999871794,
+          "times_s": [
+            0.10145339999871794
+          ],
+          "variant": "B",
+          "worst": 0.10145339999871794
+        }
+      ],
+      "output_hash": null,
+      "paired_ratios": [
+        11.264978378502043,
+        9.676509705840086,
+        9.682473913495214,
+        10.382995542865038
+      ]
+    }
+  },
+  "order": "ABBA BAAB",
+  "runner": "88335f82d16a36a7e93aa95db19bb24fb6668153546ac4c56bf105e637ab07b4",
+  "source": {
+    "A": "ba5179634d9ea379ef7496b249ed254cb4aefde01695644baeefebca32d84655",
+    "B": "24c5fd46b09650ae0f774f2f51bd1d8a90358e232c8c23b99aac9fddfea0c140"
+  }
+}

@@ -1,10 +1,11 @@
 """Editable DXF handoff and optional in-session LT 2024+ save script."""
 from pathlib import Path
-import json
 from uuid import uuid4
 
 import ezdxf
 
+from . import fidelity
+from .manifest import engineering_json
 from .capabilities import Host
 from .dxf import audit
 from .records import clean, copy_new, digest, write_json
@@ -45,6 +46,7 @@ def prepare(job, seed, destination, host: Host):
     seed, destination = Path(seed), Path(destination).resolve()
     if seed.suffix.lower() != ".dxf":
         raise ValueError("Exchange preparation needs an audited DXF, not raw DWG")
+    fingerprint = digest(seed)
     report = audit(ezdxf.readfile(seed), job)
     if not clean(report):
         raise ValueError("DXF preflight failed")
@@ -52,6 +54,8 @@ def prepare(job, seed, destination, host: Host):
     marker = "omnicad-" + uuid4().hex + ".guard"
     prepared = destination / "seed.dxf"
     copy_new(seed, prepared)
+    if digest(prepared) != fingerprint:
+        raise ValueError("Exchange seed changed during preparation")
     write_json(destination / "job.json", job)
     (destination / marker).write_text("Local exchange scope\n", encoding="ascii")
     scripts = []
@@ -61,7 +65,7 @@ def prepare(job, seed, destination, host: Host):
             (destination / name).write_text(value, encoding="ascii")
             scripts.append(name)
     record = {"backend": "exchange", "status": "awaiting_native", "host": host.report(),
-              "seed_sha256": digest(prepared), "job_sha256": digest(destination/"job.json"),
+              "seed_sha256": fingerprint, "job_sha256": digest(destination/"job.json"),
               "scripts": scripts, "required": ["drawing.dwg", "readback.dxf"] + (["sheet.pdf"] if job.get("sheet") else []),
               "native_verified": False}
     write_json(destination/"exchange.json", record)
@@ -84,26 +88,37 @@ def prepare(job, seed, destination, host: Host):
 
 def verify(folder):
     folder = Path(folder).resolve()
-    record = json.loads((folder/"exchange.json").read_text(encoding="utf-8"))
+    record = engineering_json((folder/"exchange.json").read_text(encoding="utf-8"))
     jobfile, seed = folder/"job.json", folder/"seed.dxf"
     if digest(seed) != record["seed_sha256"] or digest(jobfile) != record["job_sha256"]:
         raise ValueError("Exchange seed or manifest changed")
-    job = json.loads(jobfile.read_text(encoding="utf-8"))
+    job = engineering_json(jobfile.read_text(encoding="utf-8"))
     required = ["drawing.dwg", "readback.dxf"] + (["sheet.pdf"] if job.get("sheet") else [])
     missing = [name for name in required if not (folder/name).is_file() or not (folder/name).stat().st_size]
     if missing:
         return {"status": "awaiting_native", "missing": missing, "native_verified": False}
+    hashes = {name: digest(folder/name) for name in required}
     with (folder/"drawing.dwg").open("rb") as dwg:
         if dwg.read(6) != b"AC1032":
             raise ValueError("Expected actual AutoCAD 2018 DWG file header")
-    readback = audit(ezdxf.readfile(folder/"readback.dxf"), job)
+    source = fidelity.snapshot(seed)
+    returned, observed = fidelity.read_snapshot(folder/"readback.dxf")
+    evidence = fidelity.compare(source, observed)
+    readback = audit(returned, job)
     pdf = None
     if job.get("sheet"):
         path = folder/"sheet.pdf"
         strict_reader(path.read_bytes())
         pdf = check_pdf(path, job)
-    success = clean(readback) and (pdf is None or pdf["paper_and_crop_ok"])
+    if (source["sha256"] != record["seed_sha256"] or digest(seed) != source["sha256"]
+            or digest(jobfile) != record["job_sha256"] or observed["sha256"] != hashes["readback.dxf"]
+            or any(digest(folder/name) != value for name, value in hashes.items())):
+        raise ValueError("Exchange files changed during verification")
+    success = (clean(readback) and evidence["observed_field_scope_clear"]
+               and (pdf is None or pdf["paper_and_crop_ok"]))
     return {"status": "awaiting_native_review" if success else "failed",
-            "readback": readback, "paper": pdf, "file_sha256": {n: digest(folder/n) for n in required},
+            "readback": readback, "paper": pdf, "file_sha256": hashes, "fidelity": evidence,
             "native_verified": False,
-            "reason": "Returned artifacts need independently witnessed reopen, edit and drawing-to-print consistency"}
+            "reason": ("Reconcile same-lineage DXF differences, including any native rekeying"
+                       if not evidence["observed_field_scope_clear"] else
+                       "Returned artifacts need independently witnessed reopen, edit and drawing-to-print consistency")}

@@ -2,9 +2,18 @@
 from collections import defaultdict
 import math
 
-from ezdxf.math import Vec2, is_point_in_polygon_2d
+from ezdxf.math import Vec2
 
 from . import draft_layout as layout, omnigb, units
+from .spatial import BoxIndex, candidate_pairs, envelope
+from .regions import Boundary, HatchRegion, curved, xy
+from .topology_geometry import Edge, contacts
+
+
+def point_on_line(pos,a,b,tol):
+    """Compatibility entry for a point on a finite segment."""
+    from .regions import _within
+    return _within(Edge(xy(a),xy(b)),xy(pos),tol)
 
 
 def _issue(findings, code, severity, **evidence):
@@ -36,8 +45,18 @@ def _chains(config, entities, specs, tol, findings):
 
 
 def _connectors(config, entities, tol, findings):
-    entries = []
-    for item in config.get("flow", []):
+    links = config.get("flow", [])
+    if not links:
+        return
+    nodes={}
+    for key in sorted({item[end] for item in links for end in ("from","to")}):
+        node=entities.get(key)
+        if node is not None and node.dxftype()=="LWPOLYLINE" and node.closed:
+            nodes[key]=HatchRegion(node,tol)
+    names=list(nodes)
+    index=BoxIndex(nodes[n].extent for n in names)
+    entries=[]
+    for item in links:
         a, b, c = (item[key] for key in ("from", "to", "connector"))
         if any(key not in entities for key in (a,b,c)):
             _issue(findings, "flow_missing_entity", "A", ids=[a,b,c])
@@ -51,19 +70,23 @@ def _connectors(config, entities, tol, findings):
             points = list(map(Vec2, reversed(wire.vertices)))
             if not wire.dxf.has_arrowhead:
                 _issue(findings, "flow_arrow_missing", "A", id=c)
-        else:
-            edges = layout.segments(wire, tol)
-            points = [edges[0][0], *(edge[1] for edge in edges)] if edges else []
-        perimeters = [layout.segments(obj,tol) for obj in (first,last)]
-        if len(points) < 2 or not all(any(point_on_line(pos,*edge,tol) for edge in outline)
-                                      for pos,outline in zip((points[0],points[-1]),perimeters)):
-            _issue(findings, "flow_endpoint_or_direction", "A", ids=[a,b,c])
-        if wire.dxftype() != "LEADER":
+            edges=[Edge(xy(p),xy(q)) for p,q in zip(points,points[1:]) if p!=q]
+            if len(edges)+1!=len(points):
+                _issue(findings,"flow_degenerate_segment","A",id=c)
+        elif wire.dxftype() in {"LINE","LWPOLYLINE"}:
+            edges=Boundary(wire,tol).curves
             _issue(findings, "flow_direction_symbol", "C", id=c)
-        for other,edges in entries:
-            if any(layout.crosses(start,end,x,y,tol) for start,end in zip(points,points[1:]) for x,y in edges):
-                _issue(findings, "flow_crossing", "B", ids=[other,c])
-        entries.append((c,list(zip(points,points[1:]))))
+        else:
+            _issue(findings,"flow_invalid_connector","A",id=c)
+            continue
+        if (not edges or not nodes[a].on_edge((edges[0].a.real,edges[0].a.imag),tol)
+                or not nodes[b].on_edge((edges[-1].b.real,edges[-1].b.imag),tol)):
+            _issue(findings, "flow_endpoint_or_direction", "A", ids=[a,b,c])
+        through={names[i] for edge in edges for i in index.query(edge.box(),tol)
+                 if nodes[names[i]].hits_curve(edge,tol)}
+        for name in sorted(through):
+            _issue(findings,"flow_through_node","A",ids=[c,name])
+        entries.extend((c,edge) for edge in edges)
         if label := item.get("label"):
             if label not in entities:
                 _issue(findings, "flow_label_missing", "A", ids=[b,label])
@@ -72,24 +95,25 @@ def _connectors(config, entities, tol, findings):
                 _issue(findings, "flow_label_font", "C", id=label, **problem)
                 continue
             bounds = layout.bounds([entities[label]])
-            polygon = [point for point,_ in perimeters[1]]
-            if not bounds or len(polygon) < 3 or any(is_point_in_polygon_2d(pos,polygon,tol) < 0
-                                                     for pos in box_corners(bounds)):
+            if not bounds or not nodes[b].encloses_box(bounds,tol):
                 _issue(findings, "flow_label_outside_node", "A", ids=[b,label])
+    seen=set()
+    for i,j in candidate_pairs([edge.box() for _,edge in entries],tol):
+        a,e=entries[i]
+        b,f=entries[j]
+        pair=tuple(sorted((a,b)))
+        if a==b or pair in seen:
+            continue
+        overlap,points=contacts(e,f)
+        eps=max(e.epsilon,f.epsilon)
+        if overlap or any(min(abs(p-v) for v in (e.a,e.b,f.a,f.b))>eps for p in points):
+            seen.add(pair)
+            _issue(findings,"flow_crossing","B",ids=list(pair))
 
 
 def box_corners(bounds):
     a,b = bounds
     return a, Vec2(b.x,a.y), b, Vec2(a.x,b.y)
-
-
-def point_on_line(pos, a, b, tol):
-    direction = b-a
-    if direction.magnitude <= tol:
-        return pos.distance(a) <= tol
-    unit = direction.normalize()
-    offset = pos-a
-    return abs(offset.det(unit)) <= tol and -tol <= offset.dot(unit) <= direction.magnitude+tol
 
 
 def _paper(doc, job, findings):
@@ -105,14 +129,20 @@ def _paper(doc, job, findings):
         _issue(findings,"declared_paper_size","A",paper=paper, actual=sheet["size_mm"])
     if LAYOUT not in doc.layout_names():
         return
+    if not sheet.get("include_title_block",True):
+        page = doc.layouts.get(LAYOUT)
+        if any(e.dxf.layer.casefold() == "_omnicad_frame" for e in page.query("TEXT LINE")):
+            _issue(findings,"unexpected_title_block","A")
+        return
     left,bottom,right,top = plotsize(sheet)
+    mm = units.paper_mm_per_unit(sheet)
     title_cell = (Vec2(right-160,bottom),Vec2(right,bottom+38))
     frame_layer = "_omnicad_frame"
     page = doc.layouts.get(LAYOUT)
     frame = [e for e in page.query("LWPOLYLINE") if e.dxf.layer.casefold() == frame_layer]
     corners = [Vec2(right-160,bottom),Vec2(right,bottom),Vec2(right,bottom+38),Vec2(right-160,bottom+38)]
-    if (len(frame) != 2 or not frame[1].closed or len(frame[1]) != 4
-            or any(not any(Vec2(p).distance(corner) <= tol for p in frame[1].get_points("xy"))
+    if (len(frame) != 1+int(sheet.get("include_frame",True)) or not frame[-1].closed or len(frame[-1]) != 4
+            or any(not any((Vec2(p)*mm).distance(corner) <= tol for p in frame[-1].get_points("xy"))
                    for corner in corners)):
         _issue(findings,"title_block_geometry","A")
     titles = [e for e in page.query("TEXT") if e.dxf.layer.casefold() == frame_layer]
@@ -124,7 +154,7 @@ def _paper(doc, job, findings):
         box = layout.bounds([title])
         if problem:
             _issue(findings,"title_font_review","C",handle=title.dxf.handle,**problem)
-        elif not box or not layout.inside(box,title_cell,tol):
+        elif not box or not layout.inside(tuple(p*mm for p in box),title_cell,tol):
             _issue(findings,"title_block_text_outside","A",handle=title.dxf.handle)
         if title.dxf.style != FONT_STYLE:
             _issue(findings,"title_text_style","B",handle=title.dxf.handle)
@@ -144,17 +174,16 @@ def _dimension_line(entity):
 
 
 def _dimension_line_conflicts(lines, tolerance, findings):
-    ordered = sorted(lines,key=lambda row: min(row[1].x,row[2].x))
-    for index,(key,a,b) in enumerate(ordered):
-        for other_index in range(index+1,len(ordered)):
-            other,c,d = ordered[other_index]
-            if min(c.x,d.x) > max(a.x,b.x)+tolerance:
-                break
-            if layout.crosses(a,b,c,d,tolerance):
-                _issue(findings,"dimension_lines_cross_or_overlap","B",ids=[key,other])
+    for i,j in candidate_pairs([envelope(a,b) for _,a,b in lines],tolerance):
+        key,a,b=lines[i]
+        other,c,d=lines[j]
+        if layout.crosses(a,b,c,d,tolerance):
+            _issue(findings,"dimension_lines_cross_or_overlap","B",ids=[key,other])
 
 
 def inspect(doc, job, entities):
+    from .dxf import outlines_overlap, text_outline
+
     config = job["drafting"]
     findings = []
     tol = units.model_tolerance(job)
@@ -164,11 +193,19 @@ def inspect(doc, job, entities):
     measured_spans = defaultdict(list)
     labels = []
     critical = []
+    text_outlines = {}
     dimension_lines = []
     region = layout.view_region(job)
     critical_layers = {name.casefold() for name in config.get("critical_layers",[])}
-    obstacles, outlines, annotations, hatches = [], [], [], []
-    for key,entity in layout.model_entities(doc.modelspace(),entities):
+    obstacles, annotations, hatches, curves = [], [], [], []
+    planned=set(config.get("layout",{}).get("dimensions",()))
+    space=doc.modelspace()
+    # A purely geometric model has no candidate ink to collide with. Avoid
+    # flattening its curves or duplicating every edge in the obstacle table.
+    kinds={e.dxftype() for e in space}
+    routes=bool(kinds.intersection({"DIMENSION","LEADER","MULTILEADER"}))
+    has_labels=routes or bool(kinds.intersection(layout.TEXT_TYPES))
+    for key,entity in layout.model_entities(space,entities):
         kind = specs.get(key,{}).get("type")
         if entity.dxftype() == "DIMENSION":
             if (target := config.get("dimension_layer")) and entity.dxf.layer.casefold() != target.casefold():
@@ -180,17 +217,18 @@ def inspect(doc, job, entities):
                 dimension_lines.append((key,*_dimension_line(entity)))
             parts = layout.dimension_graphics(entity)
         else:
-            parts = [entity]
-            if entity.dxf.layer.casefold() in critical_layers:
+            parts = layout.annotation_parts(entity)
+            if (has_labels and entity.dxf.layer.casefold() in critical_layers
+                    and entity.dxftype()!="HATCH" and not curved(entity)):
                 critical.extend((key, c,d) for c,d in layout.segments(entity, precision))
         if entity.dxftype() == "HATCH":
             hatches.append((key,layout.HatchRegion(entity,precision)))
-        else:
+        elif has_labels and curved(entity):
+            curves.append((key,Boundary(entity,precision),entity.dxf.layer.casefold() in critical_layers))
+        elif routes:
             strokes = layout.obstacle_strokes(entity,parts,precision,tol)
-            obstacles.extend((key,s) for s in strokes)
-            if entity.dxftype() != "DIMENSION":
-                outlines.extend((key,s) for s in strokes)
-            if entity.dxftype() in {"DIMENSION","LEADER"}:
+            obstacles.extend((key,s,entity.dxftype()!="DIMENSION") for s in strokes)
+            if entity.dxftype() in {"DIMENSION","LEADER","MULTILEADER"}:
                 annotations.append((key,strokes))
         for part in (item for item in parts if item.dxftype() in layout.TEXT_TYPES):
             if problem := layout.font_problem(doc, part):
@@ -198,41 +236,74 @@ def inspect(doc, job, entities):
                 continue
             if box := layout.bounds([part]):
                 labels.append((key,box))
+                if part.dxftype() == "TEXT":
+                    text_outlines[id(box)] = text_outline(part)
                 if region and not layout.inside(box,region,tol):
                     _issue(findings,"annotation_outside_view","A",id=key)
     for ids in measured_spans.values():
         if len(ids) > 1:
             _issue(findings,"repeated_witnesses","B",ids=ids)
     _dimension_line_conflicts(dimension_lines,tol,findings)
+    # Independent traversal of actual rendered entities. Only the broad phase
+    # is shared with planning. The candidate assignments are not consulted.
+    lines = BoxIndex(envelope(s[0],s[1]) for _,s,_ in obstacles) if annotations else None
+    texts = BoxIndex(envelope(*box) for _,box in labels)
+    fills = BoxIndex(hatch.extent for _,hatch in hatches)
+    arcs = BoxIndex(curve.extent for _,curve,_ in curves)
     for key,strokes in annotations:
-        for owner,hatch in hatches:
-            if any(hatch.hits(a,b,tol) for a,b,_ in strokes):
-                _issue(findings,"annotation_hatch_collision","A",ids=[key,owner])
+        hit_fills = set()
         for s in strokes:
             a,b,witness = s
-            if witness is None:
+            area = envelope(a,b)
+            touched = {hatches[i][0] for i in fills.query(area,tol) if hatches[i][1].hits(a,b,tol)}
+            hit_fills.update(touched)
+            measurement=(witness is None and entities.get(key) is not None
+                         and entities[key].dxftype()=="DIMENSION" and entities[key].dimtype in (0,1))
+            if witness is None and not measurement:
                 continue
-            collisions = {owner for owner,o in obstacles
-                          if owner != key and layout.stroke_collision(s,o,tol)}
-            collisions.update(owner for owner,o in outlines if layout.extension_hits_outline(s,o,tol))
-            collisions.update(owner for owner,box in labels
-                              if owner != key and layout.segment_hits_box(a,b,box,tol))
-            collisions.update(owner for owner,hatch in hatches if hatch.hits(a,b,tol))
+            collisions = set(touched)
+            for i in arcs.query(area,tol):
+                owner,curve,_=curves[i]
+                if owner!=key and curve.hits(a,b,tol,witness):
+                    collisions.add(owner)
+            for i in lines.query(area,tol):
+                owner,edge,outline = obstacles[i]
+                if owner!=key and (not measurement or outline) and (layout.stroke_collision(s,edge,tol) or
+                                   (outline and layout.extension_hits_outline(s,edge,tol))):
+                    collisions.add(owner)
+            for i in texts.query(area,tol):
+                owner,box = labels[i]
+                if owner!=key and layout.segment_hits_box(a,b,box,tol):
+                    collisions.add(owner)
             for owner in sorted(collisions):
-                _issue(findings,"dimension_extension_collision","A",ids=[key,owner],witness=list(witness))
+                if measurement:
+                    _issue(findings,"dimension_line_collision","A" if key in planned else "B",ids=[key,owner])
+                else:
+                    _issue(findings,"dimension_extension_collision","A",ids=[key,owner],witness=list(witness))
+        for owner in sorted(hit_fills):
+            _issue(findings,"annotation_hatch_collision","A",ids=[key,owner])
+    for i,j in candidate_pairs([envelope(*box) for _,box in labels],tol):
+        key,box = labels[i]
+        other,candidate = labels[j]
+        if other != key and layout.overlaps(box,candidate,tol):
+            first = text_outlines.get(id(box)) or box_corners(box)
+            second = text_outlines.get(id(candidate)) or box_corners(candidate)
+            if outlines_overlap(first,second,tol):
+                _issue(findings,"annotation_overlap","B",ids=[key,other])
+    important = BoxIndex(envelope(a,b) for _,a,b in critical) if labels else None
     for key,box in labels:
-        for owner,hatch in hatches:
+        area = envelope(*box)
+        for i in fills.query(area,tol):
+            owner,hatch = hatches[i]
             if hatch.hits_box(box,tol):
                 _issue(findings,"annotation_hatch_collision","A",ids=[key,owner],part="text")
-    labels.sort(key=lambda item:item[1][0].x)
-    for index,(key,box) in enumerate(labels):
-        for next_index in range(index+1,len(labels)):
-            other,candidate = labels[next_index]
-            if candidate[0].x >= box[1].x-tol:
+        for i in arcs.query(area,tol):
+            owner,curve,is_critical=curves[i]
+            if is_critical and curve.hits_box(box,tol):
+                _issue(findings,"annotation_over_critical_geometry","A",ids=[key,owner])
                 break
-            if other != key and layout.overlaps(box,candidate,tol):
-                _issue(findings,"annotation_overlap","B",ids=[key,other])
-        for source,a,b in critical:
+        for i in important.query(area,tol):
+            source,a,b = critical[i]
             if layout.segment_hits_box(a,b,box,tol):
                 _issue(findings,"annotation_over_critical_geometry","A",ids=[key,source])
                 break
