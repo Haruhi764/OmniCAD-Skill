@@ -46,6 +46,33 @@ class SupervisorTests(TestCase):
         return supervisor.execute(self.job, self.state, global_state=self.shared,
                                   runner=None if child else self.runner)
 
+    def test_atomic_write_fits_if_native_request_fits(self):
+        path = self.root / ("c" * 64 + ".request.json")
+        replace = supervisor.os.replace
+        def verify_and_replace(temp, target):
+            self.assertEqual(temp.parent, path.parent)
+            self.assertNotEqual(temp, target)
+            self.assertEqual(target, path)
+            # Long output paths must not grow further just to stage the JSON.
+            self.assertLessEqual(len(str(temp)), len(str(target)))
+            replace(temp, target)
+        with patch.object(supervisor.os, "replace", side_effect=verify_and_replace):
+            supervisor.atomic_json(path, {"status": "running"})
+            supervisor.atomic_json(path, {"status": "succeeded"})
+        self.assertEqual(json.loads(path.read_text()), {"status": "succeeded"})
+        self.assertFalse(list(path.parent.glob("*.tmp")))
+
+    def test_interrupted_atomic_replace_preserves_previous_checkpoint(self):
+        path = self.root / ("c" * 64 + ".request.json")
+        path.write_bytes(b'{"prior":true}')
+        with patch.object(supervisor.os, "replace", side_effect=PermissionError("in use")) as replace:
+            with self.assertRaises(PermissionError):
+                supervisor.atomic_json(path, {"new": True})
+        self.assertEqual(path.read_bytes(), b'{"prior":true}')
+        pending, target = replace.call_args.args
+        self.assertEqual(pending.parent, target.parent)
+        self.assertEqual(json.loads(pending.read_text()), {"new": True})
+
     def test_cached_request_and_result_must_still_match(self):
         _, execution = self.execute()
         self.assertTrue(self.execute()[1]["reused"])

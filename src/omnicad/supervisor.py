@@ -18,7 +18,9 @@ from .capabilities import VersionConflict, com_failure, require_registered_year
 
 def atomic_json(path, value):
     path = Path(path)
-    tmp = path.with_name(path.name + "." + uuid.uuid4().hex + ".tmp")
+    # A 64-hex request name plus a UUID can exceed Windows' path limit
+    # even when the checkpoint itself fits. Stage beside it on the same volume.
+    tmp = path.with_name(".om-" + uuid.uuid4().hex + ".tmp")
     with tmp.open("x", encoding="utf-8") as stream:
         json.dump(value, stream, ensure_ascii=False, indent=2)
         stream.flush()
