@@ -10,6 +10,7 @@ from ezdxf import bbox, read
 
 from omnicad import dxf, manifest, records, sheet_choice
 from omnicad.sheet_choice import propose_sheets
+from test_v13 import FONT
 
 
 def entity(kind, key="body", layer="P", **fields):
@@ -31,7 +32,7 @@ def dim(key, start, end, base):
 
 
 def job(*entities, **options):
-    return {"version": 2, "units": "mm", "drawing_id": "SC-01", "title": "Clearance",
+    return {"version": 2, "units": "mm", "drawing_id": "SC-01", "title": "Clearance", "font": FONT,
             "layers": {"P": {"weight": 35}, "D": {"weight": 18}}, "entities": list(entities),
             "requirements": [{"id": "r", "source": "synthetic", "statement": "Fit the full view",
                               "scope": "required", "entities": [e["id"] for e in entities]}],

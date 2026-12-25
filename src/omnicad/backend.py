@@ -116,12 +116,33 @@ def connect(expected_year=None):
     return _connect(win32com.client, expected_year)
 
 
+def _long_local_name(path):
+    """Expand DOS names only. Do not follow links, map drives or match basenames."""
+    if not path.is_absolute() or len(path.drive) != 2 or "~" not in str(path) or ".." in path.parts:
+        return path
+    from ctypes import WinDLL, c_wchar_p, c_uint32, create_unicode_buffer, get_last_error
+    expand = WinDLL("kernel32", use_last_error=True).GetLongPathNameW
+    expand.argtypes = (c_wchar_p, c_wchar_p, c_uint32)
+    expand.restype = c_uint32
+    buf = create_unicode_buffer(32768)
+    size = expand(str(path), buf, len(buf))
+    if 0 < size < len(buf):
+        return Path(buf.value)
+    # An Open wrapper can already name a new file in an existing short directory.
+    # Only expand its parent when the leaf itself does not exist.
+    if not size and get_last_error() == 2 and "~" in str(path.parent):
+        size = expand(str(path.parent), buf, len(buf))
+        if 0 < size < len(buf):
+            return Path(buf.value) / path.name
+    raise RuntimeError("Cannot safely expand a native document path")
+
+
 def _full_path(document):
     # An unsaved tab may expose only a basename. Resolving it against the
     # worker's current directory would manufacture a match.
     value = document.FullName
     if isinstance(value, (str, Path)) and Path(value).is_absolute():
-        return Path(value)
+        return _long_local_name(Path(value))
     return None
 
 
@@ -839,7 +860,7 @@ class _OwnedDocuments(set):
             _check_document(document, path, identity)
         else:
             value = document.FullName
-            if isinstance(value, (str, Path)) and Path(value) != path:
+            if isinstance(value, (str, Path)) and _long_local_name(Path(value)) != path:
                 raise RuntimeError(f"Native document changed before operation on {path.name}")
 
     def bind(self, path):

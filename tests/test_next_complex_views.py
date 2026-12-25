@@ -49,7 +49,7 @@ def vp(doc, target=(0, 0), size=(80, 80), twist=0, clip=None, factor=1.):
         if clip == "disk":
             boundary = page.add_circle(center, min(size)/2)
         else:
-            boundary = page.add_lwpolyline([Vec2(center)+p for p in clip], close=True)
+            boundary = page.add_lwpolyline([Vec2(center)+Vec2(p) for p in clip], close=True)
         v.dxf.flags |= const.VSF_NON_RECTANGULAR_CLIPPING
         v.dxf.clipping_boundary_handle = boundary.dxf.handle
     return v

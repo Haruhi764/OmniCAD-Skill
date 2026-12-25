@@ -4,6 +4,7 @@
 
 - 支持追踪局部修改的关联对象，检查视口、字形轮廓、几何约束和尺寸链，并复读已保存的 DXF 核对线性标注。
 - 修正旋转尺寸刷新后文字偏移、模型与显示单位混比、零舍入增量导致小数标注重建丢失的问题。25 组单位组合中的 50 处重建对照由 30 处不一致降到 0 处。
+- 在 Windows 上核对 AutoCAD 文档长文件名和 8.3 短名。原生对象身份检查仍然生效。英文测试图和合成排布示例使用本机可测量的字体，用户图纸不自动换字体。
 - AutoCAD 2023 实测覆盖 A-02 的 12 处旋转尺寸及米制底板。首次原生刷新仍可能改变标注留白。[验证条件和已知限制](references/engineering-compatibility.md) 按样本列出。
 - [安装、升级及回滚](references/engineering-preview.md) 使用独立目录。版本查询和生产签名安装分开，手动安装的 ZIP 不会自动激活。工程图仍需独立审核。
 
@@ -11,6 +12,7 @@
 
 - Trace local edits, inspect viewports and glyphs, and check dimension chains and persisted DXF graphics.
 - Correct rotated dimension text placement, mixed-unit comparisons and decimal regeneration when DIMRND is zero. In 25 model/display unit combinations, 30 of 50 mismatches fell to zero.
+- Match Windows short paths to their long spelling while retaining document ownership checks. The synthetic alignment example supports an English variant on machines without Deng.
 - AutoCAD 2023 evidence covers A-02 and a metric plate. The initial redraw can still affect text gaps. See [coverage](references/engineering-compatibility.md). Install the ZIP or wheel separately. Production-signed managed installation remains unavailable.
 
 ## 1.5.0b4 · Local qualification · 2026-12-25

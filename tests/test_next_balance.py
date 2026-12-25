@@ -8,7 +8,9 @@ import unittest
 import ezdxf
 
 from omnicad import dxf, draft_layout, records, units
-from examples.engineering.alignment import compare
+from examples.engineering.alignment import compare, _sample_rail, clamp_rail
+from unittest.mock import patch
+from ezdxf.fonts import fonts
 from test_v13 import job, linear, spec
 
 
@@ -18,6 +20,29 @@ class Alignment(unittest.TestCase):
             results=compare(Path(td)/"fixture")
             self.assertEqual(results["balanced"]["width_mm"],652)
             self.assertNotEqual(results["balanced"]["sha256"],results["original"]["sha256"])
+
+    def test_portable_example_keeps_all_geometry_and_has_real_glyphs(self):
+        original = clamp_rail()
+        installed = fonts.font_manager.has_font
+        with patch.object(fonts.font_manager, "has_font",
+                          side_effect=lambda f: f != original["font"] and installed(f)):
+            portable = _sample_rail()
+        self.assertNotEqual(original["font"], portable["font"])
+        self.assertTrue(installed(portable["font"]))
+        doc = dxf.build(deepcopy(portable))
+        for data in (original, portable):
+            data.pop("font")
+            data.pop("title")
+        for entity in doc.modelspace().query("TEXT"):
+            self.assertIsNone(draft_layout.font_problem(doc, entity))
+        for data in (original, portable):
+            for item in data["entities"]:
+                if item["type"] == "text":
+                    item.pop("text")
+        self.assertEqual(original, portable)
+        with patch.object(fonts.font_manager, "has_font", return_value=False):
+            with self.assertRaisesRegex(ValueError, "requires"):
+                _sample_rail()
 
     def chain(self):
         items=[linear(f"a{i}",i*24,24+i*24,y) for i,y in enumerate([-9,-14,-9,-16])]

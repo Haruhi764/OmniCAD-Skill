@@ -9,14 +9,35 @@ from copy import deepcopy
 import math
 
 import ezdxf
+from ezdxf.fonts import fonts
 from omnicad import dxf, draft_layout, records
 
 from .mechanical import clamp_rail
 from .__main__ import empty_directory
 
 
+def _sample_rail():
+    """Localize this synthetic example only. Never substitute a supplied drawing font."""
+    job = clamp_rail()
+    if fonts.font_manager.has_font(job["font"]):
+        return job
+    # Minimal Windows and Linux systems often lack Deng. Choose an explicit
+    # Latin fixture with the same model, dimension definitions and title cells.
+    labels = {"分段夹具定位排": "Clamp rail", "十六联夹块与通长底座": "16 blocks on base",
+              "毫米": "mm", "夹块平面": "Plan", "沉孔 Φ18": "Bore Φ18", "正立面": "Front"}
+    job["title"] = labels[job["title"]]
+    for item in job["entities"]:
+        if item["type"] == "text":
+            item["text"] = labels.get(item["text"], item["text"])
+    for font in ("Arial.ttf", "LiberationSans-Regular.ttf", "DejaVuSans.ttf"):
+        if fonts.font_manager.has_font(font):
+            job["font"] = font
+            return job
+    raise ValueError("Alignment example requires Deng, Arial, Liberation Sans or DejaVu Sans")
+
+
 def irregular():
-    job=clamp_rail()
+    job=_sample_rail()
     chain=job["drafting"]["chains"][0]
     keys=chain["dimensions"]
     job["drafting"]["layout"]={"dimensions":keys+[chain["total"]]}
@@ -49,7 +70,7 @@ def compare(folder):
     job=irregular()
     planned,trace=draft_layout.plan(job,dxf.build(job),balance_chains=True)
     if trace["unplaced"]:
-        raise ValueError("Planner exhausted lanes")
+        raise ValueError(f"Layout blocked: {trace['unplaced'][0]['reason']}")
     restored=deepcopy(planned)
     for previous,item in zip(job["entities"],restored["entities"]):
         if previous["id"] in job["drafting"]["layout"]["dimensions"]:

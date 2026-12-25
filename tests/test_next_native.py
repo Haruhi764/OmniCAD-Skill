@@ -96,6 +96,48 @@ class NativeCase(TestCase):
         self.sleep = p.start()
         self.addCleanup(p.stop)
 
+    def test_document_alias_checks_identity_and_rejects_duplicate_tabs(self):
+        alias = self.root / "ALIAS~1" / self.source.name
+        tab = Tab(self.app, alias)
+        original = backend._long_local_name
+        with patch.object(backend, "_long_local_name",
+                          side_effect=lambda path: self.source if path == alias else original(path)):
+            self.assertIs(backend.active(self.app, self.source), tab)
+            with self.assertRaises(backend._ExistingTab):
+                backend.open_exact(self.app, self.source)
+            with self.assertRaisesRegex(RuntimeError, "Native document changed"):
+                backend._check_document(tab, self.source, ("window", tab.HWND + 1))
+            Tab(self.app, self.source)
+            with self.assertRaisesRegex(RuntimeError, "Ambiguous"):
+                backend._matching_tabs(self.app, {self.source})
+        self.assertFalse(self.app.events)
+
+    def test_same_leaf_in_another_directory_does_not_bind(self):
+        Tab(self.app, self.root / "elsewhere" / self.source.name)
+        with self.assertRaises(backend._BindingFailure):
+            backend.active(self.app, self.source)
+        self.assertIsNone(backend._full_path(NS(FullName=self.source.name)))
+        self.assertFalse(self.app.events)
+
+    def test_document_spelling_in_existing_directory(self):
+        folder = self.root / "Fixture ~ with a long directory name"
+        folder.mkdir()
+        alias = folder
+        if sys.platform == "win32":
+            import ctypes
+            short = ctypes.create_unicode_buffer(32768)
+            n = ctypes.windll.kernel32.GetShortPathNameW(str(folder), short, len(short))
+            self.assertTrue(0 < n < len(short))
+            # On volumes with 8.3 disabled, Windows returns the original spelling.
+            alias = Path(short.value)
+        doc = Tab(self.app, alias / self.source.name)
+        target = folder / self.source.name
+        self.assertIs(backend.active(self.app, target), doc)
+        target.write_bytes(b"fixture")
+        self.assertIs(backend.active(self.app, target), doc)
+        self.assertEqual(backend._full_path(doc), target)
+        self.assertFalse(self.app.events)
+
     def test_preexisting_target_tab_is_neither_saved_nor_closed(self):
         existing = Tab(self.app, self.out / "working.dwg")
         with self.assertRaises(RuntimeError):
